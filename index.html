@@ -402,7 +402,35 @@
                         </div>
                         <div class="bg-slate-50 rounded-xl p-2.5 sm:p-3 border border-slate-200/70">
                             <div class="text-[10px] sm:text-[11px] text-slate-500 font-medium">This Month</div>
-                            <div id="stat-month-hours" class="text-xs sm:text-base font-mono-tabular font-extrabold text-[#0B1F3A] mt-0.5">0 hrs</div>
+                            <div id="stat-month-days" class="text-xs sm:text-base font-mono-tabular font-extrabold text-[#0B1F3A] mt-0.5">0 days</div>
+                        </div>
+                    </div>
+
+                    <!-- Remaining & Required Duration Breakdown (Months, Weeks, Days) -->
+                    <div class="mt-3 bg-blue-50/70 border border-blue-200/80 rounded-xl p-3 space-y-2">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-extrabold text-[#0B1F3A] uppercase tracking-wide flex items-center gap-1.5">
+                                <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-blue-600"></i>
+                                <span>Remaining Duration</span>
+                            </span>
+                            <span id="stat-remaining-total-days" class="font-mono-tabular font-bold text-blue-800">61 workdays left</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-white rounded-lg py-1.5 px-2 border border-blue-100">
+                                <div id="stat-rem-months" class="text-sm sm:text-base font-mono-tabular font-extrabold text-[#0B1F3A]">2</div>
+                                <div class="text-[10px] font-semibold text-slate-500 uppercase">Months</div>
+                            </div>
+                            <div class="bg-white rounded-lg py-1.5 px-2 border border-blue-100">
+                                <div id="stat-rem-weeks" class="text-sm sm:text-base font-mono-tabular font-extrabold text-[#0B1F3A]">3</div>
+                                <div class="text-[10px] font-semibold text-slate-500 uppercase">Weeks</div>
+                            </div>
+                            <div class="bg-white rounded-lg py-1.5 px-2 border border-blue-100">
+                                <div id="stat-rem-days" class="text-sm sm:text-base font-mono-tabular font-extrabold text-[#0B1F3A]">2</div>
+                                <div class="text-[10px] font-semibold text-slate-500 uppercase">Days</div>
+                            </div>
+                        </div>
+                        <div id="stat-required-breakdown" class="text-[10px] text-slate-600 text-center pt-0.5">
+                            Total Required: <strong>61 workdays</strong> (2 mos, 3 wks, 2 days @ 8 hrs/day)
                         </div>
                     </div>
                 </div>
@@ -969,8 +997,7 @@
         const STORAGE_LOGS_KEY = 'ojt_lgu_logs_v2';
 
         const DEFAULT_PROFILE = {
-            lastName: 'Dela Cruz',
-            firstName: 'Juan',
+            lastName: 'Dela Cruz',            firstName: 'Juan',
             middleInitial: 'P.',
             school: 'University of Science and Technology of Southern Philippines',
             course: 'BS in Information Technology',
@@ -997,7 +1024,8 @@
         };
 
         let internProfile = { ...DEFAULT_PROFILE };
-        let attendanceLogs = {};        let pendingDeleteDate = null;
+        let attendanceLogs = {};
+        let pendingDeleteDate = null;
         let pendingTransferAction = null;
         let pendingPunchField = null;
         let deferredInstallPrompt = null;
@@ -1531,35 +1559,64 @@
 
         function updateStats() {
             const allLogs = Object.values(attendanceLogs);
-            const selectedYM = document.getElementById('month-filter').value;
+            const selectedYM = document.getElementById('month-filter').value || getTodayISO().slice(0, 7);
             let totalMins = 0;
-            let monthMins = 0;
             let daysCount = 0;
 
             allLogs.forEach(log => {
                 const { renderedMinutes } = calculateDailyStats(log);
-                if (renderedMinutes > 0 || log.amIn || log.pmIn) {
+                const hasAttendance = renderedMinutes > 0 || log.amIn || log.pmIn;
+                if (hasAttendance) {
                     daysCount++;
                 }
                 totalMins += renderedMinutes;
-                if (selectedYM && log.date.startsWith(selectedYM)) {
-                    monthMins += renderedMinutes;
-                }
             });
 
+            // Total calendar days in the selected month (e.g., 30 for Nov, 31 for Dec)
+            const [selYear, selMonth] = selectedYM.split('-').map(Number);
+            const totalDaysInMonth = (selYear && selMonth)
+                ? new Date(selYear, selMonth, 0).getDate()
+                : new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+
             const totalHrs = Math.round(totalMins / 60);
-            const monthHrs = Math.round(monthMins / 60);
             const targetHrs = Math.round(Number(internProfile.targetHours) || 486);
             const remainingHrs = Math.max(0, targetHrs - totalHrs);
             const pct = Math.min(100, Math.round((totalHrs / targetHrs) * 100));
+
+            // Convert hours to 8-hour workdays, 5-day workweeks, and 22-workday months
+            const breakdownWorkdays = (hrs) => {
+                const totalWorkdays = Math.ceil(hrs / 8);
+                const months = Math.floor(totalWorkdays / 22);
+                const remAfterMonths = totalWorkdays % 22;
+                const weeks = Math.floor(remAfterMonths / 5);
+                const days = remAfterMonths % 5;
+                return { totalWorkdays, months, weeks, days };
+            };
+
+            const rem = breakdownWorkdays(remainingHrs);
+            const req = breakdownWorkdays(targetHrs);
 
             document.getElementById('stat-total-hours').textContent = formatHoursClean(totalHrs);
             document.getElementById('stat-target-hours').textContent = `${targetHrs} hrs`;
             document.getElementById('stat-remaining-hours').textContent = `${formatHoursClean(remainingHrs)} hrs`;
             document.getElementById('stat-days-count').textContent = `${daysCount} ${daysCount === 1 ? 'day' : 'days'}`;
-            document.getElementById('stat-month-hours').textContent = `${formatHoursClean(monthHrs)} hrs`;
+            document.getElementById('stat-month-days').textContent = `${totalDaysInMonth} days`;
             document.getElementById('stat-percent').textContent = `${pct}%`;
             document.getElementById('stat-progress-bar').style.width = `${pct}%`;
+
+            document.getElementById('stat-remaining-total-days').textContent = rem.totalWorkdays === 0
+                ? 'Completed!'
+                : `${rem.totalWorkdays} ${rem.totalWorkdays === 1 ? 'workday' : 'workdays'} left`;
+            document.getElementById('stat-rem-months').textContent = rem.months;
+            document.getElementById('stat-rem-weeks').textContent = rem.weeks;
+            document.getElementById('stat-rem-days').textContent = rem.days;
+
+            const reqParts = [];
+            if (req.months > 0) reqParts.push(`${req.months} ${req.months === 1 ? 'mo' : 'mos'}`);
+            if (req.weeks > 0) reqParts.push(`${req.weeks} ${req.weeks === 1 ? 'wk' : 'wks'}`);
+            if (req.days > 0 || reqParts.length === 0) reqParts.push(`${req.days} ${req.days === 1 ? 'day' : 'days'}`);
+            document.getElementById('stat-required-breakdown').innerHTML =
+                `Total Required: <strong>${req.totalWorkdays} workdays</strong> (${reqParts.join(', ')} @ 8 hrs/day)`;
         }
 
         function renderLogTable() {
@@ -1939,8 +1996,7 @@
 
         // =====================================================================
         // MODAL 5: CSC FORM NO. 48 DTR GENERATOR (EXACT PHILIPPINE LGU FORMAT)
-        // =====================================================================
-        function openDTRModal() {
+        // =====================================================================        function openDTRModal() {
             const currentFilter = document.getElementById('month-filter').value;
             if (currentFilter) {
                 document.getElementById('dtr-month-picker').value = currentFilter;
@@ -1996,7 +2052,8 @@
                     totalUtMinutes += undertimeTotal;
                     rowsHTML += `
                         <tr>
-                            <td>${day}</td>                            <td>${formatDTRTime(log.amIn)}</td>
+                            <td>${day}</td>
+                            <td>${formatDTRTime(log.amIn)}</td>
                             <td>${formatDTRTime(log.amOut)}</td>
                             <td>${formatDTRTime(log.pmIn)}</td>
                             <td>${formatDTRTime(log.pmOut)}</td>
