@@ -960,8 +960,9 @@
         }
 
         function formatHoursClean(hoursNum) {
-            const rounded = Math.round(hoursNum * 100) / 100;
-            return Number.isInteger(rounded) ? String(rounded) : String(rounded);
+            const num = Number(hoursNum) || 0;
+            const rounded = Math.round(num * 100) / 100;
+            return rounded.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
         }
 
         function formatInternFullName() {
