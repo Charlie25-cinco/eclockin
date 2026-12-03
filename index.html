@@ -997,7 +997,6 @@
             document.getElementById('month-filter').value = currentYM;
             document.getElementById('dtr-month-picker').value = currentYM;
             document.getElementById('batch-end').value = today;
-
             updateLiveClock();
             setInterval(updateLiveClock, 1000);
 
@@ -1011,6 +1010,7 @@
                 const savedProf = localStorage.getItem(STORAGE_PROFILE_KEY);
                 if (savedProf) {
                     internProfile = { ...DEFAULT_PROFILE, ...JSON.parse(savedProf) };
+                    internProfile.targetHours = Math.round(Number(internProfile.targetHours)) || 486;
                 }
                 const savedLogs = localStorage.getItem(STORAGE_LOGS_KEY);
                 if (savedLogs) {
@@ -1202,7 +1202,8 @@
         }
 
         function formatHoursClean(hoursNum) {
-            const num = Number(hoursNum) || 0;
+            const raw = String(hoursNum ?? 0).replace(/[^\d.-]/g, '');
+            const num = parseFloat(raw) || 0;
             const rounded = Math.round(num * 100) / 100;
             return rounded.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
         }
@@ -1995,8 +1996,7 @@
                         </tr>
                     `;
                 } else {
-                    const dayLabel = dow === 0 ? 'SUNDAY' : (dow === 6 ? 'SATURDAY' : '');
-                    rowsHTML += `
+                    const dayLabel = dow === 0 ? 'SUNDAY' : (dow === 6 ? 'SATURDAY' : '');                    rowsHTML += `
                         <tr>
                             <td>${day}</td>
                             <td colspan="4" style="font-size: 7.5pt; letter-spacing: 0.5px; color: #333;">${dayLabel}</td>
@@ -2440,6 +2440,8 @@ ${printContent}
                         return;
                     }
 
+                    // Ensure targetHours and all rendered hours remain clean whole/trimmed numbers (no .00)
+                    internProfile.targetHours = Math.round(Number(internProfile.targetHours)) || 486;
                     saveState();
                     if (latestYM) {
                         document.getElementById('month-filter').value = latestYM;
@@ -2494,6 +2496,7 @@ ${printContent}
                     }
                     if (data.profile && typeof data.profile === 'object') {
                         internProfile = { ...internProfile, ...data.profile };
+                        internProfile.targetHours = Math.round(Number(internProfile.targetHours)) || 486;
                     }
                     if (data.logs && typeof data.logs === 'object') {
                         attendanceLogs = { ...attendanceLogs, ...data.logs };
