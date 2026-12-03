@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#0B1F3A">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="eBundy">
+    <meta name="apple-mobile-web-app-title" content="eClockIn">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B1F3A'/%3E%3Crect x='17' y='11' width='30' height='42' rx='4' fill='%23FFFFFF'/%3E%3Crect x='17' y='11' width='30' height='10' rx='3' fill='%232563EB'/%3E%3Ccircle cx='32' cy='16' r='2' fill='%23FFFFFF'/%3E%3Cpath d='M23 28H41M23 34H36M23 40H33' stroke='%230B1F3A' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='43' cy='43' r='10' fill='%230B1F3A' stroke='%2338BDF8' stroke-width='2.5'/%3E%3Cpath d='M43 38.5V43L46 45' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <title>eBundy — OJT Timekeeping &amp; CSC Form No. 48 DTR</title>
+    <title>eClockIn — OJT Timekeeping &amp; CSC Form No. 48 DTR</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -149,10 +149,10 @@
             <!-- Brand & Title -->
             <div class="flex items-center space-x-3 min-w-0">
                 <div class="w-11 h-11 rounded-xl bg-[#08172E] border border-sky-400/50 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
-                    <!-- Clean Geometric eBundy Timecard & Clock Vector Emblem (Tonal Navy & Royal/Sky Blue Theme) -->
-                    <svg class="w-full h-full" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="eBundy Logo">
+                    <!-- Clean Geometric eClockIn Timecard & Clock Vector Emblem (Tonal Navy & Royal/Sky Blue Theme) -->
+                    <svg class="w-full h-full" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="eClockIn Logo">
                         <rect width="64" height="64" rx="14" fill="#0B1F3A"/>
-                        <!-- Crisp Bundy Timecard -->
+                        <!-- Crisp Timecard -->
                         <rect x="17" y="11" width="30" height="42" rx="4" fill="#FFFFFF"/>
                         <!-- Royal Blue Card Header & Punch Slot -->
                         <path d="M17 15C17 12.7909 18.7909 11 21 11H43C45.2091 11 47 12.7909 47 15V21H17V15Z" fill="#2563EB"/>
@@ -168,7 +168,7 @@
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center space-x-2">
-                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">eBundy</h1>
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">eClockIn</h1>
                         <span id="offline-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                             Saved Offline
                         </span>
@@ -998,3 +998,1272 @@
         // =====================================================================
         function calculateDailyStats(log) {
             let renderedMinutes = 0;
+            const amIn = timeToMinutes(log.amIn);
+            const amOut = timeToMinutes(log.amOut);
+            const pmIn = timeToMinutes(log.pmIn);
+            const pmOut = timeToMinutes(log.pmOut);
+
+            if (amIn !== null && amOut !== null && amOut > amIn) {
+                renderedMinutes += (amOut - amIn);
+            }
+            if (pmIn !== null && pmOut !== null && pmOut > pmIn) {
+                renderedMinutes += (pmOut - pmIn);
+            }
+
+            // Standard 480 mins (8 hours) per day
+            const undertimeTotal = renderedMinutes > 0 ? Math.max(0, 480 - renderedMinutes) : 0;
+            const utHours = Math.floor(undertimeTotal / 60);
+            const utMins = undertimeTotal % 60;
+
+            return {
+                renderedMinutes,
+                undertimeTotal,
+                utHours,
+                utMins
+            };
+        }
+
+        // =====================================================================
+        // GPS GEOFENCE VERIFICATION (PREVENT HOME PUNCH-INS)
+        // =====================================================================
+        function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
+            const R = 6371000;
+            const toRad = deg => (deg * Math.PI) / 180;
+            const dLat = toRad(lat2 - lat1);
+            const dLon = toRad(lon2 - lon1);
+            const a = Math.sin(dLat / 2) ** 2 +
+                      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function verifyOfficeLocation() {
+            return new Promise((resolve, reject) => {
+                if (!internProfile.geoEnabled) {
+                    resolve({ verified: false });
+                    return;
+                }
+                const targetLat = parseFloat(internProfile.geoLat);
+                const targetLng = parseFloat(internProfile.geoLng);
+                const maxRadius = parseFloat(internProfile.geoRadius) || 150;
+
+                if (isNaN(targetLat) || isNaN(targetLng)) {
+                    reject('Office GPS coordinates are not set yet. Open "My Info" and pin your LGU office location first.');
+                    return;
+                }
+                if (!('geolocation' in navigator)) {
+                    reject('GPS Location is not supported by this browser/device.');
+                    return;
+                }
+
+                showToast('Checking live GPS location...', 'info');
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        const dist = Math.round(calculateDistanceMeters(
+                            pos.coords.latitude,
+                            pos.coords.longitude,
+                            targetLat,
+                            targetLng
+                        ));
+                        if (dist <= maxRadius) {
+                            resolve({
+                                verified: true,
+                                distance: dist
+                            });
+                        } else {
+                            reject(`Blocked: You are ${dist}m away from the LGU Office (allowed: ${maxRadius}m). You must be at the office to punch in/out.`);
+                        }
+                    },
+                    () => {
+                        reject('Location permission denied or GPS unavailable. Please enable Location/GPS on your device to time in.');
+                    },
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                );
+            });
+        }
+
+        function toggleGeoFields() {
+            const checked = document.getElementById('prof-geo-enabled').checked;
+            const fields = document.getElementById('prof-geo-fields');
+            if (fields) fields.classList.toggle('hidden', !checked);
+        }
+
+        function pinCurrentOfficeLocation() {
+            if (!('geolocation' in navigator)) {
+                showToast('GPS is not available on this device.', 'error');
+                return;
+            }
+            showToast('Getting your current LGU office coordinates...', 'info');
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    document.getElementById('prof-geo-lat').value = pos.coords.latitude.toFixed(6);
+                    document.getElementById('prof-geo-lng').value = pos.coords.longitude.toFixed(6);
+                    showToast('LGU Office GPS coordinates pinned! Click "Save My Info".', 'success');
+                },
+                () => {
+                    showToast('Unable to get location. Please allow Location access in your browser.', 'error');
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+
+        // =====================================================================
+        // 4-PUNCH TIME RECORDING
+        // =====================================================================
+        async function quickPunch(field) {
+            let geoResult = { verified: false };
+            try {
+                geoResult = await verifyOfficeLocation();
+            } catch (errMsg) {
+                showToast(String(errMsg), 'error');
+                return;
+            }
+
+            const today = getTodayISO();
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const min = String(now.getMinutes()).padStart(2, '0');
+            const time24 = `${hh}:${min}`;
+
+            if (!attendanceLogs[today]) {
+                attendanceLogs[today] = {
+                    date: today,
+                    amIn: '',
+                    amOut: '',
+                    pmIn: '',
+                    pmOut: '',
+                    tasks: '',
+                    gpsVerified: false
+                };
+            }
+
+            attendanceLogs[today][field] = time24;
+            if (geoResult.verified) {
+                attendanceLogs[today].gpsVerified = true;
+                attendanceLogs[today].gpsDistance = geoResult.distance;
+            }
+            saveState();
+            document.getElementById('month-filter').value = today.slice(0, 7);
+            refreshUI();
+
+            const labels = {
+                amIn: 'Morning In',
+                amOut: 'Lunch Out',
+                pmIn: 'Afternoon In',
+                pmOut: 'Afternoon Out'
+            };
+            const gpsSuffix = geoResult.verified ? ` • GPS Verified (${geoResult.distance}m)` : '';
+            showToast(`${labels[field]} recorded at ${format12Hour(time24)}${gpsSuffix}`, 'success');
+        }
+
+        function updateTodayBadges() {
+            const todayLog = attendanceLogs[getTodayISO()] || {};
+            ['amIn', 'amOut', 'pmIn', 'pmOut'].forEach(key => {
+                const el = document.getElementById(`badge-${key}`);
+                if (!el) return;
+                if (todayLog[key]) {
+                    el.innerHTML = `<span class="text-emerald-700 font-bold">Logged: ${format12Hour(todayLog[key])}</span>`;
+                } else {
+                    el.textContent = 'Not yet logged';
+                }
+            });
+        }
+
+        // =====================================================================
+        // DASHBOARD REFRESH & TABLE RENDERING
+        // =====================================================================
+        function refreshUI() {
+            document.getElementById('banner-name').textContent = formatInternFullName();
+            document.getElementById('banner-office').textContent = `Office: ${internProfile.office || 'LGU Office'}`;
+
+            const geoText = document.getElementById('geofence-status-text');
+            if (geoText) {
+                if (internProfile.geoEnabled && internProfile.geoLat && internProfile.geoLng) {
+                    geoText.innerHTML = `<span class="text-emerald-700 font-bold">Office GPS Lock: Active (${internProfile.geoRadius || 150}m radius)</span>`;
+                } else if (internProfile.geoEnabled) {
+                    geoText.innerHTML = `<span class="text-amber-700 font-bold">Office GPS Lock: Needs Office Pin</span>`;
+                } else {
+                    geoText.textContent = 'Office GPS Lock: Off (Any location allowed)';
+                }
+            }
+
+            updateTodayBadges();
+            renderLogTable();
+        }
+
+        function updateStats() {
+            const allLogs = Object.values(attendanceLogs);
+            const selectedYM = document.getElementById('month-filter').value;
+            let totalMins = 0;
+            let monthMins = 0;
+            let daysCount = 0;
+
+            allLogs.forEach(log => {
+                const { renderedMinutes } = calculateDailyStats(log);
+                if (renderedMinutes > 0 || log.amIn || log.pmIn) {
+                    daysCount++;
+                }
+                totalMins += renderedMinutes;
+                if (selectedYM && log.date.startsWith(selectedYM)) {
+                    monthMins += renderedMinutes;
+                }
+            });
+
+            const totalHrs = totalMins / 60;
+            const targetHrs = Math.round(Number(internProfile.targetHours) || 486);
+            const remainingHrs = Math.max(0, targetHrs - totalHrs);
+            const pct = Math.min(100, Math.round((totalHrs / targetHrs) * 100));
+
+            document.getElementById('stat-total-hours').textContent = formatHoursClean(totalHrs);
+            document.getElementById('stat-target-hours').textContent = `${targetHrs} hrs`;
+            document.getElementById('stat-remaining-hours').textContent = `${formatHoursClean(remainingHrs)} hrs`;
+            document.getElementById('stat-days-count').textContent = `${daysCount} ${daysCount === 1 ? 'day' : 'days'}`;
+            document.getElementById('stat-month-hours').textContent = `${formatHoursClean(monthMins / 60)} hrs`;
+            document.getElementById('stat-percent').textContent = `${pct}%`;
+            document.getElementById('stat-progress-bar').style.width = `${pct}%`;
+        }
+
+        function renderLogTable() {
+            const tbody = document.getElementById('logbook-tbody');
+            const mobileContainer = document.getElementById('logbook-mobile-cards');
+            if (!tbody) return;
+
+            const selectedYM = document.getElementById('month-filter').value;
+            const logs = Object.values(attendanceLogs)
+                .filter(log => !selectedYM || log.date.startsWith(selectedYM))
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            if (logs.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="py-12 px-6 text-center">
+                            <div class="max-w-sm mx-auto space-y-2">
+                                <p class="text-sm font-bold text-slate-700">No time logs recorded for this month yet</p>
+                                <p class="text-xs text-slate-500">Tap <strong>Morning In</strong> above to log today's attendance, or click <strong>Add / Edit Date</strong> to enter past dates.</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                if (mobileContainer) {
+                    mobileContainer.innerHTML = `
+                        <div class="py-10 px-5 text-center space-y-1.5">
+                            <p class="text-sm font-bold text-slate-700">No time logs for this month yet</p>
+                            <p class="text-xs text-slate-500">Tap <strong>Morning In</strong> above or <strong>Add / Edit Date</strong> to log past dates.</p>
+                        </div>
+                    `;
+                }
+                updateStats();
+                return;
+            }
+
+            if (mobileContainer) {
+                mobileContainer.innerHTML = logs.map(log => {
+                    const { renderedMinutes } = calculateDailyStats(log);
+                    const hrsDisplay = formatHoursClean(renderedMinutes / 60);
+                    const dateObj = new Date(log.date + 'T00:00:00');
+                    const formattedDate = dateObj.toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                        weekday: 'short'
+                    });
+                    const gpsBadge = log.gpsVerified
+                        ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">At Office</span>`
+                        : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">Manual</span>`;
+
+                    return `
+                        <div class="p-4 space-y-3 bg-white">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-sm font-extrabold text-slate-900">${formattedDate}</div>
+                                    <div class="flex items-center gap-2 mt-1">
+                                        <span class="text-xs font-mono-tabular font-bold text-[#0B1F3A] bg-slate-100 px-2 py-0.5 rounded-md">${hrsDisplay} hrs</span>
+                                        ${gpsBadge}
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <button onclick="openEntryModal('${log.date}')" class="p-2.5 text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer" title="Edit Log">
+                                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="requestDeleteLog('${log.date}')" class="p-2.5 text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition cursor-pointer" title="Delete Log">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+                                <div><span class="text-slate-500">AM In:</span> <strong class="font-mono-tabular text-slate-900">${log.amIn ? format12Hour(log.amIn) : '—'}</strong></div>
+                                <div><span class="text-slate-500">Lunch Out:</span> <strong class="font-mono-tabular text-slate-900">${log.amOut ? format12Hour(log.amOut) : '—'}</strong></div>
+                                <div><span class="text-slate-500">PM In:</span> <strong class="font-mono-tabular text-slate-900">${log.pmIn ? format12Hour(log.pmIn) : '—'}</strong></div>
+                                <div><span class="text-slate-500">PM Out:</span> <strong class="font-mono-tabular text-slate-900">${log.pmOut ? format12Hour(log.pmOut) : '—'}</strong></div>
+                            </div>
+
+                            <div class="text-xs text-slate-600">
+                                ${escapeHTML(log.tasks) || '<span class="italic text-slate-400">No task notes</span>'}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            tbody.innerHTML = logs.map(log => {
+                const { renderedMinutes } = calculateDailyStats(log);
+                const hrsDisplay = formatHoursClean(renderedMinutes / 60);
+                const dateObj = new Date(log.date + 'T00:00:00');
+                const formattedDate = dateObj.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    weekday: 'short'
+                });
+                const gpsBadge = log.gpsVerified
+                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Verified within ${log.gpsDistance ?? 0}m of LGU Office">At Office</span>`
+                    : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">Manual</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-6 font-semibold text-slate-900 whitespace-nowrap">${formattedDate}</td>
+                        <td class="py-3.5 px-3 text-center font-mono-tabular text-xs ${log.amIn ? 'text-slate-900 font-semibold' : 'text-slate-300'}">${log.amIn ? format12Hour(log.amIn) : '—'}</td>
+                        <td class="py-3.5 px-3 text-center font-mono-tabular text-xs ${log.amOut ? 'text-slate-900 font-semibold' : 'text-slate-300'}">${log.amOut ? format12Hour(log.amOut) : '—'}</td>
+                        <td class="py-3.5 px-3 text-center font-mono-tabular text-xs ${log.pmIn ? 'text-slate-900 font-semibold' : 'text-slate-300'}">${log.pmIn ? format12Hour(log.pmIn) : '—'}</td>
+                        <td class="py-3.5 px-3 text-center font-mono-tabular text-xs ${log.pmOut ? 'text-slate-900 font-semibold' : 'text-slate-300'}">${log.pmOut ? format12Hour(log.pmOut) : '—'}</td>
+                        <td class="py-3.5 px-3 text-center font-mono-tabular text-xs font-bold text-[#0B1F3A]">${hrsDisplay} hrs</td>
+                        <td class="py-3.5 px-4 text-xs text-slate-600 max-w-xs">
+                            <p class="line-clamp-2">${escapeHTML(log.tasks) || '<span class="italic text-slate-400">No task notes</span>'}</p>
+                        </td>
+                        <td class="py-3.5 px-3 text-center whitespace-nowrap">${gpsBadge}</td>
+                        <td class="py-3.5 px-6 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center space-x-1.5">
+                                <button onclick="openEntryModal('${log.date}')" class="p-2 text-slate-600 hover:text-[#0B1F3A] hover:bg-slate-100 rounded-lg transition cursor-pointer" title="Edit Log">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="requestDeleteLog('${log.date}')" class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Delete Log">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (window.lucide) lucide.createIcons();
+            updateStats();
+        }
+
+        // =====================================================================
+        // MODAL 1: INTERN PROFILE
+        // =====================================================================
+        function openProfileModal() {
+            document.getElementById('prof-last-name').value = internProfile.lastName || '';
+            document.getElementById('prof-first-name').value = internProfile.firstName || '';
+            document.getElementById('prof-middle-initial').value = internProfile.middleInitial || '';
+            document.getElementById('prof-school').value = internProfile.school || '';
+            document.getElementById('prof-course').value = internProfile.course || '';
+            document.getElementById('prof-lgu').value = internProfile.lgu || '';
+            document.getElementById('prof-office').value = internProfile.office || '';
+            document.getElementById('prof-sup-title').value = internProfile.supTitle || '';
+            document.getElementById('prof-sup-first').value = internProfile.supFirst || '';
+            document.getElementById('prof-sup-mi').value = internProfile.supMI || '';
+            document.getElementById('prof-sup-last').value = internProfile.supLast || '';
+            document.getElementById('prof-designation').value = internProfile.designation || '';
+            document.getElementById('prof-reg-am-in').value = internProfile.regAmIn || '08:00';
+            document.getElementById('prof-reg-am-out').value = internProfile.regAmOut || '12:00';
+            document.getElementById('prof-reg-pm-in').value = internProfile.regPmIn || '13:00';
+            document.getElementById('prof-reg-pm-out').value = internProfile.regPmOut || '17:00';
+            document.getElementById('prof-sat-in').value = internProfile.satIn || '';
+            document.getElementById('prof-sat-out').value = internProfile.satOut || '';
+            document.getElementById('prof-target-hours').value = internProfile.targetHours || 486;
+            document.getElementById('prof-geo-enabled').checked = !!internProfile.geoEnabled;
+            document.getElementById('prof-geo-lat').value = internProfile.geoLat || '';
+            document.getElementById('prof-geo-lng').value = internProfile.geoLng || '';
+            document.getElementById('prof-geo-radius').value = internProfile.geoRadius || 150;
+            toggleGeoFields();
+
+            document.getElementById('profile-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        function saveProfile(e) {
+            e.preventDefault();
+            const regAmIn = document.getElementById('prof-reg-am-in').value || '08:00';
+            const regAmOut = document.getElementById('prof-reg-am-out').value || '12:00';
+            const regPmIn = document.getElementById('prof-reg-pm-in').value || '13:00';
+            const regPmOut = document.getElementById('prof-reg-pm-out').value || '17:00';
+            const satIn = document.getElementById('prof-sat-in').value || '';
+            const satOut = document.getElementById('prof-sat-out').value || '';
+
+            let supTitleClean = toTitleCase(document.getElementById('prof-sup-title').value);
+            if (supTitleClean && !supTitleClean.endsWith('.') && /^(engr|atty|dr|mr|mrs|ms|hon|arch|prof)$/i.test(supTitleClean)) {
+                supTitleClean += '.';
+            }
+
+            internProfile = {
+                lastName: toTitleCase(document.getElementById('prof-last-name').value),
+                firstName: toTitleCase(document.getElementById('prof-first-name').value),
+                middleInitial: formatMiddleInitial(document.getElementById('prof-middle-initial').value),
+                school: document.getElementById('prof-school').value.trim(),
+                course: document.getElementById('prof-course').value.trim(),
+                lgu: document.getElementById('prof-lgu').value.trim(),
+                office: document.getElementById('prof-office').value.trim(),
+                supTitle: supTitleClean,
+                supFirst: toTitleCase(document.getElementById('prof-sup-first').value),
+                supMI: formatMiddleInitial(document.getElementById('prof-sup-mi').value),
+                supLast: toTitleCase(document.getElementById('prof-sup-last').value),
+                designation: document.getElementById('prof-designation').value.trim(),
+                regAmIn,
+                regAmOut,
+                regPmIn,
+                regPmOut,
+                satIn,
+                satOut,
+                shift: formatScheduleFromInputs(regAmIn, regAmOut, regPmIn, regPmOut),
+                saturdays: (satIn && satOut) ? `${format12Hour(satIn)} - ${format12Hour(satOut)}` : 'As Required / Rest Day',
+                targetHours: Math.round(Number(document.getElementById('prof-target-hours').value)) || 486,
+                geoEnabled: document.getElementById('prof-geo-enabled').checked,
+                geoLat: document.getElementById('prof-geo-lat').value.trim(),
+                geoLng: document.getElementById('prof-geo-lng').value.trim(),
+                geoRadius: Number(document.getElementById('prof-geo-radius').value) || 150
+            };
+            saveState();
+            refreshUI();
+            closeProfileModal();
+            showToast('Your intern & LGU office info has been saved!', 'success');
+        }
+
+        // =====================================================================
+        // MODAL 2: ADD / EDIT DAILY LOG
+        // =====================================================================
+        function openEntryModal(dateStr = null) {
+            const targetDate = dateStr || getTodayISO();
+            document.getElementById('entry-date').value = targetDate;
+            loadDateIntoEntryForm(targetDate);
+            document.getElementById('entry-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function loadDateIntoEntryForm(dateStr) {
+            const existing = attendanceLogs[dateStr];
+            document.getElementById('entry-modal-title').textContent = existing ? `Edit Log (${dateStr})` : `Add Log (${dateStr})`;
+            document.getElementById('entry-am-in').value = existing ? (existing.amIn || '') : '';
+            document.getElementById('entry-am-out').value = existing ? (existing.amOut || '') : '';
+            document.getElementById('entry-pm-in').value = existing ? (existing.pmIn || '') : '';
+            document.getElementById('entry-pm-out').value = existing ? (existing.pmOut || '') : '';
+            document.getElementById('entry-tasks').value = existing ? (existing.tasks || '') : '';
+        }
+
+        function closeEntryModal() {
+            document.getElementById('entry-modal').classList.add('hidden');
+        }
+
+        function fillStandardShift() {
+            document.getElementById('entry-am-in').value = internProfile.regAmIn || '08:00';
+            document.getElementById('entry-am-out').value = internProfile.regAmOut || '12:00';
+            document.getElementById('entry-pm-in').value = internProfile.regPmIn || '13:00';
+            document.getElementById('entry-pm-out').value = internProfile.regPmOut || '17:00';
+        }
+
+        function saveLogEntry(e, advanceNextDay = false) {
+            if (e) e.preventDefault();
+            const dateVal = document.getElementById('entry-date').value;
+            if (!dateVal) {
+                showToast('Please select a date first.', 'error');
+                return;
+            }
+
+            const existing = attendanceLogs[dateVal] || {};
+            attendanceLogs[dateVal] = {
+                date: dateVal,
+                amIn: document.getElementById('entry-am-in').value,
+                amOut: document.getElementById('entry-am-out').value,
+                pmIn: document.getElementById('entry-pm-in').value,
+                pmOut: document.getElementById('entry-pm-out').value,
+                tasks: document.getElementById('entry-tasks').value.trim(),
+                gpsVerified: existing.gpsVerified || false,
+                gpsDistance: existing.gpsDistance
+            };
+
+            saveState();
+            document.getElementById('month-filter').value = dateVal.slice(0, 7);
+            refreshUI();
+            showToast(`Saved log for ${dateVal}`, 'success');
+
+            if (advanceNextDay) {
+                const d = new Date(dateVal + 'T00:00:00');
+                d.setDate(d.getDate() + 1);
+                const nextISO = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                document.getElementById('entry-date').value = nextISO;
+                loadDateIntoEntryForm(nextISO);
+            } else {
+                closeEntryModal();
+            }
+        }
+
+        // =====================================================================
+        // MODAL 3 & 4: QUICK FILL & DELETE
+        // =====================================================================
+        function openBatchFillModal() {
+            document.getElementById('batch-end').value = getTodayISO();
+            document.getElementById('batch-modal').classList.remove('hidden');
+        }
+
+        function closeBatchModal() {
+            document.getElementById('batch-modal').classList.add('hidden');
+        }
+
+        function runBatchFill(e) {
+            e.preventDefault();
+            const startStr = document.getElementById('batch-start').value;
+            const endStr = document.getElementById('batch-end').value;
+            const overwrite = document.getElementById('batch-overwrite').checked;
+
+            if (!startStr || !endStr || startStr > endStr) {
+                showToast('Please select a valid Start Date and End Date.', 'error');
+                return;
+            }
+
+            let cur = new Date(startStr + 'T00:00:00');
+            const end = new Date(endStr + 'T00:00:00');
+            let addedCount = 0;
+
+            while (cur <= end) {
+                const dayOfWeek = cur.getDay();
+                if (dayOfWeek >= 1 && dayOfWeek <= 5) {
+                    const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+                    if (overwrite || !attendanceLogs[iso]) {
+                        attendanceLogs[iso] = {
+                            date: iso,
+                            amIn: internProfile.regAmIn || '08:00',
+                            amOut: internProfile.regAmOut || '12:00',
+                            pmIn: internProfile.regPmIn || '13:00',
+                            pmOut: internProfile.regPmOut || '17:00',
+                            tasks: (attendanceLogs[iso] && attendanceLogs[iso].tasks) || 'Performed assigned office duties and clerical support.',
+                            gpsVerified: false
+                        };
+                        addedCount++;
+                    }
+                }
+                cur.setDate(cur.getDate() + 1);
+            }
+
+            saveState();
+            document.getElementById('month-filter').value = startStr.slice(0, 7);
+            refreshUI();
+            closeBatchModal();
+            showToast(`Filled ${addedCount} weekday log(s)!`, 'success');
+        }
+
+        function requestDeleteLog(dateStr) {
+            pendingDeleteDate = dateStr;
+            document.getElementById('delete-date-label').textContent = dateStr;
+            document.getElementById('delete-modal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteDate = null;
+            document.getElementById('delete-modal').classList.add('hidden');
+        }
+
+        function confirmDeleteLog() {
+            if (pendingDeleteDate && attendanceLogs[pendingDeleteDate]) {
+                delete attendanceLogs[pendingDeleteDate];
+                saveState();
+                refreshUI();
+                showToast(`Deleted log for ${pendingDeleteDate}`, 'info');
+            }
+            closeDeleteModal();
+        }
+
+        // =====================================================================
+        // MODAL 5: CSC FORM NO. 48 DTR GENERATOR (EXACT PHILIPPINE LGU FORMAT)
+        // =====================================================================
+        function openDTRModal() {
+            const currentFilter = document.getElementById('month-filter').value;
+            if (currentFilter) {
+                document.getElementById('dtr-month-picker').value = currentFilter;
+            }
+            renderDTRPreview();
+            document.getElementById('dtr-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeDTRModal() {
+            document.getElementById('dtr-modal').classList.add('hidden');
+        }
+
+        function scrollToBackPage() {
+            const backSheet = document.getElementById('dtr-back-sheet');
+            if (backSheet) {
+                backSheet.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                showToast('Back page is currently turned off. Select a Back Page option above.', 'info');
+            }
+        }
+
+        function buildSingleDTRSlipHTML(ym) {
+            const [yearStr, monthStr] = ym.split('-');
+            const year = parseInt(yearStr, 10);
+            const monthIndex = parseInt(monthStr, 10) - 1;
+            const monthName = new Date(year, monthIndex, 1).toLocaleDateString('en-US', {
+                month: 'long',
+                year: 'numeric'
+            }).toUpperCase();
+            const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+
+            let totalUtMinutes = 0;
+            let rowsHTML = '';
+
+            for (let day = 1; day <= 31; day++) {
+                if (day > daysInMonth) {
+                    rowsHTML += `
+                        <tr>
+                            <td>${day}</td>
+                            <td></td><td></td><td></td><td></td><td></td><td></td>
+                        </tr>
+                    `;
+                    continue;
+                }
+
+                const iso = `${yearStr}-${monthStr}-${String(day).padStart(2, '0')}`;
+                const log = attendanceLogs[iso];
+                const dow = new Date(year, monthIndex, day).getDay();
+
+                if (log && (log.amIn || log.amOut || log.pmIn || log.pmOut)) {
+                    const { undertimeTotal, utHours, utMins } = calculateDailyStats(log);
+                    totalUtMinutes += undertimeTotal;
+                    rowsHTML += `
+                        <tr>
+                            <td>${day}</td>
+                            <td>${formatDTRTime(log.amIn)}</td>
+                            <td>${formatDTRTime(log.amOut)}</td>
+                            <td>${formatDTRTime(log.pmIn)}</td>
+                            <td>${formatDTRTime(log.pmOut)}</td>
+                            <td>${utHours > 0 ? utHours : ''}</td>
+                            <td>${utMins > 0 ? utMins : ''}</td>
+                        </tr>
+                    `;
+                } else {
+                    const dayLabel = dow === 0 ? 'SUNDAY' : (dow === 6 ? 'SATURDAY' : '');
+                    rowsHTML += `
+                        <tr>
+                            <td>${day}</td>
+                            <td colspan="4" style="font-size: 7.5pt; letter-spacing: 0.5px; color: #333;">${dayLabel}</td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                    `;
+                }
+            }
+
+            const totalUtHrs = Math.floor(totalUtMinutes / 60);
+            const totalUtRemMins = totalUtMinutes % 60;
+
+            return `
+                <div class="dtr-slip">
+                    <div style="font-size: 8pt; font-style: italic; text-align: left;">Civil Service Form No. 48</div>
+                    <div style="text-align: center; font-weight: bold; font-size: 12pt; letter-spacing: 0.5px; margin-top: 2px;">DAILY TIME RECORD</div>
+                    <div style="text-align: center; font-size: 9pt; margin-bottom: 6px;">-----o0o-----</div>
+
+                    <div style="border-bottom: 1px solid #000; text-align: center; font-weight: bold; font-size: 10pt; padding-bottom: 1px;">
+                        ${escapeHTML(formatInternFullName())}
+                    </div>
+                    <div style="text-align: center; font-size: 8pt; margin-bottom: 5px;">(Name)</div>
+
+                    <table style="width: 100%; border-collapse: collapse; font-size: 8.5pt; margin-bottom: 4px;">
+                        <tr>
+                            <td style="width: 38%; white-space: nowrap;">For the month of</td>
+                            <td style="border-bottom: 1px solid #000; font-weight: bold; text-align: center;">${monthName}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding-top: 3px; vertical-align: top;">Official hours for arrival<br>and departure</td>
+                            <td style="padding-top: 3px;">
+                                <div style="display: flex; justify-content: space-between; gap: 4px;">
+                                    <span>Regular days</span>
+                                    <span style="border-bottom: 1px solid #000; flex: 1; text-align: center; font-size: 7.5pt;">${escapeHTML(internProfile.shift)}</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; gap: 4px; margin-top: 2px;">
+                                    <span>Saturdays</span>
+                                    <span style="border-bottom: 1px solid #000; flex: 1; text-align: center; font-size: 7.5pt;">${escapeHTML(internProfile.saturdays)}</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table class="dtr-table">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" style="width: 10%;">Day</th>
+                                <th colspan="2" style="width: 32%;">A.M.</th>
+                                <th colspan="2" style="width: 32%;">P.M.</th>
+                                <th colspan="2" style="width: 26%;">Undertime</th>
+                            </tr>
+                            <tr>
+                                <th>Arrival</th>
+                                <th>Depar-<br>ture</th>
+                                <th>Arrival</th>
+                                <th>Depar-<br>ture</th>
+                                <th>Hours</th>
+                                <th>Min-<br>utes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHTML}
+                            <tr>
+                                <td colspan="5" style="text-align: right; font-weight: bold; padding-right: 6px;">Total</td>
+                                <td style="font-weight: bold;">${totalUtHrs > 0 ? totalUtHrs : ''}</td>
+                                <td style="font-weight: bold;">${totalUtRemMins > 0 ? totalUtRemMins : ''}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p style="font-size: 7.8pt; text-align: justify; margin-top: 5px; line-height: 1.2;">
+                        I certify on my honor that the above is a true and correct report of the hours of work performed, record of which was made daily at the time of arrival and departure from office.
+                    </p>
+
+                    <div style="margin-top: 14px; border-bottom: 1px solid #000; text-align: center; font-weight: bold; font-size: 8.5pt;">
+                        ${escapeHTML(formatInternFullName())}
+                    </div>
+                    <div style="text-align: center; font-size: 7.5pt;">Signature</div>
+
+                    <div style="margin-top: 8px; font-size: 8pt; font-weight: bold;">
+                        VERIFIED as to the prescribed office hours:
+                    </div>
+
+                    <div style="margin-top: 16px; border-bottom: 1px solid #000; text-align: center; font-weight: bold; font-size: 8.5pt;">
+                        ${escapeHTML(formatSupervisorFullName())}
+                    </div>
+                    <div style="text-align: center; font-size: 8pt; font-weight: bold;">In Charge</div>
+                    <div style="text-align: center; font-size: 7pt; margin-top: 3px;">(SEE INSTRUCTION ON BACK)</div>
+                </div>
+            `;
+        }
+
+        function buildBackSlipHTML(ym, mode) {
+            const logsForMonth = Object.values(attendanceLogs)
+                .filter(l => l.date.startsWith(ym) && l.tasks)
+                .sort((a, b) => a.date.localeCompare(b.date));
+
+            const cscInstructionsHTML = `
+                <div style="font-size: 8.2pt; line-height: 1.3; text-align: justify;">
+                    <div style="text-align: center; font-weight: bold; font-size: 9.5pt; margin-bottom: 6px; text-decoration: underline;">
+                        INSTRUCTIONS
+                    </div>
+                    <p style="margin-bottom: 5px;">
+                        1. Civil Service Form No. 48, after completion, should be filed in the records of the Bureau or Office which submits the monthly report on Civil Service Form No. 3 to the Bureau of Civil Service.
+                    </p>
+                    <p style="margin-bottom: 5px;">
+                        2. In lieu of the above, court interpreters and stenographers who accompany the judges of the Court of First Instance will fill out the daily time reports on this form in triplicate, after they are approved by the judge, to be forwarded to the Bureau of Civil Service with the monthly report on Civil Service Form No. 3.
+                    </p>
+                    <p style="margin-bottom: 5px;">
+                        3. Each chief of a bureau or office shall require a daily record of attendance of all the officers and employees under him entitled to leave of absence to be kept on the proper form (Civil Service Form No. 48) and also a systematic office record showing for each day all absences from duty from any cause whatever.
+                    </p>
+                    <p style="margin-bottom: 5px;">
+                        4. At the end of each month, this form must be certified true and correct by the intern/employee and verified by the Immediate Supervisor or Head of Office.
+                    </p>
+                </div>
+            `;
+
+            const taskRows = logsForMonth.length > 0
+                ? logsForMonth.map(l => `
+                    <tr>
+                        <td style="border: 1px solid #000; padding: 2px 4px; width: 22%; font-size: 7.5pt; white-space: nowrap;">${l.date.slice(5)}</td>
+                        <td style="border: 1px solid #000; padding: 2px 4px; font-size: 7.5pt; text-align: left;">${escapeHTML(l.tasks)}</td>
+                    </tr>
+                `).join('')
+                : `<tr><td colspan="2" style="border: 1px solid #000; padding: 6px; font-size: 7.5pt; text-align: center; font-style: italic;">No task accomplishments logged for this month.</td></tr>`;
+
+            const tasksSummaryHTML = `
+                <div style="margin-top: 8px;">
+                    <div style="text-align: center; font-weight: bold; font-size: 9pt; margin-bottom: 4px; text-transform: uppercase;">
+                        Summary of OJT Accomplishments
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr>
+                                <th style="border: 1px solid #000; padding: 2px; font-size: 7.5pt;">Date</th>
+                                <th style="border: 1px solid #000; padding: 2px; font-size: 7.5pt;">Activities / Tasks Performed</th>
+                            </tr>
+                        </thead>
+                        <tbody>${taskRows}</tbody>
+                    </table>
+                </div>
+            `;
+
+            let body = '';
+            if (mode === 'instructions') body = cscInstructionsHTML;
+            else if (mode === 'tasks') body = tasksSummaryHTML;
+            else if (mode === 'both') body = cscInstructionsHTML + tasksSummaryHTML;
+
+            return `
+                <div class="dtr-slip" style="padding-top: 6px;">
+                    ${body}
+                    <div style="margin-top: 18px; font-size: 8pt;">
+                        <div>Noted by:</div>
+                        <div style="margin-top: 18px; border-bottom: 1px solid #000; text-align: center; font-weight: bold;">
+                            ${escapeHTML(formatSupervisorFullName())}
+                        </div>
+                        <div style="text-align: center; font-size: 7.5pt;">${escapeHTML(internProfile.designation || 'Immediate Supervisor')}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDTRPreview() {
+            const ym = document.getElementById('dtr-month-picker').value || getTodayISO().slice(0, 7);
+            const copies = document.getElementById('dtr-copies-select').value;
+            const paper = document.getElementById('dtr-paper-select').value;
+            const backMode = document.getElementById('dtr-back-select').value;
+            const container = document.getElementById('print-area');
+
+            const sheetWidthClass = paper === 'a4' ? 'max-w-[210mm]' : 'max-w-[216mm]';
+            const singleSlip = buildSingleDTRSlipHTML(ym);
+
+            const frontPageHTML = copies === '2'
+                ? `
+                    <div class="dtr-sheet ${sheetWidthClass} mx-auto p-5 sm:p-6 shadow-2xl rounded-xs">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 dtr-print-grid-2">
+                            <div>${singleSlip}</div>
+                            <div class="md:pl-6 dtr-cut-divider">${singleSlip}</div>
+                        </div>
+                    </div>
+                `
+                : `
+                    <div class="dtr-sheet max-w-[115mm] mx-auto p-5 sm:p-6 shadow-2xl rounded-xs">
+                        <div class="dtr-print-grid-1">${singleSlip}</div>
+                    </div>
+                `;
+
+            let backPageHTML = '';
+            if (backMode !== 'none') {
+                const singleBack = buildBackSlipHTML(ym, backMode);
+                backPageHTML = copies === '2'
+                    ? `
+                        <div id="dtr-back-sheet" class="dtr-sheet ${sheetWidthClass} mx-auto p-5 sm:p-6 shadow-2xl rounded-xs dtr-page-break">
+                            <div class="text-[10px] font-sans font-bold text-slate-400 uppercase tracking-wider mb-2 no-print">Page 2 — Back Side (Print Duplex / Flip on Long Edge)</div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 dtr-print-grid-2">
+                                <div>${singleBack}</div>
+                                <div class="md:pl-6 dtr-cut-divider">${singleBack}</div>
+                            </div>
+                        </div>
+                    `
+                    : `
+                        <div id="dtr-back-sheet" class="dtr-sheet max-w-[115mm] mx-auto p-5 sm:p-6 shadow-2xl rounded-xs dtr-page-break">
+                            <div class="text-[10px] font-sans font-bold text-slate-400 uppercase tracking-wider mb-2 no-print">Page 2 — Back Side</div>
+                            <div class="dtr-print-grid-1">${singleBack}</div>
+                        </div>
+                    `;
+            }
+
+            container.innerHTML = frontPageHTML + backPageHTML;
+        }
+
+        // =====================================================================
+        // PRINT & FILE EXPORTS (PRINT/PDF, HTML, WORD .DOC, CSV)
+        // =====================================================================
+        function getStandaloneDTRDocumentHTML() {
+            const ym = document.getElementById('dtr-month-picker').value || getTodayISO().slice(0, 7);
+            const printContent = document.getElementById('print-area').innerHTML;
+            return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CSC Form No. 48 DTR - ${ym}</title>
+<style>
+    body { font-family: "Times New Roman", Times, serif; margin: 0; padding: 8mm; background: #fff; color: #000; }
+    .dtr-sheet { width: 100%; margin-bottom: 12mm; }
+    .dtr-print-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
+    .dtr-print-grid-1 { max-width: 105mm; margin: 0 auto; }
+    .dtr-cut-divider { border-left: 1px dashed #666; padding-left: 10mm; }
+    .dtr-slip { width: 100%; font-size: 9.5pt; line-height: 1.15; }
+    .dtr-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8.5pt; }
+    .dtr-table th, .dtr-table td { border: 1px solid #000; padding: 1.5px 2px; text-align: center; height: 14.5px; }
+    .dtr-page-break { page-break-before: always; break-before: page; }
+    .no-print { display: none !important; }
+    @media print {
+        body { padding: 4mm; }
+        .dtr-sheet { margin-bottom: 0; }
+    }
+</style>
+</head>
+<body>
+${printContent}
+<script>window.onload = function() { setTimeout(function(){ window.print(); }, 250); };<\/script>
+</body>
+</html>`;
+        }
+
+        function printDTR() {
+            const docHTML = getStandaloneDTRDocumentHTML();
+            const printWin = window.open('', '_blank', 'width=900,height=700');
+            if (printWin) {
+                printWin.document.open();
+                printWin.document.write(docHTML);
+                printWin.document.close();
+            } else {
+                // Fallback if popup is blocked
+                window.print();
+            }
+        }
+
+        function downloadDTRHTML() {
+            const ym = document.getElementById('dtr-month-picker').value || getTodayISO().slice(0, 7);
+            const docHTML = getStandaloneDTRDocumentHTML();
+            const blob = new Blob([docHTML], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `CSC_Form48_DTR_${ym}.html`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Downloaded print-ready DTR HTML file!', 'success');
+        }
+
+        function downloadDTRWord() {
+            const ym = document.getElementById('dtr-month-picker').value || getTodayISO().slice(0, 7);
+            const singleSlip = buildSingleDTRSlipHTML(ym);
+            const wordHTML = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>CSC Form 48 DTR ${ym}</title>
+                <style>
+                    body { font-family: "Times New Roman", serif; font-size: 9pt; }
+                    .dtr-table { width: 100%; border-collapse: collapse; font-size: 8pt; }
+                    .dtr-table th, .dtr-table td { border: 1px solid #000; padding: 1px 2px; text-align: center; }
+                </style>
+                </head>
+                <body>
+                    <table style="width: 100%; border: none;">
+                        <tr>
+                            <td style="width: 48%; vertical-align: top; padding-right: 10px;">${singleSlip}</td>
+                            <td style="width: 4%; border-left: 1px dashed #666;"></td>
+                            <td style="width: 48%; vertical-align: top; padding-left: 10px;">${singleSlip}</td>
+                        </tr>
+                    </table>
+                </body>
+                </html>
+            `;
+            const blob = new Blob(['\ufeff', wordHTML], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `CSC_Form48_DTR_${ym}.doc`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Downloaded editable Word (.doc) DTR!', 'success');
+        }
+
+        function exportCSV() {
+            const logs = Object.values(attendanceLogs).sort((a, b) => a.date.localeCompare(b.date));
+            if (logs.length === 0) {
+                showToast('No attendance logs to export yet.', 'error');
+                return;
+            }
+            const headers = ['Date', 'Morning In', 'Lunch Out', 'Afternoon In', 'Afternoon Out', 'Rendered Hours', 'GPS Verified', 'Tasks'];
+            const rows = logs.map(l => {
+                const { renderedMinutes } = calculateDailyStats(l);
+                return [
+                    l.date,
+                    l.amIn || '',
+                    l.amOut || '',
+                    l.pmIn || '',
+                    l.pmOut || '',
+                    formatHoursClean(renderedMinutes / 60),
+                    l.gpsVerified ? 'At Office' : 'Manual',
+                    `"${(l.tasks || '').replace(/"/g, '""')}"`
+                ].join(',');
+            });
+            const csv = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `eClockIn_Logbook_Backup_${getTodayISO()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Excel backup (.CSV) downloaded!', 'success');
+        }
+
+        function triggerImportCSV() {
+            const input = document.getElementById('import-csv-input');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function parseCSVRow(rowStr) {
+            const cols = [];
+            let cur = '';
+            let inQuotes = false;
+            for (let i = 0; i < rowStr.length; i++) {
+                const ch = rowStr[i];
+                if (inQuotes) {
+                    if (ch === '"' && rowStr[i + 1] === '"') {
+                        cur += '"';
+                        i++;
+                    } else if (ch === '"') {
+                        inQuotes = false;
+                    } else {
+                        cur += ch;
+                    }
+                } else {
+                    if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === ',') {
+                        cols.push(cur.trim());
+                        cur = '';
+                    } else {
+                        cur += ch;
+                    }
+                }
+            }
+            cols.push(cur.trim());
+            return cols;
+        }
+
+        function normalizeImportedTime(val) {
+            if (!val) return '';
+            const trimmed = val.trim();
+            // Already HH:MM 24-hour
+            if (/^\d{1,2}:\d{2}$/.test(trimmed)) {
+                const [h, m] = trimmed.split(':');
+                return `${h.padStart(2, '0')}:${m}`;
+            }
+            // 12-hour format like 8:00 AM or 1:30 PM
+            const match = trimmed.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+            if (match) {
+                let h = parseInt(match[1], 10);
+                const m = match[2];
+                const meridiem = match[3].toUpperCase();
+                if (meridiem === 'PM' && h < 12) h += 12;
+                if (meridiem === 'AM' && h === 12) h = 0;
+                return `${String(h).padStart(2, '0')}:${m}`;
+            }
+            return '';
+        }
+
+        function importCSV(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const text = (e.target.result || '').replace(/^\uFEFF/, '');
+                    const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
+                    if (lines.length < 2) {
+                        showToast('The selected CSV file has no log rows.', 'error');
+                        return;
+                    }
+
+                    let importedCount = 0;
+                    let latestYM = '';
+
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = parseCSVRow(lines[i]);
+                        const dateVal = cols[0];
+                        if (!dateVal || !/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) continue;
+
+                        const amIn = normalizeImportedTime(cols[1]);
+                        const amOut = normalizeImportedTime(cols[2]);
+                        const pmIn = normalizeImportedTime(cols[3]);
+                        const pmOut = normalizeImportedTime(cols[4]);
+                        // Support both 8-column export (with GPS Verified) and 7-column export
+                        const hasGpsCol = cols.length >= 8;
+                        const gpsVerified = hasGpsCol ? /^at office$/i.test(cols[6]) : false;
+                        const tasks = hasGpsCol ? (cols[7] || '') : (cols[6] || '');
+
+                        attendanceLogs[dateVal] = {
+                            date: dateVal,
+                            amIn,
+                            amOut,
+                            pmIn,
+                            pmOut,
+                            tasks,
+                            gpsVerified
+                        };
+                        importedCount++;
+                        if (!latestYM || dateVal.slice(0, 7) > latestYM) {
+                            latestYM = dateVal.slice(0, 7);
+                        }
+                    }
+
+                    if (importedCount === 0) {
+                        showToast('No valid date rows (YYYY-MM-DD) found in the CSV file.', 'error');
+                        return;
+                    }
+
+                    saveState();
+                    if (latestYM) {
+                        document.getElementById('month-filter').value = latestYM;
+                    }
+                    refreshUI();
+                    showToast(`Imported ${importedCount} daily log(s) from CSV!`, 'success');
+                } catch (err) {
+                    showToast('Failed to read CSV file. Please make sure it is a valid OJT Logbook CSV.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // =====================================================================
+        // PWA SUPPORT & TOAST ALERTS
+        // =====================================================================
+        function exportFullBackupJSON() {
+            const payload = {
+                version: 2,
+                exportedAt: new Date().toISOString(),
+                profile: internProfile,
+                logs: attendanceLogs
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `eClockIn_Full_Backup_${getTodayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Full JSON backup downloaded!', 'success');
+        }
+
+        function triggerImportBackupJSON() {
+            const input = document.getElementById('import-backup-input');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function importFullBackupJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!data || typeof data !== 'object') {
+                        throw new Error('Invalid backup format');
+                    }
+                    if (data.profile && typeof data.profile === 'object') {
+                        internProfile = { ...internProfile, ...data.profile };
+                    }
+                    if (data.logs && typeof data.logs === 'object') {
+                        attendanceLogs = { ...attendanceLogs, ...data.logs };
+                    }
+                    saveState();
+                    refreshUI();
+                    closeProfileModal();
+                    showToast('Backup restored successfully!', 'success');
+                } catch (err) {
+                    showToast('Invalid JSON backup file. Please select a valid backup.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function setupPWA() {
+            try {
+                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#0B1F3A"/><rect x="17" y="11" width="30" height="42" rx="4" fill="#FFFFFF"/><path d="M17 15C17 12.7909 18.7909 11 21 11H43C45.2091 11 47 12.7909 47 15V21H17V15Z" fill="#2563EB"/><circle cx="32" cy="16" r="2" fill="#FFFFFF"/><path d="M23 28H41" stroke="#0B1F3A" stroke-width="2.6" stroke-linecap="round"/><path d="M23 34H36" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/><path d="M23 40H32" stroke="#94A3B8" stroke-width="2.6" stroke-linecap="round"/><circle cx="43" cy="43" r="10" fill="#0B1F3A" stroke="#38BDF8" stroke-width="2.5"/><path d="M43 38.5V43L46 45" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+                const svgIconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+                const manifest = {
+                    name: 'eClockIn — OJT Digital DTR',
+                    short_name: 'eClockIn',
+                    description: 'Smart OJT Timekeeping & CSC Form No. 48 DTR Exporter',
+                    start_url: '.',
+                    display: 'standalone',
+                    background_color: '#0B1F3A',
+                    theme_color: '#0B1F3A',
+                    icons: [
+                        { src: svgIconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' },
+                        { src: svgIconUrl, sizes: '192x192', type: 'image/svg+xml' }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestLink = document.createElement('link');
+                manifestLink.rel = 'manifest';
+                manifestLink.href = URL.createObjectURL(manifestBlob);
+                document.head.appendChild(manifestLink);
+
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    e.preventDefault();
+                    deferredInstallPrompt = e;
+                    const installBtn = document.getElementById('install-pwa-btn');
+                    if (installBtn) installBtn.classList.remove('hidden');
+                });
+
+                window.addEventListener('appinstalled', () => {
+                    deferredInstallPrompt = null;
+                    const installBtn = document.getElementById('install-pwa-btn');
+                    if (installBtn) installBtn.classList.add('hidden');
+                    showToast('eClockIn installed to your device!', 'success');
+                });
+
+                if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+                    const swCode = `
+                        const CACHE_NAME = 'eclockin-dtr-v1';
+                        self.addEventListener('install', (event) => {
+                            self.skipWaiting();
+                        });
+                        self.addEventListener('activate', (event) => {
+                            event.waitUntil(clients.claim());
+                        });
+                        self.addEventListener('fetch', (event) => {
+                            if (event.request.method !== 'GET') return;
+                            event.respondWith(
+                                caches.match(event.request).then((cached) => {
+                                    return cached || fetch(event.request).then((response) => {
+                                        const clone = response.clone();
+                                        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                                        return response;
+                                    }).catch(() => cached);
+                                })
+                            );
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+                }
+            } catch (err) {
+                console.warn('PWA setup skipped:', err);
+            }
+        }
+
+        async function installPWA() {
+            if (!deferredInstallPrompt) {
+                showToast('To install: tap your browser menu and select "Add to Home Screen" or "Install App".', 'info');
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            const installBtn = document.getElementById('install-pwa-btn');
+            if (installBtn) installBtn.classList.add('hidden');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                success: 'bg-emerald-900 text-white border-emerald-700',
+                error: 'bg-rose-900 text-white border-rose-700',
+                info: 'bg-[#0B1F3A] text-white border-slate-700'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `${colors[type] || colors.info} border px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center justify-between gap-3 pointer-events-auto transition-all duration-300`;
+            toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
