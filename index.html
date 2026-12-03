@@ -54,7 +54,7 @@
         }
 
         /* =====================================================================
-           SUBTLE INTERACTIVE MICRO-ANIMATIONS (Preserving Original Theme)
+           SUBTLE INTERACTIVE MICRO-ANIMATIONS
            ===================================================================== */
         @keyframes pulseLiveDot {
             0%, 100% { transform: scale(1); opacity: 1; }
@@ -203,19 +203,15 @@
             <!-- Brand & Title -->
             <div class="flex items-center space-x-3 min-w-0">
                 <div class="w-11 h-11 rounded-xl bg-[#08172E] border border-sky-400/50 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
-                    <!-- Clean Geometric eClockIn Timecard & Clock Vector Emblem (Tonal Navy & Royal/Sky Blue Theme) -->
+                    <!-- Clean Geometric eClockIn Timecard & Clock Vector Emblem -->
                     <svg class="w-full h-full" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="eClockIn Logo">
                         <rect width="64" height="64" rx="14" fill="#0B1F3A"/>
-                        <!-- Crisp Timecard -->
                         <rect x="17" y="11" width="30" height="42" rx="4" fill="#FFFFFF"/>
-                        <!-- Royal Blue Card Header & Punch Slot -->
                         <path d="M17 15C17 12.7909 18.7909 11 21 11H43C45.2091 11 47 12.7909 47 15V21H17V15Z" fill="#2563EB"/>
                         <circle cx="32" cy="16" r="2" fill="#FFFFFF"/>
-                        <!-- Clean Time Row Lines -->
                         <path d="M23 28H41" stroke="#0B1F3A" stroke-width="2.6" stroke-linecap="round"/>
                         <path d="M23 34H36" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/>
                         <path d="M23 40H32" stroke="#94A3B8" stroke-width="2.6" stroke-linecap="round"/>
-                        <!-- Precision Clock Stamp Badge -->
                         <circle cx="43" cy="43" r="10" fill="#0B1F3A" stroke="#38BDF8" stroke-width="2.5"/>
                         <path d="M43 38.5V43L46 45" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
@@ -319,7 +315,7 @@
                             <div id="badge-amOut" class="text-[11px] font-mono-tabular text-slate-500 mt-0.5">Not yet logged</div>
                         </div>
                         <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 transition-transform group-hover:scale-110">
-                            <i data-lucide="coffee" class="w-4 h-4"></i>
+                            <i data-lucide="utensils" class="w-4 h-4"></i>
                         </div>
                     </button>
 
@@ -841,19 +837,40 @@
                 <div>
                     <h3 class="text-base font-extrabold text-slate-900">Reset All Data?</h3>
                     <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-                        This will permanently delete <strong class="text-rose-700">all recorded attendance logs</strong> and reset your intern profile and LGU settings back to default. This action cannot be undone.
+                        This will permanently delete <strong>all recorded attendance logs</strong> across all months and reset your profile back to default. This action cannot be undone.
                     </p>
                 </div>
             </div>
             <div class="flex justify-end gap-2.5 pt-2">
                 <button onclick="closeResetAllModal()" class="min-h-[40px] px-4 py-2 rounded-xl border-2 border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">Cancel</button>
-                <button onclick="executeResetAllData()" class="min-h-[40px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer">Yes, Reset Everything</button>
+                <button onclick="confirmResetAllData()" class="min-h-[40px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer">Yes, Reset Everything</button>
             </div>
         </div>
     </div>
 
     <!-- =========================================================================
-         MODAL 4C: IMPORT / EXPORT CONFIRMATION
+         MODAL 4C: DAILY TIME PUNCH CONFIRMATION
+         ========================================================================= -->
+    <div id="punch-confirm-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+        <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-6 space-y-4">
+            <div class="flex items-start space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-100 text-[#0B1F3A] flex items-center justify-center shrink-0">
+                    <i data-lucide="clock" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 id="punch-confirm-title" class="text-base font-extrabold text-slate-900">Confirm Time Punch?</h3>
+                    <p id="punch-confirm-desc" class="text-xs text-slate-600 mt-1 leading-relaxed">Record this time punch?</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button onclick="closePunchConfirmModal()" class="min-h-[40px] px-4 py-2 rounded-xl border-2 border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">Cancel</button>
+                <button onclick="executeConfirmedPunch()" class="min-h-[40px] px-4 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#16335B] text-white text-xs font-extrabold cursor-pointer">Yes, Record Punch</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODAL 4D: IMPORT / EXPORT CONFIRMATION
          ========================================================================= -->
     <div id="transfer-confirm-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 no-print">
         <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-6 space-y-4">
@@ -980,9 +997,9 @@
         };
 
         let internProfile = { ...DEFAULT_PROFILE };
-        let attendanceLogs = {};
-        let pendingDeleteDate = null;
+        let attendanceLogs = {};        let pendingDeleteDate = null;
         let pendingTransferAction = null;
+        let pendingPunchField = null;
         let deferredInstallPrompt = null;
         let soundEffectsEnabled = true;
         let quickTaskTimer = null;
@@ -992,11 +1009,6 @@
         // =====================================================================
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
-            const savedSound = localStorage.getItem('eclockin_sound_enabled');
-            if (savedSound !== null) {
-                soundEffectsEnabled = savedSound === 'true';
-            }
-            updateSoundButtonUI();
             const today = getTodayISO();
             const currentYM = today.slice(0, 7);
             document.getElementById('month-filter').value = currentYM;
@@ -1037,22 +1049,22 @@
         }
 
         // =====================================================================
-        // SOUND CHIME & QUICK TODAY TASK
+        // BUNDY SOUND CHIME & INTERACTIVE TODAY TASK BAR
         // =====================================================================
         function toggleSoundEffects() {
             soundEffectsEnabled = !soundEffectsEnabled;
-            localStorage.setItem('eclockin_sound_enabled', String(soundEffectsEnabled));
-            updateSoundButtonUI();
-            if (soundEffectsEnabled) playPunchChime();
-            showToast(soundEffectsEnabled ? 'Bundy clock chime enabled' : 'Bundy clock chime muted', 'info');
-        }
-
-        function updateSoundButtonUI() {
             const iconEl = document.getElementById('sound-toggle-icon');
             const labelEl = document.getElementById('sound-toggle-label');
-            if (iconEl) iconEl.setAttribute('data-lucide', soundEffectsEnabled ? 'volume-2' : 'volume-x');
-            if (labelEl) labelEl.textContent = soundEffectsEnabled ? 'Sound On' : 'Muted';
+            if (iconEl) {
+                iconEl.setAttribute('data-lucide', soundEffectsEnabled ? 'volume-2' : 'volume-x');
+                iconEl.className = soundEffectsEnabled ? 'w-4 h-4 text-sky-300' : 'w-4 h-4 text-slate-400';
+            }
+            if (labelEl) {
+                labelEl.textContent = soundEffectsEnabled ? 'Sound On' : 'Muted';
+            }
             if (window.lucide) lucide.createIcons();
+            if (soundEffectsEnabled) playPunchChime();
+            showToast(soundEffectsEnabled ? 'Bundy clock sound enabled' : 'Bundy clock sound muted', 'info');
         }
 
         function playPunchChime() {
@@ -1062,30 +1074,48 @@
                 if (!AudioCtx) return;
                 const ctx = new AudioCtx();
                 const now = ctx.currentTime;
-                [587.33, 880].forEach((freq, idx) => {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-                    gain.gain.setValueAtTime(0.001, now + idx * 0.08);
-                    gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.08 + 0.02);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.24);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(now + idx * 0.08);
-                    osc.stop(now + idx * 0.08 + 0.26);
-                });
-            } catch (e) {}
+
+                const osc1 = ctx.createOscillator();
+                const gain1 = ctx.createGain();
+                osc1.type = 'triangle';
+                osc1.frequency.setValueAtTime(523.25, now);
+                gain1.gain.setValueAtTime(0.14, now);
+                gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                osc1.connect(gain1);
+                gain1.connect(ctx.destination);
+                osc1.start(now);
+                osc1.stop(now + 0.15);
+
+                const osc2 = ctx.createOscillator();
+                const gain2 = ctx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(783.99, now + 0.09);
+                gain2.gain.setValueAtTime(0.16, now + 0.09);
+                gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+                osc2.connect(gain2);
+                gain2.connect(ctx.destination);
+                osc2.start(now + 0.09);
+                osc2.stop(now + 0.35);
+            } catch (e) {
+                // Ignore audio block if restricted
+            }
         }
 
-        function appendQuickTaskChip(text) {
+        function syncTodayQuickTaskInput() {
+            const input = document.getElementById('quick-today-task');
+            if (!input || document.activeElement === input) return;
+            const todayLog = attendanceLogs[getTodayISO()];
+            input.value = (todayLog && todayLog.tasks) ? todayLog.tasks : '';
+        }
+
+        function appendQuickTaskChip(snippet) {
             const input = document.getElementById('quick-today-task');
             if (!input) return;
             const current = input.value.trim();
             if (!current) {
-                input.value = text;
-            } else if (!current.toLowerCase().includes(text.toLowerCase())) {
-                input.value = `${current}; ${text}`;
+                input.value = snippet + '.';
+            } else if (!current.toLowerCase().includes(snippet.toLowerCase())) {
+                input.value = current.replace(/\.$/, '') + '; ' + snippet.charAt(0).toLowerCase() + snippet.slice(1) + '.';
             }
             saveTodayTaskNow();
         }
@@ -1094,15 +1124,16 @@
             clearTimeout(quickTaskTimer);
             quickTaskTimer = setTimeout(() => {
                 saveTodayTaskNow(true);
-            }, 600);
+            }, 500);
         }
 
         function saveTodayTaskNow(silent = false) {
             const input = document.getElementById('quick-today-task');
             if (!input) return;
             const today = getTodayISO();
-            const val = input.value.trim();
+            const text = input.value.trim();
 
+            if (!attendanceLogs[today] && !text) return;
             if (!attendanceLogs[today]) {
                 attendanceLogs[today] = {
                     date: today,
@@ -1110,22 +1141,22 @@
                     amOut: '',
                     pmIn: '',
                     pmOut: '',
-                    tasks: val,
+                    tasks: text,
                     gpsVerified: false
                 };
             } else {
-                attendanceLogs[today].tasks = val;
+                attendanceLogs[today].tasks = text;
             }
             saveState();
             renderLogTable();
 
             const badge = document.getElementById('quick-task-saved-badge');
             if (badge) {
-                badge.style.opacity = '1';
-                setTimeout(() => { badge.style.opacity = '0'; }, 1600);
+                badge.classList.remove('opacity-0');
+                setTimeout(() => badge.classList.add('opacity-0'), 1600);
             }
             if (!silent) {
-                showToast("Today's task note saved!", 'success');
+                showToast('Today\'s accomplishment note saved!', 'success');
             }
         }
 
@@ -1208,8 +1239,7 @@
         }
 
         function formatHoursClean(hoursNum) {
-            const raw = String(hoursNum ?? 0).replace(/[^\d.-]/g, '');
-            const num = parseFloat(raw) || 0;
+            const num = parseFloat(String(hoursNum ?? 0).replace(/[^\d.-]/g, '')) || 0;
             return String(Math.round(num));
         }
 
@@ -1252,29 +1282,28 @@
             const pmIn = timeToMinutes(log.pmIn);
             const pmOut = timeToMinutes(log.pmOut);
 
-            // Clamp punches to official LGU shift hours so early arrival before 8:00 AM
-            // or lunch break overlap does not inflate an 8-hour shift into 9 hours
-            const schedAmIn = timeToMinutes(internProfile.regAmIn || '08:00');
-            const schedAmOut = timeToMinutes(internProfile.regAmOut || '12:00');
-            const schedPmIn = timeToMinutes(internProfile.regPmIn || '13:00');
-            const schedPmOut = timeToMinutes(internProfile.regPmOut || '17:00');
+            // Clamp punches to official LGU shift window so early arrival (e.g., 7:15 AM) doesn't count as 9 hrs
+            const schedAmIn = timeToMinutes(internProfile.regAmIn) ?? 480;   // 08:00
+            const schedAmOut = timeToMinutes(internProfile.regAmOut) ?? 720; // 12:00
+            const schedPmIn = timeToMinutes(internProfile.regPmIn) ?? 780;   // 13:00
+            const schedPmOut = timeToMinutes(internProfile.regPmOut) ?? 1020; // 17:00
 
             if (amIn !== null && amOut !== null && amOut > amIn) {
-                const effAmIn = schedAmIn !== null ? Math.max(amIn, schedAmIn) : amIn;
-                const effAmOut = schedAmOut !== null ? Math.min(amOut, schedAmOut) : amOut;
+                const effAmIn = Math.max(amIn, schedAmIn);
+                const effAmOut = Math.min(amOut, schedAmOut);
                 if (effAmOut > effAmIn) {
                     renderedMinutes += (effAmOut - effAmIn);
                 }
             }
             if (pmIn !== null && pmOut !== null && pmOut > pmIn) {
-                const effPmIn = schedPmIn !== null ? Math.max(pmIn, schedPmIn) : pmIn;
-                const effPmOut = schedPmOut !== null ? Math.min(pmOut, schedPmOut) : pmOut;
+                const effPmIn = Math.max(pmIn, schedPmIn);
+                const effPmOut = Math.min(pmOut, schedPmOut);
                 if (effPmOut > effPmIn) {
                     renderedMinutes += (effPmOut - effPmIn);
                 }
             }
 
-            // Cap regular daily OJT credit at 480 mins (8 hours)
+            // Cap at standard 480 mins (8 hours) per day
             renderedMinutes = Math.min(480, renderedMinutes);
 
             const undertimeTotal = renderedMinutes > 0 ? Math.max(0, 480 - renderedMinutes) : 0;
@@ -1373,9 +1402,44 @@
         }
 
         // =====================================================================
-        // 4-PUNCH TIME RECORDING
+        // 4-PUNCH TIME RECORDING (WITH CONFIRMATION)
         // =====================================================================
-        async function quickPunch(field) {
+        function quickPunch(field) {
+            const labels = {
+                amIn: '1. Morning In (A.M. Arrival)',
+                amOut: '2. Lunch Out (A.M. Departure)',
+                pmIn: '3. Afternoon In (P.M. Arrival)',
+                pmOut: '4. Afternoon Out (P.M. Departure)'
+            };
+            const today = getTodayISO();
+            const now = new Date();
+            const time24 = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const existingTime = attendanceLogs[today] && attendanceLogs[today][field];
+
+            pendingPunchField = field;
+            document.getElementById('punch-confirm-title').textContent = `Confirm ${labels[field].replace(/^\d+\.\s*/, '')}?`;
+            document.getElementById('punch-confirm-desc').innerHTML = existingTime
+                ? `You already logged <strong>${format12Hour(existingTime)}</strong> today. Do you want to overwrite it with the current time (<strong>${format12Hour(time24)}</strong>)?`
+                : `Record <strong>${labels[field].replace(/^\d+\.\s*/, '')}</strong> at <strong>${format12Hour(time24)}</strong> for today?`;
+
+            document.getElementById('punch-confirm-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closePunchConfirmModal() {
+            pendingPunchField = null;
+            document.getElementById('punch-confirm-modal').classList.add('hidden');
+        }
+
+        function executeConfirmedPunch() {
+            const field = pendingPunchField;
+            closePunchConfirmModal();
+            if (field) {
+                performQuickPunch(field);
+            }
+        }
+
+        async function performQuickPunch(field) {
             let geoResult = { verified: false };
             try {
                 geoResult = await verifyOfficeLocation();
@@ -1433,21 +1497,13 @@
             const todayLog = attendanceLogs[getTodayISO()] || {};
             ['amIn', 'amOut', 'pmIn', 'pmOut'].forEach(key => {
                 const el = document.getElementById(`badge-${key}`);
-                const btnEl = document.getElementById(`btn-punch-${key}`);
                 if (!el) return;
                 if (todayLog[key]) {
                     el.innerHTML = `<span class="text-emerald-700 font-bold">Logged: ${format12Hour(todayLog[key])}</span>`;
-                    if (btnEl) btnEl.classList.add('border-emerald-300', 'bg-emerald-50/30');
                 } else {
                     el.textContent = 'Not yet logged';
-                    if (btnEl) btnEl.classList.remove('border-emerald-300', 'bg-emerald-50/30');
                 }
             });
-
-            const quickTaskInput = document.getElementById('quick-today-task');
-            if (quickTaskInput && document.activeElement !== quickTaskInput) {
-                quickTaskInput.value = todayLog.tasks || '';
-            }
         }
 
         // =====================================================================
@@ -1468,6 +1524,7 @@
                 }
             }
 
+            syncTodayQuickTaskInput();
             updateTodayBadges();
             renderLogTable();
         }
@@ -1490,7 +1547,8 @@
                 }
             });
 
-            const totalHrs = totalMins / 60;
+            const totalHrs = Math.round(totalMins / 60);
+            const monthHrs = Math.round(monthMins / 60);
             const targetHrs = Math.round(Number(internProfile.targetHours) || 486);
             const remainingHrs = Math.max(0, targetHrs - totalHrs);
             const pct = Math.min(100, Math.round((totalHrs / targetHrs) * 100));
@@ -1499,7 +1557,7 @@
             document.getElementById('stat-target-hours').textContent = `${targetHrs} hrs`;
             document.getElementById('stat-remaining-hours').textContent = `${formatHoursClean(remainingHrs)} hrs`;
             document.getElementById('stat-days-count').textContent = `${daysCount} ${daysCount === 1 ? 'day' : 'days'}`;
-            document.getElementById('stat-month-hours').textContent = `${formatHoursClean(monthMins / 60)} hrs`;
+            document.getElementById('stat-month-hours').textContent = `${formatHoursClean(monthHrs)} hrs`;
             document.getElementById('stat-percent').textContent = `${pct}%`;
             document.getElementById('stat-progress-bar').style.width = `${pct}%`;
         }
@@ -1553,7 +1611,7 @@
                         : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">Manual</span>`;
 
                     return `
-                        <div class="log-row-animate p-4 space-y-3 bg-white" style="animation-delay: ${Math.min(idx * 30, 260)}ms">
+                        <div class="log-row-animate p-4 space-y-3 bg-white" style="animation-delay: ${Math.min(idx * 25, 250)}ms">
                             <div class="flex items-center justify-between gap-2">
                                 <div>
                                     <div class="text-sm font-extrabold text-slate-900">${formattedDate}</div>
@@ -1602,7 +1660,7 @@
                     : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">Manual</span>`;
 
                 return `
-                    <tr class="log-row-animate hover:bg-slate-50/80 transition" style="animation-delay: ${Math.min(idx * 25, 250)}ms">
+                    <tr class="log-row-animate hover:bg-slate-50/80 transition" style="animation-delay: ${Math.min(idx * 20, 240)}ms">
                         <td class="py-3.5 px-6 font-semibold text-slate-900 whitespace-nowrap">${formattedDate}</td>
                         <td class="py-3.5 px-3 text-center font-mono-tabular text-xs ${log.amIn ? 'text-slate-900 font-semibold' : 'text-slate-300'}">${log.amIn ? format12Hour(log.amIn) : '—'}</td>
                         <td class="py-3.5 px-3 text-center font-mono-tabular text-xs ${log.amOut ? 'text-slate-900 font-semibold' : 'text-slate-300'}">${log.amOut ? format12Hour(log.amOut) : '—'}</td>
@@ -1632,7 +1690,7 @@
         }
 
         // =====================================================================
-        // MODAL 1: INTERN PROFILE
+        // MODAL 1: INTERN PROFILE & RESET ALL DATA
         // =====================================================================
         function openProfileModal() {
             document.getElementById('prof-last-name').value = internProfile.lastName || '';
@@ -1666,6 +1724,27 @@
 
         function closeProfileModal() {
             document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        function openResetAllModal() {
+            document.getElementById('reset-all-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeResetAllModal() {
+            document.getElementById('reset-all-modal').classList.add('hidden');
+        }
+
+        function confirmResetAllData() {
+            attendanceLogs = {};
+            internProfile = { ...DEFAULT_PROFILE };
+            localStorage.removeItem(STORAGE_PROFILE_KEY);
+            localStorage.removeItem(STORAGE_LOGS_KEY);
+            saveState();
+            closeResetAllModal();
+            closeProfileModal();
+            refreshUI();
+            showToast('All attendance records and profile settings have been reset.', 'info');
         }
 
         function saveProfile(e) {
@@ -1784,7 +1863,7 @@
         }
 
         // =====================================================================
-        // MODAL 3, 4, 4B, 4C: QUICK FILL, DELETE, RESET ALL & CONFIRMATIONS
+        // MODAL 3 & 4: QUICK FILL & DELETE
         // =====================================================================
         function openBatchFillModal() {
             document.getElementById('batch-end').value = getTodayISO();
@@ -1858,98 +1937,6 @@
             closeDeleteModal();
         }
 
-        function openResetAllModal() {
-            document.getElementById('reset-all-modal').classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function closeResetAllModal() {
-            document.getElementById('reset-all-modal').classList.add('hidden');
-        }
-
-        function executeResetAllData() {
-            attendanceLogs = {};
-            internProfile = { ...DEFAULT_PROFILE };
-            localStorage.removeItem(STORAGE_PROFILE_KEY);
-            localStorage.removeItem(STORAGE_LOGS_KEY);
-
-            closeResetAllModal();
-            closeProfileModal();
-            refreshUI();
-            showToast('All data has been reset to default.', 'info');
-        }
-
-        // Import / Export Confirmation Modal Helpers
-        function openTransferConfirmModal({ title, desc, btnLabel, isEmerald, action }) {
-            pendingTransferAction = action;
-            document.getElementById('transfer-confirm-title').textContent = title;
-            document.getElementById('transfer-confirm-desc').textContent = desc;
-            const btn = document.getElementById('transfer-confirm-btn');
-            btn.textContent = btnLabel || 'Proceed';
-            btn.className = isEmerald
-                ? 'min-h-[40px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer'
-                : 'min-h-[40px] px-4 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#16335B] text-white text-xs font-extrabold cursor-pointer';
-
-            document.getElementById('transfer-confirm-modal').classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function closeTransferConfirmModal() {
-            pendingTransferAction = null;
-            document.getElementById('transfer-confirm-modal').classList.add('hidden');
-        }
-
-        function executePendingTransfer() {
-            const fn = pendingTransferAction;
-            closeTransferConfirmModal();
-            if (typeof fn === 'function') fn();
-        }
-
-        function confirmExportCSV() {
-            const logs = Object.values(attendanceLogs);
-            if (logs.length === 0) {
-                showToast('No attendance logs to export yet.', 'error');
-                return;
-            }
-            openTransferConfirmModal({
-                title: 'Export Excel Backup (.CSV)?',
-                desc: `Download all ${logs.length} recorded daily time log(s) as an Excel-compatible (.CSV) spreadsheet?`,
-                btnLabel: 'Yes, Export CSV',
-                isEmerald: true,
-                action: () => exportCSV()
-            });
-        }
-
-        function confirmImportCSV() {
-            openTransferConfirmModal({
-                title: 'Import Excel Backup (.CSV)?',
-                desc: 'Select a CSV spreadsheet to import attendance logs. Any matching dates in your logbook will be updated.',
-                btnLabel: 'Choose CSV File',
-                isEmerald: false,
-                action: () => triggerImportCSV()
-            });
-        }
-
-        function confirmExportJSON() {
-            openTransferConfirmModal({
-                title: 'Download Full Backup (.JSON)?',
-                desc: 'Download a complete backup file containing your intern profile, LGU settings, and all recorded attendance logs?',
-                btnLabel: 'Yes, Download Backup',
-                isEmerald: true,
-                action: () => exportFullBackupJSON()
-            });
-        }
-
-        function confirmImportJSON() {
-            openTransferConfirmModal({
-                title: 'Restore / Load Backup (.JSON)?',
-                desc: 'Loading a backup file will merge and update your intern profile and recorded attendance logs with the selected backup.',
-                btnLabel: 'Choose Backup File',
-                isEmerald: false,
-                action: () => triggerImportBackupJSON()
-            });
-        }
-
         // =====================================================================
         // MODAL 5: CSC FORM NO. 48 DTR GENERATOR (EXACT PHILIPPINE LGU FORMAT)
         // =====================================================================
@@ -1996,7 +1983,8 @@
                             <td>${day}</td>
                             <td></td><td></td><td></td><td></td><td></td><td></td>
                         </tr>
-                    `;                    continue;
+                    `;
+                    continue;
                 }
 
                 const iso = `${yearStr}-${monthStr}-${String(day).padStart(2, '0')}`;
@@ -2008,8 +1996,7 @@
                     totalUtMinutes += undertimeTotal;
                     rowsHTML += `
                         <tr>
-                            <td>${day}</td>
-                            <td>${formatDTRTime(log.amIn)}</td>
+                            <td>${day}</td>                            <td>${formatDTRTime(log.amIn)}</td>
                             <td>${formatDTRTime(log.amOut)}</td>
                             <td>${formatDTRTime(log.pmIn)}</td>
                             <td>${formatDTRTime(log.pmOut)}</td>
@@ -2233,8 +2220,72 @@
         }
 
         // =====================================================================
-        // PRINT & FILE EXPORTS (PRINT/PDF, HTML, WORD .DOC, CSV)
+        // PRINT & FILE EXPORTS (PRINT/PDF, HTML, WORD .DOC, CSV, JSON + CONFIRMATIONS)
         // =====================================================================
+        function openTransferConfirmModal(title, desc, actionKey, btnText = 'Proceed') {
+            pendingTransferAction = actionKey;
+            document.getElementById('transfer-confirm-title').textContent = title;
+            document.getElementById('transfer-confirm-desc').textContent = desc;
+            document.getElementById('transfer-confirm-btn').textContent = btnText;
+            document.getElementById('transfer-confirm-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeTransferConfirmModal() {
+            pendingTransferAction = null;
+            document.getElementById('transfer-confirm-modal').classList.add('hidden');
+        }
+
+        function executePendingTransfer() {
+            const action = pendingTransferAction;
+            closeTransferConfirmModal();
+            if (action === 'export-csv') exportCSV();
+            else if (action === 'import-csv') triggerImportCSV();
+            else if (action === 'export-json') exportFullBackupJSON();
+            else if (action === 'import-json') triggerImportBackupJSON();
+        }
+
+        function confirmExportCSV() {
+            const count = Object.keys(attendanceLogs).length;
+            if (count === 0) {
+                showToast('No attendance logs to export yet.', 'error');
+                return;
+            }
+            openTransferConfirmModal(
+                'Export Excel (.CSV) File?',
+                `Download a spreadsheet backup containing ${count} recorded daily log(s)?`,
+                'export-csv',
+                'Download CSV'
+            );
+        }
+
+        function confirmImportCSV() {
+            openTransferConfirmModal(
+                'Import Excel (.CSV) File?',
+                'Importing a CSV file will merge or overwrite matching dates in your current attendance logbook. Continue to select your CSV file?',
+                'import-csv',
+                'Select CSV File'
+            );
+        }
+
+        function confirmExportJSON() {
+            openTransferConfirmModal(
+                'Download Full Backup (.JSON)?',
+                'Save a complete backup file of your profile info and all attendance logs so you can transfer or restore them anytime.',
+                'export-json',
+                'Download Backup'
+            );
+        }
+
+        function confirmImportJSON() {
+            openTransferConfirmModal(
+                'Restore / Load Backup (.JSON)?',
+                'Loading a backup file will update your profile and merge attendance records from that backup. Continue to choose your backup file?',
+                'import-json',
+                'Select Backup File'
+            );
+        }
+
         function getStandaloneDTRDocumentHTML() {
             const ym = document.getElementById('dtr-month-picker').value || getTodayISO().slice(0, 7);
             const printContent = document.getElementById('print-area').innerHTML;
@@ -2463,7 +2514,6 @@ ${printContent}
                         return;
                     }
 
-                    internProfile.targetHours = Math.round(Number(internProfile.targetHours)) || 486;
                     saveState();
                     if (latestYM) {
                         document.getElementById('month-filter').value = latestYM;
@@ -2517,7 +2567,7 @@ ${printContent}
                         throw new Error('Invalid backup format');
                     }
                     if (data.profile && typeof data.profile === 'object') {
-                        internProfile = { ...internProfile, ...data.profile };
+                        internProfile = { ...DEFAULT_PROFILE, ...data.profile };
                         internProfile.targetHours = Math.round(Number(internProfile.targetHours)) || 486;
                     }
                     if (data.logs && typeof data.logs === 'object') {
