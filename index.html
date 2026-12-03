@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OJT Digital Logbook & LGU DTR Exporter (CSC Form 48)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f4f5f7;
+            background-image: radial-gradient(#d6dbe3 0.75px, transparent 0.75px);
+            background-size: 18px 18px;
+        }
+        .font-mono-tabular {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Ensure all form fields always render with crisp, high-contrast black text on pure white */
+        input, textarea, select {
+            color: #090d16 !important;
+            background-color: #ffffff !important;
+            -webkit-text-fill-color: #090d16 !important;
+            opacity: 1 !important;
+        }
+        input::placeholder, textarea::placeholder {
+            color: #94a3b8 !important;
+            -webkit-text-fill-color: #94a3b8 !important;
+            opacity: 1 !important;
+        }
+        #dtr-modal select {
+            color: #ffffff !important;
+            background-color: transparent !important;
+            -webkit-text-fill-color: #ffffff !important;
+        }
+        #dtr-modal select option {
+            color: #ffffff !important;
+            background-color: #1e293b !important;
+        }
+
+        /* Custom Print Styles for CSC Form No. 48 (DTR) */
+        @media print {
+            html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: white !important;
+                width: 100%;
+                height: auto !important;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: static !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+            }
+            .dtr-sheet-preview {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 6mm 8mm !important;
+                margin: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            #dtr-modal, #dtr-preview-scroll {
+                position: static !important;
+                overflow: visible !important;
+                background: white !important;
+                padding: 0 !important;
+                display: block !important;
+                height: auto !important;
+            }
+            /* Force 2 copies side-by-side in print regardless of browser width */
+            .dtr-print-grid-2 {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 8mm !important;
+                width: 100% !important;
+            }
+            .dtr-print-grid-1 {
+                display: block !important;
+                width: 98mm !important; /* Exact standard CSC Form 48 Bundy card width (~3.85 inches) */
+                margin: 0 auto !important;
+            }
+            .dtr-cut-divider {
+                border-right: 1px dashed #94a3b8;
+                padding-right: 4mm;
+            }
+            .dtr-cut-divider-left {
+                border-left: 1px dashed #94a3b8;
+                padding-left: 4mm;
+            }
+            .dtr-page-break {
+                page-break-before: always;
+                break-before: page;
+            }
+            .no-print {
+                display: none !important;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+        }
+
+        /* Custom scrollbar for logbook table */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col selection:bg-blue-900 selection:text-white">
+
+    <!-- Top Navigation Bar (Refined Philippine LGU Institutional Header) -->
+    <header class="bg-[#0B1F3A] text-white border-b-2 border-[#D97706] sticky top-0 z-30 no-print shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[4rem] py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center space-x-3 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-[#132F54] border border-amber-400/40 flex items-center justify-center text-amber-400 shadow-inner">
+                    <i data-lucide="landmark" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center space-x-2">
+                        <h1 class="font-bold text-sm sm:text-lg tracking-tight text-white truncate">OJT DTR & Logbook</h1>
+                        <span class="hidden sm:inline-block shrink-0 text-[10px] font-mono-tabular uppercase tracking-widest px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30">CSC Form 48</span>
+                    </div>
+                    <p class="text-[11px] text-slate-300 tracking-wide truncate hidden xs:block sm:block">Daily Time Record & Task Tracker for LGU Interns</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2 shrink-0">
+                <button onclick="openProfileModal()" class="inline-flex items-center justify-center space-x-1.5 bg-[#132F54] hover:bg-[#1B3E6E] text-slate-100 px-3 sm:px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition border border-slate-600/60 min-h-[40px]">
+                    <i data-lucide="user" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                    <span>My Info</span>
+                </button>
+                <button onclick="openDTRPreviewModal()" class="inline-flex items-center justify-center space-x-1.5 bg-[#D97706] hover:bg-[#B45309] text-white px-3.5 sm:px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition shadow-sm min-h-[40px]">
+                    <i data-lucide="printer" class="w-4 h-4 shrink-0"></i>
+                    <span>Print / Export DTR</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6 no-print">
+
+        <!-- Alert / Toast Notification Container -->
+        <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+        <!-- Top Grid: Bundy Terminal Card & Internship Ledger -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Step 1: Time In / Time Out Card (5 cols) -->
+            <div class="lg:col-span-5 bg-white rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.06)] border border-slate-200/90 p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <span class="inline-flex items-center text-xs font-bold text-[#0B1F3A]">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2"></span>
+                            Step 1: Time In / Time Out
+                        </span>
+                        <span id="current-date-display" class="text-xs font-medium text-slate-500">Loading date...</span>
+                    </div>
+
+                    <!-- Recessed Digital Clock Readout -->
+                    <div class="my-4 bg-[#0B1F3A] text-white rounded-lg px-4 py-3.5 border border-slate-800 shadow-inner flex items-center justify-between">
+                        <div>
+                            <div class="text-[11px] text-slate-300 font-medium">Current Time</div>
+                            <div id="live-clock" class="text-2xl sm:text-3xl font-bold tracking-tight text-amber-400 font-mono-tabular mt-0.5">
+                                00:00:00 AM
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[11px] text-slate-300">Regular Hours</div>
+                            <div class="text-xs font-mono-tabular text-slate-200 mt-0.5">8:00 AM – 5:00 PM</div>
+                        </div>
+                    </div>
+
+                    <p id="active-intern-banner" class="text-xs text-slate-500 truncate">
+                        Student Intern: <span class="font-bold text-slate-900 uppercase" id="banner-name">OJT Intern</span>
+                    </p>
+                </div>
+
+                <!-- 4-Punch LGU Buttons with Live Recorded Time -->
+                <div class="mt-4 pt-4 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <p class="text-xs font-bold text-slate-700">Tap a button below to log today's time:</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button onclick="quickPunch('amIn')" class="group flex items-center justify-between bg-slate-50 hover:bg-emerald-700 text-slate-800 hover:text-white border border-slate-200 hover:border-emerald-700 active:scale-[0.99] py-2.5 px-3.5 rounded-lg text-xs font-semibold transition min-h-[48px]">
+                            <div class="text-left">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 group-hover:bg-white shrink-0"></span>
+                                    <span>Morning In</span>
+                                </div>
+                                <div id="today-amIn-badge" class="text-[11px] font-mono-tabular text-slate-400 group-hover:text-emerald-100 pl-4 mt-0.5">Not yet logged</div>
+                            </div>
+                            <i data-lucide="log-in" class="w-4 h-4 text-slate-400 group-hover:text-white shrink-0"></i>
+                        </button>
+                        <button onclick="quickPunch('amOut')" class="group flex items-center justify-between bg-slate-50 hover:bg-amber-600 text-slate-800 hover:text-white border border-slate-200 hover:border-amber-600 active:scale-[0.99] py-2.5 px-3.5 rounded-lg text-xs font-semibold transition min-h-[48px]">
+                            <div class="text-left">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-2 h-2 rounded-full bg-amber-500 group-hover:bg-white shrink-0"></span>
+                                    <span>Lunch Out</span>
+                                </div>
+                                <div id="today-amOut-badge" class="text-[11px] font-mono-tabular text-slate-400 group-hover:text-amber-100 pl-4 mt-0.5">Not yet logged</div>
+                            </div>
+                            <i data-lucide="log-out" class="w-4 h-4 text-slate-400 group-hover:text-white shrink-0"></i>
+                        </button>
+                        <button onclick="quickPunch('pmIn')" class="group flex items-center justify-between bg-slate-50 hover:bg-[#0B1F3A] text-slate-800 hover:text-white border border-slate-200 hover:border-[#0B1F3A] active:scale-[0.99] py-2.5 px-3.5 rounded-lg text-xs font-semibold transition min-h-[48px]">
+                            <div class="text-left">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-2 h-2 rounded-full bg-blue-600 group-hover:bg-white shrink-0"></span>
+                                    <span>Afternoon In</span>
+                                </div>
+                                <div id="today-pmIn-badge" class="text-[11px] font-mono-tabular text-slate-400 group-hover:text-blue-200 pl-4 mt-0.5">Not yet logged</div>
+                            </div>
+                            <i data-lucide="log-in" class="w-4 h-4 text-slate-400 group-hover:text-white shrink-0"></i>
+                        </button>
+                        <button onclick="quickPunch('pmOut')" class="group flex items-center justify-between bg-slate-50 hover:bg-rose-700 text-slate-800 hover:text-white border border-slate-200 hover:border-rose-700 active:scale-[0.99] py-2.5 px-3.5 rounded-lg text-xs font-semibold transition min-h-[48px]">
+                            <div class="text-left">
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-2 h-2 rounded-full bg-rose-500 group-hover:bg-white shrink-0"></span>
+                                    <span>Afternoon Out</span>
+                                </div>
+                                <div id="today-pmOut-badge" class="text-[11px] font-mono-tabular text-slate-400 group-hover:text-rose-100 pl-4 mt-0.5">Not yet logged</div>
+                            </div>
+                            <i data-lucide="log-out" class="w-4 h-4 text-slate-400 group-hover:text-white shrink-0"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: OJT Hours Progress & Summary Card (7 cols) -->
+            <div class="lg:col-span-7 bg-white rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.06)] border border-slate-200/90 p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pb-4 border-b border-slate-100">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-amber-700">Step 2: Track Hours & Daily Tasks</div>
+                            <h2 class="text-lg font-bold text-slate-900 mt-0.5">My OJT Hours Progress</h2>
+                            <p class="text-xs text-slate-500 mt-0.5 truncate" id="banner-office">Office: Municipal/City Hall LGU</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto shrink-0">
+                            <button onclick="openBulkFillModal()" class="w-full sm:w-auto inline-flex items-center justify-center space-x-1.5 text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-3.5 py-2.5 rounded-lg font-semibold transition min-h-[40px]" title="Quickly fill multiple past dates at once">
+                                <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-amber-700 shrink-0"></i>
+                                <span>Quick Fill Past Days</span>
+                            </button>
+                            <button onclick="openEntryModal()" class="w-full sm:w-auto inline-flex items-center justify-center space-x-1.5 text-xs bg-[#0B1F3A] hover:bg-[#16335B] text-white px-4 py-2.5 rounded-lg font-semibold transition shadow-sm min-h-[40px]">
+                                <i data-lucide="plus" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                                <span>Add / Edit Date</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Clean Progress Meter -->
+                    <div class="my-5">
+                        <div class="flex justify-between items-baseline mb-2">
+                            <div class="flex items-baseline space-x-2">
+                                <span class="text-3xl font-extrabold text-[#0B1F3A] font-mono-tabular" id="total-rendered-hours">0.00</span>
+                                <span class="text-xs text-slate-500 font-medium">out of <span id="target-hours-display" class="font-semibold text-slate-700">486</span> required OJT hours</span>
+                            </div>
+                            <span class="text-xs font-mono-tabular font-bold text-[#0B1F3A] bg-amber-100/80 px-2.5 py-1 rounded border border-amber-300/80" id="progress-percentage">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-md h-2.5 overflow-hidden border border-slate-200/80">
+                            <div id="progress-bar-fill" class="bg-[#0B1F3A] h-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Structured Ledger Stat Strip -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 border border-slate-200 rounded-lg divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-slate-50/60">
+                    <div class="p-3.5">
+                        <p class="text-xs text-slate-500 font-medium">Total Days</p>
+                        <p class="text-xl font-bold text-slate-900 font-mono-tabular mt-1" id="stat-days">0</p>
+                    </div>
+                    <div class="p-3.5">
+                        <p class="text-xs text-slate-500 font-medium">Hours Left</p>
+                        <p class="text-xl font-bold text-amber-700 font-mono-tabular mt-1" id="stat-remaining">486.00</p>
+                    </div>
+                    <div class="p-3.5">
+                        <p class="text-xs text-slate-500 font-medium">This Month</p>
+                        <p class="text-xl font-bold text-[#0B1F3A] font-mono-tabular mt-1" id="stat-month-hours">0.00</p>
+                    </div>
+                    <div class="p-3.5">
+                        <p class="text-xs text-slate-500 font-medium">Late / Undertime</p>
+                        <p class="text-xl font-bold text-rose-700 font-mono-tabular mt-1"><span id="stat-undertime">0</span><span class="text-xs font-normal text-slate-500 ml-0.5"> mins</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logbook Records Section -->
+        <div class="bg-white rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.06)] border border-slate-200/90 overflow-hidden">
+            <div class="px-4 sm:px-6 py-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 shrink-0 rounded-lg bg-slate-100 border border-slate-200 text-[#0B1F3A] flex items-center justify-center">
+                        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">My Daily Time & Task Records</h3>
+                        <p class="text-xs text-slate-500">Pick a month to view your logs, then click <strong>Print / Export DTR</strong> at the top right</p>
+                    </div>
+                </div>
+
+                <!-- Month Filter & Actions -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full md:w-auto">
+                    <div class="flex items-center justify-between sm:justify-start gap-2 flex-1 sm:flex-initial">
+                        <label for="month-filter" class="text-xs font-semibold text-slate-600 whitespace-nowrap">Month:</label>
+                        <input type="month" id="month-filter" onchange="renderLogTable()" class="flex-1 sm:w-auto bg-white border-2 border-slate-300 text-slate-950 text-xs sm:text-sm font-semibold rounded-lg focus:outline-none focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20 px-3 py-2 min-h-[40px]">
+                    </div>
+                    
+                    <button onclick="exportCSV()" class="inline-flex items-center justify-center space-x-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3.5 py-2 rounded-lg text-xs font-semibold transition min-h-[40px] w-full sm:w-auto" title="Save a backup file for Excel">
+                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-700 shrink-0"></i>
+                        <span>Save Excel Backup</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Responsive Logbook Table -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-600 text-xs border-b border-slate-200">
+                            <th class="py-3 px-6 font-bold">Date</th>
+                            <th class="py-3 px-3 font-bold text-center">Morning In</th>
+                            <th class="py-3 px-3 font-bold text-center">Lunch Out</th>
+                            <th class="py-3 px-3 font-bold text-center">Afternoon In</th>
+                            <th class="py-3 px-3 font-bold text-center">Afternoon Out</th>
+                            <th class="py-3 px-3 font-bold text-center">Total Hours</th>
+                            <th class="py-3 px-4 font-bold">What I Did Today (Tasks)</th>
+                            <th class="py-3 px-6 font-bold text-right">Edit / Delete</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logbook-tbody" class="divide-y divide-slate-100 text-sm">
+                        <!-- Dynamically populated rows -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: INTERN & LGU PROFILE SETTINGS                                -->
+    <!-- ===================================================================== -->
+    <div id="profile-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-3 sm:p-5 no-print">
+        <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full overflow-hidden border border-slate-200 max-h-[94vh] flex flex-col">
+            <div class="bg-[#0B1F3A] text-white px-6 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="user" class="w-5 h-5 text-amber-400"></i>
+                    <div>
+                        <h3 class="font-bold text-base">My Intern & Office Info</h3>
+                        <p class="text-[11px] text-slate-300">These details will automatically appear on your printed DTR</p>
+                    </div>
+                </div>
+                <button onclick="closeProfileModal()" class="text-slate-300 hover:text-white transition p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <form id="profile-form" onsubmit="saveProfile(event)" class="p-6 sm:p-7 space-y-5 overflow-y-auto">
+                <div class="bg-slate-50/90 p-4 rounded-xl border border-slate-200">
+                    <label class="block text-xs font-bold text-slate-800 mb-2">Intern's Name</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-5">
+                            <label for="prof-last-name" class="block text-xs font-semibold text-slate-600 mb-1">Last Name</label>
+                            <input type="text" id="prof-last-name" required placeholder="e.g., DELA CRUZ" class="w-full min-h-[46px] bg-white text-slate-950 placeholder:text-slate-400 border-2 border-slate-300 rounded-xl px-4 py-3 text-base font-medium leading-normal focus:outline-none focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20">
+                        </div>
+                        <div class="sm:col-span-5">
+                            <label for="prof-first-name" class="block text-xs font-semibold text-slate-600 mb-1">First Name</label>
+                            <input type="text" id="prof-first-name" required placeholder="e.g., Juan" class="w-full min-h-[46px] bg-white text-slate-950 placeholder:text-slate-400 border-2 border-slate-300 rounded-xl px-4 py-3 text-base font-medium leading-normal focus:outline-none focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="prof-middle-initial" class="block text-xs font-semibold text-slate-600 mb-1">M.I.</label>
+                            <input type="text" id="prof-middle-initial" maxlength="5" placeholder="A." class="w-full min-h-[46px] bg-white text-slate-950 placeholder:text-slate-400 border-2 border-slate-300 rounded-xl px-3 py-3 text-base font-medium leading-normal text-center focus:outline-none focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20">
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-2">Automatically formatted on your DTR as: <span class="font-semibold text-slate-700">LAST NAME, First Name M.I.</span></p>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label for="prof-school" class="block text-xs font-bold text-slate-800 mb-1.5">School / University</label>
+                        <input type="text" id="prof-school" required placeholder="e.g., University of Science and Technology of Southern Philippines" class="w-full min-h-[46px] bg-white text-slate-950 placeholder:text-slate-400 border-2 border-slate-300 rounded-xl px-4 py-3 text-base font-medium leading-normal focus:outline-none focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20">
+                    </div>
+                    <div>
+                        <label for="prof-course" class="block text-xs font-bold text-slate-800 mb-1.5">Course / Program</label>
+                        <input type="text" id="prof-course" placeholder="e.g., Bachelor of Science in Information Technology" class="w-full min-h-[46px] bg-white text-slate-950 placeholder:text-slate-400 border-2 border-slate-300 rounded-xl px-4 py-3 text-base font-medium leading-normal focus:outline-none focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20">
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label for="prof-lgu" class="block text-xs font-bold text-slate-800 mb-1.5">Municipality / City (LGU)</label>
+                        <input type="text" id="prof-lgu" required placeholder="e.g., Municipality of Balingasag, Misamis Oriental" class="w-full min-h-[46px] bg-white text-slate-950 placeholder:text-slate-400 border-2 border-slate-300 rounded-xl px-4 py-3 text-base font-medium leading-normal focus:outline-none focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20">
+                    </div>
+                    <div>
+                        <label for="prof-office" class="block text-xs font-bold text-slate-800 mb-1.5">Assigned Office / Department</label>
+                        <input type="text" id="prof-office" required placeholder="e.g., Municipal Planning & Development Office (MPDO)" class="w-full min-h-[46px] bg-white text-slate-950 placeholder:text-slate-400 border-2 border-slate-300 rounded-xl px-4 py-3 text-base font-medium leading-normal focus:outline-none focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20">
+                    </div>
+                </div>
+
+                <div class="bg-slate-50/90 p-4 rounded-xl border border-slate-200">
+                    <label class="block text-xs font-bold text-slate-800 mb-2">Supervisor's Name (In Charge who will sign your DTR)</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-3">
+                            <label for="prof-sup-title" class="block text-xs font-semibold text-slate-600 mb-1">Title</label>
+                            <input type="text" id="prof-sup-title" placeholder="ENGR. / ATTY." class="w-full min-h-[46px] bg-white text-slate-950 placeholder:text-slate-400 border-2 border-slate-300 rounded-xl px-3.5 py-3 text-base font-medium leading-normal focus:outline-none focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label for="prof-sup-first" class="block text-xs font-semibold text-slate-600 mb-1">First Name</label>
+                            <input type="text" id="prof-sup-first" required placeholder="e.g., Maria" class="w-full min-h-[46px] bg-white text-slate-950 placeholder:text-slate-400 border-2 border-slate-300 rounded-xl px-3.5 py-3 text-base font-medium leading-normal focus:outline-none focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="prof-sup-mi" class="block text-xs font-semibold text-slate-600 mb-1">M.I.</label>
+                            <input type="text" id="prof-sup-mi" maxlength="5" placeholder="R." class="w-full min-h-[46px] bg-white text-slate-950 placeholder:text-slate-400 border-2 border-slate-300 rounded-xl px-2.5 py-3 text-base font-medium leading-normal text-center focus:outline-none focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label for="prof-sup-last" class="block text-xs font-semibold text-slate-600 mb-1">Last Name</label>
+                            <input type="text" id="prof-sup-last" required placeholder="SANTOS" class="w-full min-h-[46px] bg-white text-slate-950 placeholder:text-slate-400 border-2 border-slate-300 rounded-xl px-3.5 py-3 text-base font-medium leading-normal focus:outline-none focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="prof-target-hours" class="block text-xs font-bold text-slate-800 mb-1.5">Required OJT Hours</label>
+                    <div class="relative flex items-center">
+                        <input type="number" id="prof-target-hours" required min="1" max="2000" step="1" value="486" class="w-full min-h-[46px] bg-white text-slate-950 placeholder:text-slate-400 border-2 border-slate-300 rounded-xl pl-4 pr-16 py-3 text-base font-mono-tabular font-semibold leading-normal focus:outline-none focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20">
+                        <span class="absolute right-4 text-xs font-bold text-slate-500 uppercase pointer-events-none">hrs</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1">Total hours required by your school</p>
+                </div>
+
+                <!-- Optional DTR Schedule Details (Collapsible for simplicity) -->
+                <details class="bg-slate-50 border-2 border-slate-200 rounded-xl p-4">
+                    <summary class="text-xs font-bold text-slate-800 cursor-pointer select-none">Advanced DTR Header Settings (Optional)</summary>
+                    <div class="mt-3.5 space-y-4 pt-3.5 border-t border-slate-200">
+                        <div>
+                            <label for="prof-designation" class="block text-xs font-semibold text-slate-700 mb-1">Supervisor Position / Title</label>
+                            <input type="text" id="prof-designation" placeholder="e.g., Municipal Planning & Dev. Coordinator" class="w-full min-h-[44px] bg-white text-slate-950 placeholder:text-slate-400 border-2 border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-medium leading-normal focus:outline-none focus:border-[#0B1F3A]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Regular Days Official Hours (Morning & Afternoon)</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                <div>
+                                    <label for="prof-reg-am-in" class="block text-[11px] font-medium text-slate-600 mb-1">AM Start</label>
+                                    <input type="time" id="prof-reg-am-in" value="08:00" class="w-full min-h-[44px] bg-white text-slate-950 border-2 border-slate-300 rounded-lg px-2.5 py-2 text-sm font-mono-tabular font-semibold focus:outline-none focus:border-[#0B1F3A]">
+                                </div>
+                                <div>
+                                    <label for="prof-reg-am-out" class="block text-[11px] font-medium text-slate-600 mb-1">AM End</label>
+                                    <input type="time" id="prof-reg-am-out" value="12:00" class="w-full min-h-[44px] bg-white text-slate-950 border-2 border-slate-300 rounded-lg px-2.5 py-2 text-sm font-mono-tabular font-semibold focus:outline-none focus:border-[#0B1F3A]">
+                                </div>
+                                <div>
+                                    <label for="prof-reg-pm-in" class="block text-[11px] font-medium text-slate-600 mb-1">PM Start</label>
+                                    <input type="time" id="prof-reg-pm-in" value="13:00" class="w-full min-h-[44px] bg-white text-slate-950 border-2 border-slate-300 rounded-lg px-2.5 py-2 text-sm font-mono-tabular font-semibold focus:outline-none focus:border-[#0B1F3A]">
+                                </div>
+                                <div>
+                                    <label for="prof-reg-pm-out" class="block text-[11px] font-medium text-slate-600 mb-1">PM End</label>
+                                    <input type="time" id="prof-reg-pm-out" value="17:00" class="w-full min-h-[44px] bg-white text-slate-950 border-2 border-slate-300 rounded-lg px-2.5 py-2 text-sm font-mono-tabular font-semibold focus:outline-none focus:border-[#0B1F3A]">
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Saturdays Official Hours (Leave blank if Rest Day)</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="prof-sat-in" class="block text-[11px] font-medium text-slate-600 mb-1">Saturday Start</label>
+                                    <input type="time" id="prof-sat-in" class="w-full min-h-[44px] bg-white text-slate-950 border-2 border-slate-300 rounded-lg px-2.5 py-2 text-sm font-mono-tabular font-semibold focus:outline-none focus:border-[#0B1F3A]">
+                                </div>
+                                <div>
+                                    <label for="prof-sat-out" class="block text-[11px] font-medium text-slate-600 mb-1">Saturday End</label>
+                                    <input type="time" id="prof-sat-out" class="w-full min-h-[44px] bg-white text-slate-950 border-2 border-slate-300 rounded-lg px-2.5 py-2 text-sm font-mono-tabular font-semibold focus:outline-none focus:border-[#0B1F3A]">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <div class="pt-4 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 border-t border-slate-100">
+                    <button type="button" onclick="closeProfileModal()" class="w-full sm:w-auto px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition min-h-[44px]">Cancel</button>
+                    <button type="submit" class="w-full sm:w-auto px-6 py-2.5 text-sm font-semibold text-white bg-[#0B1F3A] hover:bg-[#16335B] rounded-xl shadow-sm transition min-h-[44px]">Save My Info</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: ADD / EDIT DAILY LOG ENTRY                                   -->
+    <!-- ===================================================================== -->
+    <div id="entry-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-3 sm:p-5 no-print">
+        <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full overflow-hidden border border-slate-200 max-h-[94vh] flex flex-col">
+            <div class="bg-[#0B1F3A] text-white px-6 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="calendar-plus" class="w-5 h-5 text-amber-400"></i>
+                    <h3 class="font-bold text-base" id="entry-modal-title">Add or Edit Daily Log</h3>
+                </div>
+                <button onclick="closeEntryModal()" class="text-slate-300 hover:text-white transition p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <form id="entry-form" onsubmit="saveLogEntry(event)" class="p-6 sm:p-7 space-y-5 overflow-y-auto">
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="entry-date" class="block text-xs font-bold text-slate-800">Select Date</label>
+                        <span id="entry-existing-badge" class="hidden text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">Editing existing record</span>
+                    </div>
+                    <input type="date" id="entry-date" onchange="loadDateIntoEntryForm(this.value)" required class="w-full min-h-[46px] bg-white text-slate-950 border-2 border-slate-300 rounded-xl px-4 py-3 text-base font-semibold leading-normal focus:outline-none focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20">
+                    <p class="text-[11px] text-slate-500 mt-1">Changing the date automatically loads any saved times for that day.</p>
+                </div>
+
+                <div class="bg-slate-50 p-4 sm:p-5 rounded-xl border-2 border-slate-200 space-y-3.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-800">Time Logs for This Day</span>
+                        <button type="button" onclick="fillStandardShift()" class="w-full sm:w-auto text-xs bg-white hover:bg-blue-50 text-[#0B1F3A] border-2 border-slate-300 hover:border-[#0B1F3A] px-3.5 py-2 rounded-lg font-semibold transition">
+                            Auto-fill 8AM–5PM
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label for="entry-am-in" class="block text-xs font-semibold text-slate-700 mb-1">Morning In</label>
+                            <input type="time" id="entry-am-in" class="w-full min-h-[46px] bg-white text-slate-950 border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-mono-tabular font-semibold leading-normal focus:outline-none focus:border-[#0B1F3A]">
+                        </div>
+                        <div>
+                            <label for="entry-am-out" class="block text-xs font-semibold text-slate-700 mb-1">Lunch Out</label>
+                            <input type="time" id="entry-am-out" class="w-full min-h-[46px] bg-white text-slate-950 border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-mono-tabular font-semibold leading-normal focus:outline-none focus:border-[#0B1F3A]">
+                        </div>
+                        <div>
+                            <label for="entry-pm-in" class="block text-xs font-semibold text-slate-700 mb-1">Afternoon In</label>
+                            <input type="time" id="entry-pm-in" class="w-full min-h-[46px] bg-white text-slate-950 border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-mono-tabular font-semibold leading-normal focus:outline-none focus:border-[#0B1F3A]">
+                        </div>
+                        <div>
+                            <label for="entry-pm-out" class="block text-xs font-semibold text-slate-700 mb-1">Afternoon Out</label>
+                            <input type="time" id="entry-pm-out" class="w-full min-h-[46px] bg-white text-slate-950 border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-mono-tabular font-semibold leading-normal focus:outline-none focus:border-[#0B1F3A]">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="entry-tasks" class="block text-xs font-bold text-slate-800 mb-1.5">What Did You Do Today? (For Your OJT Report)</label>
+                    <textarea id="entry-tasks" rows="5" placeholder="Write your tasks or activities here (e.g., Encoded barangay records, assisted clients at the front desk...)" class="w-full min-h-[120px] bg-white text-slate-950 placeholder:text-slate-400 border-2 border-slate-300 rounded-xl px-4 py-3 text-base font-medium leading-relaxed resize-y focus:outline-none focus:border-[#0B1F3A] focus:ring-2 focus:ring-[#0B1F3A]/20"></textarea>
+                </div>
+
+                <div class="pt-4 flex flex-col-reverse sm:flex-row sm:justify-between items-stretch sm:items-center gap-2.5 border-t border-slate-100">
+                    <button type="button" onclick="closeEntryModal()" class="w-full sm:w-auto px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition min-h-[44px]">Cancel</button>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <button type="button" onclick="saveAndNextDay()" class="w-full sm:w-auto px-4 py-2.5 text-sm font-semibold text-[#0B1F3A] bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded-xl transition min-h-[44px]">Save & Next Day →</button>
+                        <button type="submit" class="w-full sm:w-auto px-6 py-2.5 text-sm font-semibold text-white bg-[#0B1F3A] hover:bg-[#16335B] rounded-xl shadow-sm transition min-h-[44px]">Save Log</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2B: QUICK FILL PAST DAYS (BATCH ENTRY)                          -->
+    <!-- ===================================================================== -->
+    <div id="bulk-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-3 sm:p-5 no-print">
+        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden border border-slate-200 max-h-[94vh] flex flex-col">
+            <div class="bg-[#0B1F3A] text-white px-6 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="calendar-range" class="w-5 h-5 text-amber-400"></i>
+                    <div>
+                        <h3 class="font-bold text-base">Quick Fill Past OJT Days</h3>
+                        <p class="text-[11px] text-slate-300">Automatically fill weekdays from your OJT start date (e.g., Nov 19)</p>
+                    </div>
+                </div>
+                <button onclick="closeBulkFillModal()" class="text-slate-300 hover:text-white transition p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="applyBulkFill(event)" class="p-6 space-y-4 overflow-y-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="bulk-start-date" class="block text-xs font-bold text-slate-800 mb-1.5">Start Date (e.g., Nov 19)</label>
+                        <input type="date" id="bulk-start-date" required class="w-full min-h-[46px] bg-white text-slate-950 border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-semibold focus:outline-none focus:border-[#0B1F3A]">
+                    </div>
+                    <div>
+                        <label for="bulk-end-date" class="block text-xs font-bold text-slate-800 mb-1.5">End Date</label>
+                        <input type="date" id="bulk-end-date" required class="w-full min-h-[46px] bg-white text-slate-950 border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-base font-semibold focus:outline-none focus:border-[#0B1F3A]">
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                    <div class="text-xs font-bold text-slate-800">Default Shift Hours to Apply</div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="bulk-am-in" class="block text-xs font-semibold text-slate-700 mb-1">Morning In</label>
+                            <input type="time" id="bulk-am-in" value="08:00" class="w-full min-h-[44px] bg-white text-slate-950 border-2 border-slate-300 rounded-lg px-3 py-2 text-sm font-mono-tabular font-semibold">
+                        </div>
+                        <div>
+                            <label for="bulk-am-out" class="block text-xs font-semibold text-slate-700 mb-1">Lunch Out</label>
+                            <input type="time" id="bulk-am-out" value="12:00" class="w-full min-h-[44px] bg-white text-slate-950 border-2 border-slate-300 rounded-lg px-3 py-2 text-sm font-mono-tabular font-semibold">
+                        </div>
+                        <div>
+                            <label for="bulk-pm-in" class="block text-xs font-semibold text-slate-700 mb-1">Afternoon In</label>
+                            <input type="time" id="bulk-pm-in" value="13:00" class="w-full min-h-[44px] bg-white text-slate-950 border-2 border-slate-300 rounded-lg px-3 py-2 text-sm font-mono-tabular font-semibold">
+                        </div>
+                        <div>
+                            <label for="bulk-pm-out" class="block text-xs font-semibold text-slate-700 mb-1">Afternoon Out</label>
+                            <input type="time" id="bulk-pm-out" value="17:00" class="w-full min-h-[44px] bg-white text-slate-950 border-2 border-slate-300 rounded-lg px-3 py-2 text-sm font-mono-tabular font-semibold">
+                        </div>
+                    </div>
+                    <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700 pt-1 cursor-pointer">
+                        <input type="checkbox" id="bulk-skip-weekends" checked class="w-4 h-4 rounded border-slate-300">
+                        <span>Skip Saturdays & Sundays (Mon–Fri only)</span>
+                    </label>
+                    <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="bulk-overwrite" class="w-4 h-4 rounded border-slate-300">
+                        <span>Overwrite dates that already have logs</span>
+                    </label>
+                </div>
+
+                <div class="pt-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 border-t border-slate-100">
+                    <button type="button" onclick="closeBulkFillModal()" class="w-full sm:w-auto px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition min-h-[44px]">Cancel</button>
+                    <button type="submit" class="w-full sm:w-auto px-6 py-2.5 text-sm font-semibold text-white bg-[#0B1F3A] hover:bg-[#16335B] rounded-xl shadow-sm transition min-h-[44px]">Fill Dates Now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: CSC FORM NO. 48 (DTR) EXPORT & PRINT PREVIEW                 -->
+    <!-- ===================================================================== -->
+    <div id="dtr-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden flex flex-col">
+        <!-- Modal Header (Hidden on Print) -->
+        <div class="bg-slate-900 text-white px-4 sm:px-6 py-3.5 no-print border-b border-slate-700 space-y-3 shrink-0">
+            <!-- Top Row: Title + Close Button -->
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center space-x-3 min-w-0">
+                    <i data-lucide="file-check-2" class="w-5 h-5 text-amber-400 shrink-0"></i>
+                    <div class="min-w-0">
+                        <h3 class="font-bold text-sm sm:text-base truncate">Print or Download Official DTR (CSC Form 48)</h3>
+                        <p class="text-xs text-slate-400 truncate">Ready for standard A4 or Short bond paper</p>
+                    </div>
+                </div>
+                <button onclick="closeDTRPreviewModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 p-2 rounded-lg transition shrink-0" title="Close Preview">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Second Row: Responsive Options & Export Action Buttons -->
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pt-2 border-t border-slate-800">
+                <!-- Format Selectors Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1">
+                    <div class="flex items-center bg-slate-800/80 border border-slate-700 rounded-lg px-2.5 py-1.5">
+                        <label for="dtr-paper-select" class="text-[11px] font-semibold text-slate-400 mr-2 shrink-0">Paper:</label>
+                        <select id="dtr-paper-select" onchange="updatePrintPageSize()" class="bg-transparent text-white text-xs font-medium w-full focus:outline-none">
+                            <option value="A4" class="bg-slate-800">A4 Bond Paper</option>
+                            <option value="letter" class="bg-slate-800">Short Bond Paper (Letter)</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center bg-slate-800/80 border border-slate-700 rounded-lg px-2.5 py-1.5">
+                        <label for="dtr-copies-select" class="text-[11px] font-semibold text-slate-400 mr-2 shrink-0">Copies:</label>
+                        <select id="dtr-copies-select" onchange="renderDTRPreview()" class="bg-transparent text-white text-xs font-medium w-full focus:outline-none">
+                            <option value="2" class="bg-slate-800">2 Copies (Side-by-Side)</option>
+                            <option value="1" class="bg-slate-800">1 Copy Only</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center bg-slate-800/80 border border-slate-700 rounded-lg px-2.5 py-1.5">
+                        <label for="dtr-back-select" class="text-[11px] font-semibold text-slate-400 mr-2 shrink-0">Back Page:</label>
+                        <select id="dtr-back-select" onchange="renderDTRPreview()" class="bg-transparent text-white text-xs font-medium w-full focus:outline-none">
+                            <option value="csc" selected class="bg-slate-800">CSC Instructions</option>
+                            <option value="both" class="bg-slate-800">Instructions + Tasks</option>
+                            <option value="tasks" class="bg-slate-800">My Task Summary</option>
+                            <option value="none" class="bg-slate-800">None (Front Only)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Action Buttons Bar -->
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
+                    <button id="scroll-back-btn" onclick="scrollToBackPage()" class="inline-flex items-center justify-center space-x-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600 px-3 py-2 rounded-lg text-xs font-semibold transition min-h-[38px]" title="Scroll down to view Back Page">
+                        <i data-lucide="arrow-down" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>See Back</span>
+                    </button>
+
+                    <button onclick="downloadDTRFile()" class="inline-flex items-center justify-center space-x-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg text-xs font-semibold transition shadow min-h-[38px]" title="Download webpage file for offline printing">
+                        <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Save File</span>
+                    </button>
+
+                    <button onclick="downloadDTRWord()" class="inline-flex items-center justify-center space-x-1.5 bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded-lg text-xs font-semibold transition shadow min-h-[38px]" title="Download as Microsoft Word (.doc)">
+                        <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Word (.doc)</span>
+                    </button>
+
+                    <button onclick="printDTR()" class="inline-flex items-center justify-center space-x-1.5 bg-amber-400 hover:bg-amber-300 text-blue-950 px-4 py-2 rounded-lg text-xs font-bold transition shadow min-h-[38px]">
+                        <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span>Print / Save PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Printable Sheet Container -->
+        <div id="dtr-preview-scroll" class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-8 flex flex-col items-center bg-slate-800/50">
+            <div id="print-area" class="w-full max-w-[210mm] space-y-6 pb-8">
+                <div class="dtr-sheet-preview bg-white shadow-2xl w-full p-5 sm:p-7 rounded-sm">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-3 pb-1.5 border-b border-slate-100 flex items-center justify-between no-print">
+                        <span>Page 1 — Front (Official CSC Form No. 48)</span>
+                        <span id="preview-paper-label">A4 Bond Paper</span>
+                    </div>
+                    <div id="dtr-forms-container" class="dtr-print-grid-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Rendered CSC Form No. 48 slips -->
+                    </div>
+                </div>
+                <div id="dtr-back-container">
+                    <!-- Optional Page 2 Back -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Dialog (Replaces browser confirm()) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 border border-slate-200">
+            <div class="flex items-center space-x-3 text-rose-600 mb-3">
+                <div class="bg-rose-100 p-2 rounded-full">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h4 class="font-bold text-slate-900 text-base">Delete Log Entry?</h4>
+            </div>
+            <p class="text-sm text-slate-600 mb-5" id="confirm-message">Are you sure you want to remove this date from your DTR logbook?</p>
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+                <button onclick="closeConfirmModal()" class="w-full sm:w-auto px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition min-h-[42px]">Cancel</button>
+                <button id="confirm-yes-btn" class="w-full sm:w-auto px-4 py-2.5 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition min-h-[42px]">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // STATE MANAGEMENT & LOCAL STORAGE
+        // =========================================================================
+        const PROFILE_KEY = 'ojt_lgu_profile_v2';
+        const LOGS_KEY = 'ojt_lgu_logs_v2';
+
+        let internProfile = {
+            lastName: 'DELA CRUZ',
+            firstName: 'Juan',
+            middleInitial: 'A.',
+            school: 'State University / College',
+            course: 'BS Information Technology',
+            lgu: 'Municipality of Balingasag, Misamis Oriental',
+            office: 'Municipal Planning & Development Office',
+            supTitle: 'ENGR.',
+            supFirst: 'Maria',
+            supMI: 'R.',
+            supLast: 'SANTOS',
+            designation: 'Municipal Planning & Dev. Coordinator',
+            regAmIn: '08:00',
+            regAmOut: '12:00',
+            regPmIn: '13:00',
+            regPmOut: '17:00',
+            satIn: '',
+            satOut: '',
+            shift: '8:00 AM - 12:00 NN | 1:00 PM - 5:00 PM',
+            saturdays: 'As Required / Rest Day',
+            targetHours: 486
+        };
+
+        let attendanceLogs = {};
+        let pendingDeleteDate = null;
+
+        // =========================================================================
+        // INITIALIZATION
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            document.getElementById('month-filter').value = `${yyyy}-${mm}`;
+
+            updateClock();
+            setInterval(updateClock, 1000);
+            refreshUI();
+            if (window.lucide) lucide.createIcons();
+        });
+
+        function loadState() {
+            try {
+                const savedProfile = localStorage.getItem(PROFILE_KEY);
+                if (savedProfile) {
+                    internProfile = { ...internProfile, ...JSON.parse(savedProfile) };
+                }
+                const savedLogs = localStorage.getItem(LOGS_KEY);
+                if (savedLogs) {
+                    attendanceLogs = JSON.parse(savedLogs);
+                }
+            } catch (e) {
+                console.error('Error loading local storage:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(PROFILE_KEY, JSON.stringify(internProfile));
+                localStorage.setItem(LOGS_KEY, JSON.stringify(attendanceLogs));
+            } catch (e) {
+                showToast('Unable to save data to browser storage.', 'error');
+            }
+        }
+
+        function formatInternFullName() {
+            const last = (internProfile.lastName || '').trim().toUpperCase();
+            const first = (internProfile.firstName || '').trim();
+            const mi = (internProfile.middleInitial || '').trim();
+            if (!last && !first) return 'OJT STUDENT INTERN';
+            return `${last}${last && first ? ', ' : ''}${first}${mi ? ' ' + mi : ''}`;
+        }
+
+        function formatSupervisorFullName() {
+            const title = (internProfile.supTitle || '').trim().toUpperCase();
+            const first = (internProfile.supFirst || '').trim().toUpperCase();
+            const mi = (internProfile.supMI || '').trim().toUpperCase();
+            const last = (internProfile.supLast || '').trim().toUpperCase();
+            const parts = [title, first, mi, last].filter(Boolean);
+            return parts.length ? parts.join(' ') : 'IMMEDIATE SUPERVISOR';
+        }
+
+        // =========================================================================
+        // LIVE CLOCK & QUICK PUNCH
+        // =========================================================================
+        function updateClock() {
+            const now = new Date();
+            const clockEl = document.getElementById('live-clock');
+            const dateEl = document.getElementById('current-date-display');
+            if (clockEl) {
+                clockEl.textContent = now.toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true
+                });
+            }
+            if (dateEl) {
+                dateEl.textContent = now.toLocaleDateString('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+            }
+        }
+
+        function getTodayISO() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function quickPunch(field) {
+            const today = getTodayISO();
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const min = String(now.getMinutes()).padStart(2, '0');
+            const time24 = `${hh}:${min}`;
+
+            if (!attendanceLogs[today]) {
+                attendanceLogs[today] = {
+                    date: today,
+                    amIn: '',
+                    amOut: '',
+                    pmIn: '',
+                    pmOut: '',
+                    tasks: ''
+                };
+            }
+
+            attendanceLogs[today][field] = time24;
+            saveState();
+            refreshUI();
+
+            const labels = {
+                amIn: 'Morning In',
+                amOut: 'Lunch Out',
+                pmIn: 'Afternoon In',
+                pmOut: 'Afternoon Out'
+            };
+            showToast(`${labels[field]} recorded at ${format12Hour(time24)}`, 'success');
+        }
+
+        function updateTodayBadges() {
+            const todayLog = attendanceLogs[getTodayISO()] || {};
+            const fields = ['amIn', 'amOut', 'pmIn', 'pmOut'];
+            fields.forEach(f => {
+                const badge = document.getElementById(`today-${f}-badge`);
+                if (!badge) return;
+                if (todayLog[f]) {
+                    badge.textContent = `Logged: ${format12Hour(todayLog[f])}`;
+                    badge.classList.remove('text-slate-400');
+                    badge.classList.add('text-emerald-700', 'font-semibold');
+                } else {
+                    badge.textContent = 'Not yet logged';
+                    badge.classList.add('text-slate-400');
+                    badge.classList.remove('text-emerald-700', 'font-semibold');
+                }
+            });
+        }
+
+        // =========================================================================
+        // TIME & DTR CALCULATIONS
+        // =========================================================================
+        function timeToMinutes(timeStr) {
+            if (!timeStr || !timeStr.includes(':')) return null;
+            const [h, m] = timeStr.split(':').map(Number);
+            if (isNaN(h) || isNaN(m)) return null;
+            return h * 60 + m;
+        }
+
+        function format12Hour(timeStr) {
+            if (!timeStr || !timeStr.includes(':')) return '';
+            let [h, m] = timeStr.split(':').map(Number);
+            if (isNaN(h) || isNaN(m)) return timeStr;
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            return `${h}:${String(m).padStart(2, '0')} ${ampm}`;
+        }
+
+        function formatDTRCellTime(timeStr) {
+            if (!timeStr || !timeStr.includes(':')) return '';
+            let [h, m] = timeStr.split(':').map(Number);
+            if (isNaN(h) || isNaN(m)) return timeStr;
+            h = h % 12 || 12;
+            return `${h}:${String(m).padStart(2, '0')}`;
+        }
+
+        function calculateDailyStats(log) {
+            let renderedMinutes = 0;
+
+            const amIn = timeToMinutes(log.amIn);
+            const amOut = timeToMinutes(log.amOut);
+            if (amIn !== null && amOut !== null && amOut > amIn) {
+                const effAmIn = Math.max(amIn, 8 * 60);
+                const effAmOut = Math.min(amOut, 12 * 60);
+                if (effAmOut > effAmIn) renderedMinutes += (effAmOut - effAmIn);
+            }
+
+            const pmIn = timeToMinutes(log.pmIn);
+            const pmOut = timeToMinutes(log.pmOut);
+            if (pmIn !== null && pmOut !== null && pmOut > pmIn) {
+                const effPmIn = Math.max(pmIn, 13 * 60);
+                const effPmOut = Math.min(pmOut, 17 * 60);
+                if (effPmOut > effPmIn) renderedMinutes += (effPmOut - effPmIn);
+            }
+
+            const hasAnyPunch = amIn !== null || amOut !== null || pmIn !== null || pmOut !== null;
+            const undertimeMinutes = hasAnyPunch ? Math.max(0, 480 - renderedMinutes) : 0;
+
+            return { renderedMinutes, undertimeMinutes };
+        }
+
+        // =========================================================================
+        // UI REFRESH & TABLE RENDERING
+        // =========================================================================
+        function refreshUI() {
+            document.getElementById('banner-name').textContent = formatInternFullName();
+            document.getElementById('banner-office').textContent = `Office: ${internProfile.office || 'LGU Office'} • ${internProfile.lgu || ''}`;
+            updateTodayBadges();
+            updateStats();
+            renderLogTable();
+        }
+
+        function updateStats() {
+            const allLogs = Object.values(attendanceLogs);
+            const selectedMonth = document.getElementById('month-filter').value;
+
+            let totalMinutes = 0;
+            let monthMinutes = 0;
+            let monthUndertime = 0;
+            let activeDays = 0;
+            allLogs.forEach(log => {
+                const { renderedMinutes, undertimeMinutes } = calculateDailyStats(log);
+                if (renderedMinutes > 0 || log.amIn || log.pmIn) {
+                    activeDays++;
+                }
+                totalMinutes += renderedMinutes;
+                if (selectedMonth && log.date.startsWith(selectedMonth)) {
+                    monthMinutes += renderedMinutes;
+                    monthUndertime += undertimeMinutes;
+                }
+            });
+
+            const totalHours = totalMinutes / 60;
+            const target = Number(internProfile.targetHours) || 486;
+            const remaining = Math.max(0, target - totalHours);
+            const pct = Math.min(100, Math.round((totalHours / target) * 100));
+
+            document.getElementById('total-rendered-hours').textContent = totalHours.toFixed(2);
+            document.getElementById('target-hours-display').textContent = target;
+            document.getElementById('progress-percentage').textContent = `${pct}%`;
+            document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+
+            document.getElementById('stat-days').textContent = activeDays;
+            document.getElementById('stat-remaining').textContent = remaining.toFixed(2);
+            document.getElementById('stat-month-hours').textContent = (monthMinutes / 60).toFixed(2);
+            document.getElementById('stat-undertime').textContent = monthUndertime;
+        }
+
+        function renderLogTable() {
+            const tbody = document.getElementById('logbook-tbody');
+            if (!tbody) return;
+
+            const selectedMonth = document.getElementById('month-filter').value;
+            const logs = Object.values(attendanceLogs)
+                .filter(log => !selectedMonth || log.date.startsWith(selectedMonth))
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            if (logs.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="py-12 px-6 text-center">
+                            <div class="max-w-sm mx-auto space-y-2">
+                                <p class="text-sm font-bold text-slate-700">No time logs recorded for this month yet</p>
+                                <p class="text-xs text-slate-500">Tap <strong>Morning In</strong> above to log today's attendance, or click <strong>Add Missed Date / Task</strong> to enter past dates.</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                updateStats();
+                return;
+            }
+
+            tbody.innerHTML = logs.map(log => {
+                const { renderedMinutes } = calculateDailyStats(log);
+                const dateObj = new Date(log.date + 'T00:00:00');
+                const formattedDate = dateObj.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    weekday: 'short'
+                });
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-6 font-semibold text-slate-900 whitespace-nowrap">${formattedDate}</td>
+                        <td class="py-3.5 px-3 text-center font-mono-tabular text-xs ${log.amIn ? 'text-slate-900 font-semibold' : 'text-slate-300'}">${log.amIn ? format12Hour(log.amIn) : '—'}</td>
+                        <td class="py-3.5 px-3 text-center font-mono-tabular text-xs ${log.amOut ? 'text-slate-900 font-semibold' : 'text-slate-300'}">${log.amOut ? format12Hour(log.amOut) : '—'}</td>
+                        <td class="py-3.5 px-3 text-center font-mono-tabular text-xs ${log.pmIn ? 'text-slate-900 font-semibold' : 'text-slate-300'}">${log.pmIn ? format12Hour(log.pmIn) : '—'}</td>
+                        <td class="py-3.5 px-3 text-center font-mono-tabular text-xs ${log.pmOut ? 'text-slate-900 font-semibold' : 'text-slate-300'}">${log.pmOut ? format12Hour(log.pmOut) : '—'}</td>
+                        <td class="py-3.5 px-3 text-center font-mono-tabular text-xs font-bold text-[#0B1F3A]">${(renderedMinutes / 60).toFixed(2)} hrs</td>
+                        <td class="py-3.5 px-4 text-xs text-slate-600 max-w-xs">
+                            <p class="line-clamp-2">${escapeHTML(log.tasks) || '<span class="italic text-slate-400">No task notes</span>'}</p>
+                        </td>
+                        <td class="py-3.5 px-6 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center space-x-1.5">
+                                <button onclick="openEntryModal('${log.date}')" class="p-2 text-slate-600 hover:text-[#0B1F3A] hover:bg-slate-100 rounded-lg transition" title="Edit Log">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="requestDeleteLog('${log.date}')" class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Delete Log">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (window.lucide) lucide.createIcons();
+            updateStats();
+        }
+
+        // =========================================================================
+        // MODAL 1: INTERN PROFILE
+        // =========================================================================
+        function openProfileModal() {
+            document.getElementById('prof-last-name').value = internProfile.lastName || '';
+            document.getElementById('prof-first-name').value = internProfile.firstName || '';
+            document.getElementById('prof-middle-initial').value = internProfile.middleInitial || '';
+            document.getElementById('prof-school').value = internProfile.school || '';
+            document.getElementById('prof-course').value = internProfile.course || '';
+            document.getElementById('prof-lgu').value = internProfile.lgu || '';
+            document.getElementById('prof-office').value = internProfile.office || '';
+            document.getElementById('prof-sup-title').value = internProfile.supTitle || '';
+            document.getElementById('prof-sup-first').value = internProfile.supFirst || '';
+            document.getElementById('prof-sup-mi').value = internProfile.supMI || '';
+            document.getElementById('prof-sup-last').value = internProfile.supLast || '';
+            document.getElementById('prof-designation').value = internProfile.designation || '';
+            document.getElementById('prof-reg-am-in').value = internProfile.regAmIn || '08:00';
+            document.getElementById('prof-reg-am-out').value = internProfile.regAmOut || '12:00';
+            document.getElementById('prof-reg-pm-in').value = internProfile.regPmIn || '13:00';
+            document.getElementById('prof-reg-pm-out').value = internProfile.regPmOut || '17:00';
+            document.getElementById('prof-sat-in').value = internProfile.satIn || '';
+            document.getElementById('prof-sat-out').value = internProfile.satOut || '';
+            document.getElementById('prof-target-hours').value = internProfile.targetHours || 486;
+
+            document.getElementById('profile-modal').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        function formatScheduleFromInputs(amIn, amOut, pmIn, pmOut) {
+            const parts = [];
+            if (amIn && amOut) parts.push(`${format12Hour(amIn)} - ${format12Hour(amOut)}`);
+            if (pmIn && pmOut) parts.push(`${format12Hour(pmIn)} - ${format12Hour(pmOut)}`);
+            return parts.length ? parts.join(' | ') : '8:00 AM - 12:00 PM | 1:00 PM - 5:00 PM';
+        }
+
+        function saveProfile(event) {
+            event.preventDefault();
+            const regAmIn = document.getElementById('prof-reg-am-in').value;
+            const regAmOut = document.getElementById('prof-reg-am-out').value;
+            const regPmIn = document.getElementById('prof-reg-pm-in').value;
+            const regPmOut = document.getElementById('prof-reg-pm-out').value;
+            const satIn = document.getElementById('prof-sat-in').value;
+            const satOut = document.getElementById('prof-sat-out').value;
+
+            internProfile = {
+                lastName: document.getElementById('prof-last-name').value.trim(),
+                firstName: document.getElementById('prof-first-name').value.trim(),
+                middleInitial: document.getElementById('prof-middle-initial').value.trim(),
+                school: document.getElementById('prof-school').value.trim(),
+                course: document.getElementById('prof-course').value.trim(),
+                lgu: document.getElementById('prof-lgu').value.trim(),
+                office: document.getElementById('prof-office').value.trim(),
+                supTitle: document.getElementById('prof-sup-title').value.trim(),
+                supFirst: document.getElementById('prof-sup-first').value.trim(),
+                supMI: document.getElementById('prof-sup-mi').value.trim(),
+                supLast: document.getElementById('prof-sup-last').value.trim(),
+                designation: document.getElementById('prof-designation').value.trim(),
+                regAmIn,
+                regAmOut,
+                regPmIn,
+                regPmOut,
+                satIn,
+                satOut,
+                shift: formatScheduleFromInputs(regAmIn, regAmOut, regPmIn, regPmOut),
+                saturdays: (satIn && satOut) ? `${format12Hour(satIn)} - ${format12Hour(satOut)}` : 'As Required / Rest Day',
+                targetHours: Number(document.getElementById('prof-target-hours').value) || 486
+            };
+            saveState();
+            refreshUI();
+            closeProfileModal();
+            showToast('Your intern & LGU office info has been saved!', 'success');
+        }
+
+        // =========================================================================
+        // MODAL 2: ADD / EDIT LOG ENTRY
+        // =========================================================================
+        function loadDateIntoEntryForm(dateStr) {
+            if (!dateStr) return;
+            const existing = attendanceLogs[dateStr];
+            const badge = document.getElementById('entry-existing-badge');
+            if (existing) {
+                document.getElementById('entry-modal-title').textContent = 'Edit Daily Log';
+                if (badge) badge.classList.remove('hidden');
+                document.getElementById('entry-am-in').value = existing.amIn || '';
+                document.getElementById('entry-am-out').value = existing.amOut || '';
+                document.getElementById('entry-pm-in').value = existing.pmIn || '';
+                document.getElementById('entry-pm-out').value = existing.pmOut || '';
+                document.getElementById('entry-tasks').value = existing.tasks || '';
+            } else {
+                document.getElementById('entry-modal-title').textContent = 'Add Daily Log';
+                if (badge) badge.classList.add('hidden');
+                document.getElementById('entry-am-in').value = '';
+                document.getElementById('entry-am-out').value = '';
+                document.getElementById('entry-pm-in').value = '';
+                document.getElementById('entry-pm-out').value = '';
+                document.getElementById('entry-tasks').value = '';
+            }
+        }
+
+        function openEntryModal(dateStr = null) {
+            const targetDate = dateStr || getTodayISO();
+            document.getElementById('entry-date').value = targetDate;
+            loadDateIntoEntryForm(targetDate);
+            document.getElementById('entry-modal').classList.remove('hidden');
+        }
+
+        function closeEntryModal() {
+            document.getElementById('entry-modal').classList.add('hidden');
+        }
+
+        function fillStandardShift() {
+            document.getElementById('entry-am-in').value = internProfile.regAmIn || '08:00';
+            document.getElementById('entry-am-out').value = internProfile.regAmOut || '12:00';
+            document.getElementById('entry-pm-in').value = internProfile.regPmIn || '13:00';
+            document.getElementById('entry-pm-out').value = internProfile.regPmOut || '17:00';
+            showToast('Filled standard shift schedule.', 'info');
+        }
+
+        function commitCurrentEntry() {
+            const date = document.getElementById('entry-date').value;
+            if (!date) return null;
+
+            attendanceLogs[date] = {
+                date,
+                amIn: document.getElementById('entry-am-in').value,
+                amOut: document.getElementById('entry-am-out').value,
+                pmIn: document.getElementById('entry-pm-in').value,
+                pmOut: document.getElementById('entry-pm-out').value,
+                tasks: document.getElementById('entry-tasks').value.trim()
+            };
+
+            // Automatically switch the table's Month filter to the month of the saved date so the user immediately sees it
+            const savedMonth = date.slice(0, 7);
+            const monthFilter = document.getElementById('month-filter');
+            if (monthFilter && monthFilter.value !== savedMonth) {
+                monthFilter.value = savedMonth;
+            }
+
+            saveState();
+            refreshUI();
+            return date;
+        }
+
+        function saveLogEntry(event) {
+            event.preventDefault();
+            const savedDate = commitCurrentEntry();
+            if (!savedDate) return;
+            closeEntryModal();
+            showToast(`Saved log for ${savedDate}!`, 'success');
+        }
+
+        function saveAndNextDay() {
+            const savedDate = commitCurrentEntry();
+            if (!savedDate) return;
+            const d = new Date(savedDate + 'T00:00:00');
+            d.setDate(d.getDate() + 1);
+            const nextISO = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            document.getElementById('entry-date').value = nextISO;
+            loadDateIntoEntryForm(nextISO);
+            showToast(`Saved ${savedDate}. Now editing ${nextISO}.`, 'success');
+        }
+
+        // =========================================================================
+        // MODAL 2B: QUICK FILL PAST DAYS
+        // =========================================================================
+        function openBulkFillModal() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            // Default start date to Nov 19 of current year (or previous year if before Nov)
+            const novYear = now.getMonth() < 10 ? yyyy - 1 : yyyy;
+            document.getElementById('bulk-start-date').value = `${novYear}-11-19`;
+            document.getElementById('bulk-end-date').value = getTodayISO();
+            document.getElementById('bulk-am-in').value = internProfile.regAmIn || '08:00';
+            document.getElementById('bulk-am-out').value = internProfile.regAmOut || '12:00';
+            document.getElementById('bulk-pm-in').value = internProfile.regPmIn || '13:00';
+            document.getElementById('bulk-pm-out').value = internProfile.regPmOut || '17:00';
+            document.getElementById('bulk-modal').classList.remove('hidden');
+        }
+
+        function closeBulkFillModal() {
+            document.getElementById('bulk-modal').classList.add('hidden');
+        }
+
+        function applyBulkFill(event) {
+            event.preventDefault();
+            const startStr = document.getElementById('bulk-start-date').value;
+            const endStr = document.getElementById('bulk-end-date').value;
+            if (!startStr || !endStr || startStr > endStr) {
+                showToast('Please select a valid Start Date and End Date.', 'error');
+                return;
+            }
+
+            const amIn = document.getElementById('bulk-am-in').value;
+            const amOut = document.getElementById('bulk-am-out').value;
+            const pmIn = document.getElementById('bulk-pm-in').value;
+            const pmOut = document.getElementById('bulk-pm-out').value;
+            const skipWeekends = document.getElementById('bulk-skip-weekends').checked;
+            const overwrite = document.getElementById('bulk-overwrite').checked;
+
+            let cur = new Date(startStr + 'T00:00:00');
+            const end = new Date(endStr + 'T00:00:00');
+            let count = 0;
+
+            while (cur <= end) {
+                const dayOfWeek = cur.getDay();
+                if (!skipWeekends || (dayOfWeek !== 0 && dayOfWeek !== 6)) {
+                    const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+                    if (overwrite || !attendanceLogs[iso]) {
+                        attendanceLogs[iso] = {
+                            date: iso,
+                            amIn,
+                            amOut,
+                            pmIn,
+                            pmOut,
+                            tasks: attendanceLogs[iso]?.tasks || ''
+                        };
+                        count++;
+                    }
+                }
+                cur.setDate(cur.getDate() + 1);
+            }
+
+            // Switch table view to the Start Date's month (e.g., November) so user sees the filled days right away
+            document.getElementById('month-filter').value = startStr.slice(0, 7);
+            saveState();
+            refreshUI();
+            closeBulkFillModal();
+            showToast(`Filled ${count} OJT day(s)! You can now edit any individual row.`, 'success');
+        }
+
+        // =========================================================================
+        // DELETE CONFIRMATION MODAL
+        // =========================================================================
+        function requestDeleteLog(dateStr) {
+            pendingDeleteDate = dateStr;
+            document.getElementById('confirm-message').textContent = `Remove the DTR log entry for ${dateStr}?`;
+            document.getElementById('confirm-yes-btn').onclick = () => {
+                if (pendingDeleteDate && attendanceLogs[pendingDeleteDate]) {
+                    delete attendanceLogs[pendingDeleteDate];
+                    saveState();
+                    refreshUI();
+                    showToast('Log entry deleted.', 'info');
+                }
+                closeConfirmModal();
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            pendingDeleteDate = null;
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // MODAL 3: CSC FORM NO. 48 (DTR) PREVIEW, PRINT & EXPORT
+        // =========================================================================
+        function openDTRPreviewModal() {
+            renderDTRPreview();
+            document.getElementById('dtr-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeDTRPreviewModal() {
+            document.getElementById('dtr-modal').classList.add('hidden');
+        }
+
+        function scrollToBackPage() {
+            const backEl = document.getElementById('dtr-back-container');
+            if (backEl && backEl.innerHTML.trim() !== '') {
+                backEl.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                showToast('Select a Back Page option first.', 'info');
+            }
+        }
+
+        function updatePrintPageSize() {
+            const paper = document.getElementById('dtr-paper-select').value;
+            const printArea = document.getElementById('print-area');
+            const paperLabel = document.getElementById('preview-paper-label');
+            if (printArea) {
+                printArea.style.maxWidth = paper === 'letter' ? '215.9mm' : '210mm';
+            }
+            if (paperLabel) {
+                paperLabel.textContent = paper === 'letter' ? 'Short Bond Paper (8.5" × 11")' : 'A4 Bond Paper (210mm × 297mm)';
+            }
+            let styleTag = document.getElementById('dynamic-page-size');
+            if (!styleTag) {
+                styleTag = document.createElement('style');
+                styleTag.id = 'dynamic-page-size';
+                document.head.appendChild(styleTag);
+            }
+            styleTag.innerHTML = `@media print { @page { size: ${paper} portrait; margin: 0; } }`;
+        }
+
+        function getMonthDisplayLabel(yyyyMm) {
+            if (!yyyyMm) return '';
+            const [y, m] = yyyyMm.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, 1);
+            return dateObj.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
+        }
+
+        function buildSingleCSCFormHTML(selectedMonth) {
+            const internName = escapeHTML(formatInternFullName());
+            const supervisorName = escapeHTML(formatSupervisorFullName());
+            const monthLabel = escapeHTML(getMonthDisplayLabel(selectedMonth));
+            const regularHours = escapeHTML(internProfile.shift || '8:00 AM - 12:00 NN | 1:00 PM - 5:00 PM');
+            const saturdayHours = escapeHTML(internProfile.saturdays || 'As Required');
+
+            const [yearStr, monthStr] = (selectedMonth || getTodayISO().slice(0, 7)).split('-');
+            const year = Number(yearStr);
+            const monthIndex = Number(monthStr) - 1;
+            const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+
+            let totalRenderedMins = 0;
+            let totalUndertimeMins = 0;
+            let rowsHTML = '';
+
+            for (let day = 1; day <= 31; day++) {
+                const dateKey = `${yearStr}-${monthStr}-${String(day).padStart(2, '0')}`;
+                const log = day <= daysInMonth ? attendanceLogs[dateKey] : null;
+                let amIn = '', amOut = '', pmIn = '', pmOut = '', utH = '', utM = '';
+
+                if (day <= daysInMonth) {
+                    const dayOfWeek = new Date(year, monthIndex, day).getDay();
+                    if (log && (log.amIn || log.amOut || log.pmIn || log.pmOut)) {
+                        amIn = formatDTRCellTime(log.amIn);
+                        amOut = formatDTRCellTime(log.amOut);
+                        pmIn = formatDTRCellTime(log.pmIn);
+                        pmOut = formatDTRCellTime(log.pmOut);
+
+                        const stats = calculateDailyStats(log);
+                        totalRenderedMins += stats.renderedMinutes;
+                        totalUndertimeMins += stats.undertimeMinutes;
+                        if (stats.undertimeMinutes > 0) {
+                            utH = Math.floor(stats.undertimeMinutes / 60) || '';
+                            utM = stats.undertimeMinutes % 60 || '';
+                        }
+                    } else if (dayOfWeek === 0 || dayOfWeek === 6) {
+                        const wkLabel = dayOfWeek === 0 ? 'SUNDAY' : 'SATURDAY';
+                        rowsHTML += `
+                            <tr>
+                                <td style="border:1px solid #000; text-align:center; padding:1px 2px; font-weight:600;">${day}</td>
+                                <td colspan="4" style="border:1px solid #000; text-align:center; padding:1px 2px; font-style:italic; color:#475569; letter-spacing:1px;">${wkLabel}</td>
+                                <td style="border:1px solid #000; text-align:center; padding:1px 2px;"></td>
+                                <td style="border:1px solid #000; text-align:center; padding:1px 2px;"></td>
+                            </tr>
+                        `;
+                        continue;
+                    }
+                }
+
+                rowsHTML += `
+                    <tr>
+                        <td style="border:1px solid #000; text-align:center; padding:1px 2px; font-weight:600;">${day}</td>
+                        <td style="border:1px solid #000; text-align:center; padding:1px 2px;">${amIn}</td>
+                        <td style="border:1px solid #000; text-align:center; padding:1px 2px;">${amOut}</td>
+                        <td style="border:1px solid #000; text-align:center; padding:1px 2px;">${pmIn}</td>
+                        <td style="border:1px solid #000; text-align:center; padding:1px 2px;">${pmOut}</td>
+                        <td style="border:1px solid #000; text-align:center; padding:1px 2px;">${utH}</td>
+                        <td style="border:1px solid #000; text-align:center; padding:1px 2px;">${utM}</td>
+                    </tr>
+                `;
+            }
+
+            const totalUTHours = totalUndertimeMins > 0 ? Math.floor(totalUndertimeMins / 60) : '';
+            const totalUTRemMins = totalUndertimeMins > 0 ? (totalUndertimeMins % 60) : '';
+
+            return `
+                <div style="font-family: 'Times New Roman', Times, serif; color: #000; font-size: 9.5px; line-height: 1.15;">
+                    <div style="font-style: italic; font-size: 8.5px;">Civil Service Form No. 48</div>
+                    <div style="text-align: center; font-weight: bold; font-size: 13px; letter-spacing: 0.5px; margin-top: 2px;">DAILY TIME RECORD</div>
+                    <div style="text-align: center; font-size: 9px; margin-bottom: 6px;">-----o0o-----</div>
+
+                    <div style="border-bottom: 1px solid #000; text-align: center; font-weight: bold; font-size: 11px; padding-bottom: 1px; margin-top: 4px;">
+                        ${internName}
+                    </div>
+                    <div style="text-align: center; font-size: 8.5px; margin-bottom: 5px;">(Name)</div>
+
+                    <table style="width: 100%; border-collapse: collapse; font-size: 8.5px; margin-bottom: 4px;">
+                        <tr>
+                            <td style="width: 38%; padding: 1px 0;">For the month of</td>
+                            <td style="border-bottom: 1px solid #000; font-weight: bold; text-align: center; padding: 1px 2px;">${monthLabel}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 2px 0; vertical-align: top;">Official hours for arrival<br>and departure</td>
+                            <td style="padding: 2px 0; vertical-align: top;">
+                                <div style="display:flex; justify-content:space-between;">
+                                    <span>Regular days</span>
+                                    <span style="border-bottom:1px solid #000; flex:1; margin-left:4px; text-align:center; font-size:7.5px;">${regularHours}</span>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; margin-top:2px;">
+                                    <span>Saturdays</span>
+                                    <span style="border-bottom:1px solid #000; flex:1; margin-left:4px; text-align:center; font-size:7.5px;">${saturdayHours}</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table style="width: 100%; border-collapse: collapse; font-size: 8.5px;">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" style="border:1px solid #000; padding:2px; width:10%;">Day</th>
+                                <th colspan="2" style="border:1px solid #000; padding:2px;">A.M.</th>
+                                <th colspan="2" style="border:1px solid #000; padding:2px;">P.M.</th>
+                                <th colspan="2" style="border:1px solid #000; padding:2px;">Undertime</th>
+                            </tr>
+                            <tr>
+                                <th style="border:1px solid #000; padding:2px; width:15%;">Arrival</th>
+                                <th style="border:1px solid #000; padding:2px; width:15%;">Depar-<br>ture</th>
+                                <th style="border:1px solid #000; padding:2px; width:15%;">Arrival</th>
+                                <th style="border:1px solid #000; padding:2px; width:15%;">Depar-<br>ture</th>
+                                <th style="border:1px solid #000; padding:2px; width:15%;">Hours</th>
+                                <th style="border:1px solid #000; padding:2px; width:15%;">Min-<br>utes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHTML}
+                            <tr>
+                                <td colspan="5" style="border:1px solid #000; padding:2px 4px; font-weight:bold; text-align:right;">Total</td>
+                                <td style="border:1px solid #000; padding:2px; text-align:center; font-weight:bold;">${totalUTHours}</td>
+                                <td style="border:1px solid #000; padding:2px; text-align:center; font-weight:bold;">${totalUTRemMins}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div style="font-size: 8px; text-align: justify; margin-top: 5px; line-height: 1.2; text-indent: 14px;">
+                        I certify on my honor that the above is a true and correct report of the hours of work performed, record of which was made daily at the time of arrival and departure from office.
+                    </div>
+
+                    <div style="border-bottom: 1px solid #000; margin-top: 16px; text-align: center; font-weight: bold; font-size: 9px;">
+                        ${internName}
+                    </div>
+                    <div style="text-align: center; font-size: 8px; margin-bottom: 6px;">Signature</div>
+
+                    <div style="font-size: 8px; margin-top: 4px;">
+                        VERIFIED as to the prescribed office hours:
+                    </div>
+
+                    <div style="border-bottom: 1px solid #000; margin-top: 18px; text-align: center; font-weight: bold; font-size: 9.5px;">
+                        ${supervisorName}
+                    </div>
+                    <div style="text-align: center; font-size: 8.5px; font-weight: bold;">In Charge</div>
+                    <div style="text-align: center; font-size: 7.5px; margin-top: 4px;">(SEE INSTRUCTION ON BACK)</div>
+                </div>
+            `;
+        }
+
+        function buildBackSlipHTML(mode, selectedMonth) {
+            const cscInstructions = `
+                <div style="font-family: 'Times New Roman', Times, serif; color: #000; font-size: 9px; line-height: 1.35;">
+                    <div style="text-align:center; font-weight:bold; font-size:11px; border-bottom:1px solid #000; padding-bottom:3px; margin-bottom:8px;">
+                        INSTRUCTIONS
+                    </div>
+                    <p style="text-align:justify; margin-bottom:6px;">
+                        1. Each employee/intern shall record daily on this form the exact time of arrival at and departure from the office.
+                    </p>
+                    <p style="text-align:justify; margin-bottom:6px;">
+                        2. Entries must be made at the moment of arrival and departure and never filled out in advance.
+                    </p>
+                    <p style="text-align:justify; margin-bottom:6px;">
+                        3. No erasures or alterations shall be made unless duly initialed by the Immediate Supervisor or Head of Office.
+                    </p>
+                    <p style="text-align:justify; margin-bottom:6px;">
+                        4. Saturdays, Sundays, Legal Holidays, and authorized absences must be clearly indicated on the corresponding dates.
+                    </p>
+                    <p style="text-align:justify; margin-bottom:6px;">
+                        5. At the end of each month, this record shall be certified true and correct by the intern and verified by the Officer-in-Charge before submission.
+                    </p>
+                </div>
+            `;
+
+            const logs = Object.values(attendanceLogs)
+                .filter(l => (!selectedMonth || l.date.startsWith(selectedMonth)) && l.tasks)
+                .sort((a, b) => a.date.localeCompare(b.date));
+
+            const taskRows = logs.length
+                ? logs.map(l => `
+                    <tr>
+                        <td style="border:1px solid #000; padding:2px 4px; white-space:nowrap; font-weight:bold;">${l.date.slice(5)}</td>
+                        <td style="border:1px solid #000; padding:2px 4px;">${escapeHTML(l.tasks)}</td>
+                    </tr>
+                `).join('')
+                : `<tr><td colspan="2" style="border:1px solid #000; padding:6px; text-align:center; font-style:italic;">No task notes recorded for this month.</td></tr>`;
+
+            const taskSummary = `
+                <div style="font-family: 'Times New Roman', Times, serif; color: #000; font-size: 8.5px; line-height: 1.25;">
+                    <div style="text-align:center; font-weight:bold; font-size:10px; border-bottom:1px solid #000; padding-bottom:2px; margin-bottom:6px;">
+                        MONTHLY OJT ACCOMPLISHMENT SUMMARY
+                    </div>
+                    <table style="width:100%; border-collapse:collapse; font-size:8px;">
+                        <thead>
+                            <tr>
+                                <th style="border:1px solid #000; padding:2px; width:22%;">Date</th>
+                                <th style="border:1px solid #000; padding:2px;">Accomplishments / Tasks</th>
+                            </tr>
+                        </thead>
+                        <tbody>${taskRows}</tbody>
+                    </table>
+                </div>
+            `;
+
+            if (mode === 'csc') return cscInstructions;
+            if (mode === 'tasks') return taskSummary;
+            return `${cscInstructions}<div style="margin-top:12px;">${taskSummary}</div>`;
+        }
+
+        function renderDTRPreview() {
+            updatePrintPageSize();
+            const selectedMonth = document.getElementById('month-filter').value || getTodayISO().slice(0, 7);
+            const copies = document.getElementById('dtr-copies-select').value;
+            const backMode = document.getElementById('dtr-back-select').value;
+
+            const formsContainer = document.getElementById('dtr-forms-container');
+            const backContainer = document.getElementById('dtr-back-container');
+            const scrollBackBtn = document.getElementById('scroll-back-btn');
+
+            const slipHTML = buildSingleCSCFormHTML(selectedMonth);
+
+            if (copies === '2') {
+                formsContainer.className = 'dtr-print-grid-2 grid grid-cols-1 md:grid-cols-2 gap-6';
+                formsContainer.innerHTML = `
+                    <div class="dtr-cut-divider">${slipHTML}</div>
+                    <div>${slipHTML}</div>
+                `;
+            } else {
+                formsContainer.className = 'dtr-print-grid-1 max-w-[380px] mx-auto';
+                formsContainer.innerHTML = `<div>${slipHTML}</div>`;
+            }
+
+            if (backMode === 'none') {
+                backContainer.innerHTML = '';
+                if (scrollBackBtn) scrollBackBtn.classList.add('hidden');
+            } else {
+                if (scrollBackBtn) scrollBackBtn.classList.remove('hidden');
+                const backSlip = buildBackSlipHTML(backMode, selectedMonth);
+                const backGrid = copies === '2'
+                    ? `<div class="dtr-print-grid-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+                           <div class="dtr-cut-divider">${backSlip}</div>
+                           <div>${backSlip}</div>
+                       </div>`
+                    : `<div class="dtr-print-grid-1 max-w-[380px] mx-auto">${backSlip}</div>`;
+
+                backContainer.innerHTML = `
+                    <div class="dtr-page-break dtr-sheet-preview bg-white shadow-2xl w-full p-5 sm:p-7 rounded-sm">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-3 pb-1.5 border-b border-slate-100 flex items-center justify-between no-print">
+                            <span>Page 2 — Back (Print Duplex / Two-Sided)</span>
+                            <span>Flip on Long Edge</span>
+                        </div>
+                        ${backGrid}
+                    </div>
+                `;
+            }
+        }
+
+        function printDTR() {
+            renderDTRPreview();
+            const printContent = document.getElementById('print-area').innerHTML;
+            const paper = document.getElementById('dtr-paper-select').value;
+            const win = window.open('', '_blank', 'width=900,height=1100');
+
+            if (win) {
+                win.document.write(`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>CSC Form No. 48 - Daily Time Record</title>
+                        <style>
+                            @page { size: ${paper} portrait; margin: 6mm 8mm; }
+                            body { margin: 0; padding: 0; background: #fff; font-family: 'Times New Roman', Times, serif; }
+                            .no-print { display: none !important; }
+                            .dtr-print-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; width: 100%; }
+                            .dtr-print-grid-1 { width: 98mm; margin: 0 auto; }
+                            .dtr-cut-divider { border-right: 1px dashed #94a3b8; padding-right: 4mm; }
+                            .dtr-cut-divider-left { border-left: 1px dashed #94a3b8; padding-left: 4mm; }
+                            .dtr-page-break { page-break-before: always; break-before: page; }
+                        </style>
+                    </head>
+                    <body onload="window.print(); window.close();">
+                        ${printContent}
+                    </body>
+                    </html>
+                `);
+                win.document.close();
+            } else {
+                window.print();
+            }
+        }
+
+        function downloadDTRFile() {
+            renderDTRPreview();
+            const selectedMonth = document.getElementById('month-filter').value || 'DTR';
+            const printContent = document.getElementById('print-area').innerHTML;
+            const htmlDoc = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>CSC Form No. 48 DTR - ${selectedMonth}</title>
+<style>
+@page { size: A4 portrait; margin: 6mm 8mm; }
+body { font-family: 'Times New Roman', Times, serif; margin: 12px auto; max-width: 210mm; background: #fff; }
+.no-print { display: none !important; }
+.dtr-print-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; width: 100%; }
+.dtr-print-grid-1 { width: 98mm; margin: 0 auto; }
+.dtr-cut-divider { border-right: 1px dashed #94a3b8; padding-right: 4mm; }
+.dtr-page-break { page-break-before: always; break-before: page; margin-top: 24px; }
+</style>
+</head>
+<body onload="window.print()">
+${printContent}
+</body>
+</html>`;
+            const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `CSC_Form_48_DTR_${selectedMonth}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Downloaded print-ready DTR file!', 'success');
+        }
+
+        function downloadDTRWord() {
+            renderDTRPreview();
+            const selectedMonth = document.getElementById('month-filter').value || 'DTR';
+            const slipHTML = buildSingleCSCFormHTML(selectedMonth);
+            const docHTML = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>CSC Form No. 48</title></head>
+                <body>
+                    <table style="width:100%; border:none;">
+                        <tr>
+                            <td style="width:48%; vertical-align:top; padding-right:10px;">${slipHTML}</td>
+                            <td style="width:4%;"></td>
+                            <td style="width:48%; vertical-align:top; padding-left:10px;">${slipHTML}</td>
+                        </tr>
+                    </table>
+                </body>
+                </html>
+            `;
+            const blob = new Blob(['\ufeff', docHTML], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `CSC-Form-48-DTR-${selectedMonth}.doc`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Downloaded Word (.doc) DTR!', 'success');
+        }
+
+        // =========================================================================
+        // CSV EXPORT
+        // =========================================================================
+        function exportCSV() {
+            const selectedMonth = document.getElementById('month-filter').value;
+            const logs = Object.values(attendanceLogs)
+                .filter(log => !selectedMonth || log.date.startsWith(selectedMonth))
+                .sort((a, b) => a.date.localeCompare(b.date));
+
+            if (logs.length === 0) {
+                showToast('No records found for selected month to export.', 'error');
+                return;
+            }
+
+            const headers = ['Date', 'AM Arrival', 'AM Departure', 'PM Arrival', 'PM Departure', 'Rendered Hours', 'Undertime (Mins)', 'Accomplishments'];
+            const rows = logs.map(log => {
+                const { renderedMinutes, undertimeMinutes } = calculateDailyStats(log);
+                return [
+                    log.date,
+                    log.amIn || '',
+                    log.amOut || '',
+                    log.pmIn || '',
+                    log.pmOut || '',
+                    (renderedMinutes / 60).toFixed(2),
+                    undertimeMinutes,
+                    `"${(log.tasks || '').replace(/"/g, '""')}"`
+                ].join(',');
+            });
+
+            const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', `LGU_OJT_Logbook_${selectedMonth || 'All'}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('CSV Logbook exported!', 'success');
+        }
+
+        // =========================================================================
+        // UTILITIES: TOAST & HTML ESCAPE
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-800 text-white border-emerald-600',
+                error: 'bg-rose-800 text-white border-rose-600',
+                info: 'bg-slate-800 text-white border-slate-600'
+            };
+
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center space-x-2 pointer-events-auto transition-all duration-300`;
+            toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag));
+        }
+    </script>
+</body>
+</html>
