@@ -1204,8 +1204,7 @@
         function formatHoursClean(hoursNum) {
             const raw = String(hoursNum ?? 0).replace(/[^\d.-]/g, '');
             const num = parseFloat(raw) || 0;
-            const rounded = Math.round(num * 100) / 100;
-            return rounded.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
+            return String(Math.round(num));
         }
 
         function formatInternFullName() {
@@ -1996,8 +1995,8 @@
                         </tr>
                     `;
                 } else {
-                    const dayLabel = dow === 0 ? 'SUNDAY' : (dow === 6 ? 'SATURDAY' : '');                    rowsHTML += `
-                        <tr>
+                    const dayLabel = dow === 0 ? 'SUNDAY' : (dow === 6 ? 'SATURDAY' : '');
+                    rowsHTML += `                        <tr>
                             <td>${day}</td>
                             <td colspan="4" style="font-size: 7.5pt; letter-spacing: 0.5px; color: #333;">${dayLabel}</td>
                             <td></td>
