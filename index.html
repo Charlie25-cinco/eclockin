@@ -6,10 +6,9 @@
     <meta name="theme-color" content="#0B1F3A">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="OJT Digital DTR">
-    <link rel="icon" type="image/png" href="OJT Digital DTR Attendance Icon.png">
-    <link rel="apple-touch-icon" href="OJT Digital DTR Attendance Icon.png">
-    <title>OJT Digital DTR — Attendance &amp; CSC Form No. 48 Exporter</title>
+    <meta name="apple-mobile-web-app-title" content="eBundy">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B1F3A'/%3E%3Crect x='17' y='11' width='30' height='42' rx='4' fill='%23FFFFFF'/%3E%3Crect x='17' y='11' width='30' height='10' rx='3' fill='%232563EB'/%3E%3Ccircle cx='32' cy='16' r='2' fill='%23FFFFFF'/%3E%3Cpath d='M23 28H41M23 34H36M23 40H33' stroke='%230B1F3A' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='43' cy='43' r='10' fill='%230B1F3A' stroke='%2338BDF8' stroke-width='2.5'/%3E%3Cpath d='M43 38.5V43L46 45' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <title>eBundy — OJT Timekeeping &amp; CSC Form No. 48 DTR</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -149,44 +148,32 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <!-- Brand & Title -->
             <div class="flex items-center space-x-3 min-w-0">
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#102E5A] to-[#08172E] border border-amber-400/50 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
-                    <img id="app-header-logo" src="OJT Digital DTR Attendance Icon.png" alt="OJT Digital DTR Icon" onerror="this.style.display='none'; document.getElementById('app-header-svg-logo').classList.remove('hidden');" class="w-full h-full object-cover">
-                    <!-- Custom Vector SVG matching the OJT Digital DTR Icon (renders offline & in preview) -->
-                    <svg id="app-header-svg-logo" class="hidden w-full h-full" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <linearGradient id="dtrBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-                                <stop offset="0%" stop-color="#143D7A"/>
-                                <stop offset="100%" stop-color="#07152B"/>
-                            </linearGradient>
-                        </defs>
-                        <rect width="64" height="64" rx="14" fill="url(#dtrBg)"/>
-                        <!-- Philippine Sun Accent -->
-                        <circle cx="16" cy="16" r="6.5" fill="#FBBF24"/>
-                        <path d="M16 5V8M16 24V27M5 16H8M24 16H27M8.2 8.2L10.3 10.3M21.7 21.7L23.8 23.8M23.8 8.2L21.7 10.3M10.3 21.7L8.2 23.8" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
-                        <!-- Gold Swoosh -->
-                        <path d="M4 54C20 49 42 50 60 57" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
-                        <!-- White DTR Notepad -->
-                        <rect x="17" y="13" width="32" height="38" rx="4" fill="#FFFFFF"/>
-                        <!-- LGU Building Roof on Notepad -->
-                        <path d="M33 17L23 22H43L33 17Z" fill="#0B1F3A"/>
-                        <rect x="25" y="23" width="16" height="2" fill="#0B1F3A"/>
-                        <!-- DTR Text Badge -->
-                        <text x="33" y="34" text-anchor="middle" fill="#0B1F3A" font-family="sans-serif" font-weight="900" font-size="9">OJT</text>
-                        <rect x="21" y="36.5" width="24" height="10" rx="2.5" fill="#0B1F3A"/>
-                        <text x="33" y="44" text-anchor="middle" fill="#FBBF24" font-family="sans-serif" font-weight="900" font-size="7.5">DTR</text>
-                        <!-- Clock Badge Bottom-Left -->
-                        <circle cx="17" cy="46" r="8.5" fill="#0B1F3A" stroke="#FBBF24" stroke-width="2"/>
-                        <path d="M17 41.5V46L20 48" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <div class="w-11 h-11 rounded-xl bg-[#08172E] border border-sky-400/50 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+                    <!-- Clean Geometric eBundy Timecard & Clock Vector Emblem (Tonal Navy & Royal/Sky Blue Theme) -->
+                    <svg class="w-full h-full" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="eBundy Logo">
+                        <rect width="64" height="64" rx="14" fill="#0B1F3A"/>
+                        <!-- Crisp Bundy Timecard -->
+                        <rect x="17" y="11" width="30" height="42" rx="4" fill="#FFFFFF"/>
+                        <!-- Royal Blue Card Header & Punch Slot -->
+                        <path d="M17 15C17 12.7909 18.7909 11 21 11H43C45.2091 11 47 12.7909 47 15V21H17V15Z" fill="#2563EB"/>
+                        <circle cx="32" cy="16" r="2" fill="#FFFFFF"/>
+                        <!-- Clean Time Row Lines -->
+                        <path d="M23 28H41" stroke="#0B1F3A" stroke-width="2.6" stroke-linecap="round"/>
+                        <path d="M23 34H36" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/>
+                        <path d="M23 40H32" stroke="#94A3B8" stroke-width="2.6" stroke-linecap="round"/>
+                        <!-- Precision Clock Stamp Badge -->
+                        <circle cx="43" cy="43" r="10" fill="#0B1F3A" stroke="#38BDF8" stroke-width="2.5"/>
+                        <path d="M43 38.5V43L46 45" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center space-x-2">
-                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">OJT Digital DTR</h1>
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">eBundy</h1>
                         <span id="offline-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                             Saved Offline
                         </span>
                     </div>
-                    <p class="text-xs text-slate-300 truncate">Attendance Logbook &amp; Official CSC Form No. 48 Exporter</p>
+                    <p class="text-xs text-slate-300 truncate">Smart OJT Timekeeping &amp; CSC Form No. 48 DTR</p>
                 </div>
             </div>
 
@@ -998,3 +985,16 @@
         }
 
         function escapeHTML(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // =====================================================================
+        // DAILY HOURS & UNDERTIME CALCULATION (8-HOUR LGU STANDARD)
+        // =====================================================================
+        function calculateDailyStats(log) {
+            let renderedMinutes = 0;
