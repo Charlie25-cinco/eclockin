@@ -1,44 +1,92 @@
-# OJT Digital DTR
+# eClockIn
 
-A browser-based OJT attendance logbook for recording daily time entries and preparing a printable Daily Time Record (DTR).
+A browser-based OJT timekeeping and attendance logbook. eClockIn helps student interns record daily time punches, track rendered hours, write task notes, and prepare a monthly Daily Time Record (DTR) using the Philippine Civil Service Form No. 48 layout.
 
 ## Features
 
-- Record four daily time punches: morning in, lunch out, afternoon in, and afternoon out.
-- Add or edit daily attendance logs and task/accomplishment notes.
-- View rendered OJT hours and progress toward the required hours target.
-- Configure intern, school, office, supervisor, work schedule, and optional GPS office geofence details.
-- Preview and print the monthly CSC Form No. 48 (Daily Time Record).
-- Export the DTR as HTML or Word-compatible `.doc`, or print/save it as PDF.
-- Use the responsive interface on desktop and mobile browsers.
-- Install as an app when the browser offers the install option.
+### Daily timekeeping
+- Record four daily punches: Morning In, Lunch Out, Afternoon In, and Afternoon Out.
+- View the live date and clock.
+- Add, edit, and delete attendance records for individual dates.
+- Add daily tasks and accomplishment notes.
+- Quickly save today's task notes from the dashboard.
+- Use the weekday batch-fill tool to create regular weekday entries for a selected date range.
+- Choose whether batch fill should overwrite existing records.
+
+### OJT progress and profile
+- View daily, monthly, and overall rendered-hour progress.
+- Track progress toward a configurable required-hours target.
+- Calculate daily undertime based on the application's eight-hour daily reference.
+- Set intern, school, course, LGU, office, and supervisor information.
+- Configure regular weekday and optional Saturday schedules.
+- Enable optional GPS office geofencing with office coordinates and an allowed radius.
+- See whether a recorded punch was GPS-verified when geofencing is enabled.
+
+### DTR preview and printing
+- Generate a monthly CSC Form No. 48-style Daily Time Record.
+- Preview one copy or two side-by-side copies.
+- Choose A4 or Letter paper size.
+- Choose the back page content: CSC instructions, monthly task accomplishments, both, or no back page.
+- Print the DTR or use the browser's print dialog to save it as PDF.
+- Download a standalone print-ready HTML file.
+- Download an editable Word-compatible .doc file.
+
+### Backup and restore
+- Export attendance logs as an Excel-compatible CSV file.
+- Import attendance logs from a CSV file.
+- Export a full JSON backup containing the intern profile, LGU settings, and attendance logs.
+- Restore data from a JSON backup.
+- Confirm import and export actions before proceeding.
+
+### Interface
+- Responsive layout for desktop and mobile browsers.
+- Optional punch chime that can be turned on or muted.
+- Browser-supported app installation prompt when available.
 
 ## Getting started
 
-1. Open the published GitHub Pages website, or open `index.html` in a modern browser.
-2. Open **My Info** and replace the sample profile details with your own information.
-3. Set your required OJT hours and regular schedule.
-4. Record your daily time entries and accomplishments.
-5. Open **Print / Export DTR** to review and export your monthly record.
+1. Open the published website, or serve/open index.html in a modern browser.
+2. Open **My Info**.
+3. Replace the sample profile and supervisor details with the correct information.
+4. Set your work schedule, required OJT hours, and office details.
+5. If your office requires location checking, enable GPS geofencing, set the office coordinates, and choose the allowed radius.
+6. Record your daily time punches or add/edit entries manually.
+7. Add your daily tasks and accomplishments.
+8. Open **Print / Export DTR** to preview and prepare the monthly record.
 
-## Data and privacy
+## Data storage and privacy
 
-Attendance records and profile settings are saved in the browser's local storage on the device you use. They are not automatically synced to another browser or device. Clearing browser site data may erase locally saved records. Export or print a backup regularly.
+- eClockIn stores profile settings, attendance logs, and the sound preference in the browser's local storage.
+- Data stays in the browser profile on the device where it was entered. It is **not automatically synchronized** to another device or browser.
+- Clearing browser site data, using a different browser profile, or changing devices can make locally stored records unavailable.
+- Export CSV or JSON backups regularly and keep backup files in a safe place.
+- The app does not include a server-side account or cloud database in this single-file version.
 
-If GPS geofencing is enabled, the browser may ask for location permission when the feature is used. Location access depends on browser and device support.
+### GPS location
+
+GPS geofencing is optional. When enabled, the browser requests location access during a time punch and compares the device's reported location with the saved office coordinates. Location accuracy depends on the device, browser, and environment. GPS verification should not be treated as tamper-proof proof of attendance.
 
 ## Technology
 
-- HTML, CSS, and JavaScript
+- HTML
+- CSS
+- JavaScript
 - Tailwind CSS (loaded from CDN)
+- Google Fonts (loaded from Google Fonts)
 - Lucide icons (loaded from CDN)
 - Browser Local Storage
+- Browser Geolocation API
+- Browser File API and Blob downloads for import/export
 
-An internet connection is needed to load the external CDN resources. Previously loaded resources may be available from the browser cache, but offline behavior can vary.
+An internet connection is normally needed to load the external Tailwind CSS, Google Fonts, and Lucide resources. The app's saved records are stored locally, but this does not mean every part of the interface works offline.
 
-## Important
+## Important notes
 
-This is a personal OJT timekeeping aid. Review all entries carefully and follow your school and host office's rules. The generated DTR should be checked and signed/approved by the authorized supervisor where required.
+- Review all time entries and calculated hours before submitting a DTR.
+- The generated DTR is a preparation aid. Follow your school and host office requirements, and have the record checked and signed/approved by the authorized supervisor where required.
+- Batch-filled entries are convenience entries. Verify and correct them so they reflect the actual attendance record.
+- Configure the correct office coordinates before enabling GPS geofencing.
+- Keep independent backups. A browser's local storage is not a substitute for a secure backup system.
 
 ## License
 
