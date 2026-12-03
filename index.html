@@ -54,6 +54,60 @@
         }
 
         /* =====================================================================
+           SUBTLE INTERACTIVE MICRO-ANIMATIONS (Preserving Original Theme)
+           ===================================================================== */
+        @keyframes pulseLiveDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.65); opacity: 0.35; }
+        }
+        .live-pulse-dot {
+            animation: pulseLiveDot 1.8s ease-in-out infinite;
+        }
+
+        @keyframes punchStampPop {
+            0% { transform: scale(0.96); }
+            45% { transform: scale(1.025); }
+            100% { transform: scale(1); }
+        }
+        .punch-stamped-anim {
+            animation: punchStampPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes modalPopIn {
+            0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-animate-in {
+            animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes rowFadeSlide {
+            0% { opacity: 0; transform: translateY(5px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .log-row-animate {
+            animation: rowFadeSlide 0.24s ease-out both;
+        }
+
+        @keyframes toastSlideIn {
+            0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .toast-enter {
+            animation: toastSlideIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .punch-card-btn {
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+        }
+        .punch-card-btn:hover {
+            transform: translateY(-2px);
+        }
+        .punch-card-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* =====================================================================
            OFFICIAL CSC FORM NO. 48 (DAILY TIME RECORD) STYLES
            ===================================================================== */
         .dtr-sheet {
@@ -179,6 +233,10 @@
 
             <!-- Action Buttons -->
             <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+                <button id="sound-toggle-btn" onclick="toggleSoundEffects()" title="Toggle Bundy Clock Chime" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer">
+                    <i id="sound-toggle-icon" data-lucide="volume-2" class="w-4 h-4 text-sky-300"></i>
+                    <span id="sound-toggle-label" class="hidden md:inline">Sound On</span>
+                </button>
                 <button id="install-pwa-btn" onclick="installPWA()" class="hidden min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] text-xs font-extrabold px-3.5 py-2 rounded-xl transition cursor-pointer">
                     <i data-lucide="download" class="w-4 h-4"></i>
                     <span>Install App</span>
@@ -187,7 +245,7 @@
                     <i data-lucide="user-cog" class="w-4 h-4 text-amber-300"></i>
                     <span>My Info</span>
                 </button>
-                <button onclick="openDTRModal()" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition cursor-pointer">
+                <button onclick="openDTRModal()" class="col-span-2 sm:col-span-1 min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition cursor-pointer">
                     <i data-lucide="printer" class="w-4 h-4"></i>
                     <span>Print / Export DTR</span>
                 </button>
@@ -214,7 +272,10 @@
                             <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1.5" id="live-date-display">Loading Date...</h2>
                         </div>
                         <div class="bg-[#0B1F3A] text-white px-4 py-2.5 rounded-xl border border-slate-700 text-left sm:text-right shrink-0">
-                            <div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Current Time</div>
+                            <div class="flex items-center sm:justify-end space-x-1.5 text-[10px] uppercase tracking-wider text-amber-300 font-bold">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 live-pulse-dot inline-block"></span>
+                                <span>Current Time</span>
+                            </div>
                             <div id="live-clock-display" class="text-xl sm:text-2xl font-mono-tabular font-bold tracking-tight">--:--:-- --</div>
                         </div>
                     </div>
@@ -241,45 +302,65 @@
 
                 <!-- 4-Punch LGU Buttons -->
                 <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button onclick="quickPunch('amIn')" class="min-h-[58px] bg-white hover:bg-emerald-50 border-2 border-slate-200 hover:border-emerald-500 rounded-xl p-3.5 text-left transition flex items-center justify-between group cursor-pointer shadow-xs">
+                    <button id="btn-punch-amIn" onclick="quickPunch('amIn')" class="punch-card-btn min-h-[58px] bg-white hover:bg-emerald-50 border-2 border-slate-200 hover:border-emerald-500 rounded-xl p-3.5 text-left flex items-center justify-between group cursor-pointer shadow-xs">
                         <div>
                             <div class="text-xs font-extrabold text-slate-900 group-hover:text-emerald-800">1. Morning In (A.M. Arrival)</div>
                             <div id="badge-amIn" class="text-[11px] font-mono-tabular text-slate-500 mt-0.5">Not yet logged</div>
                         </div>
-                        <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                        <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 transition-transform group-hover:scale-110">
                             <i data-lucide="log-in" class="w-4 h-4"></i>
                         </div>
                     </button>
 
-                    <button onclick="quickPunch('amOut')" class="min-h-[58px] bg-white hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-500 rounded-xl p-3.5 text-left transition flex items-center justify-between group cursor-pointer shadow-xs">
+                    <button id="btn-punch-amOut" onclick="quickPunch('amOut')" class="punch-card-btn min-h-[58px] bg-white hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-500 rounded-xl p-3.5 text-left flex items-center justify-between group cursor-pointer shadow-xs">
                         <div>
                             <div class="text-xs font-extrabold text-slate-900 group-hover:text-amber-800">2. Lunch Out (A.M. Departure)</div>
                             <div id="badge-amOut" class="text-[11px] font-mono-tabular text-slate-500 mt-0.5">Not yet logged</div>
                         </div>
-                        <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                        <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 transition-transform group-hover:scale-110">
                             <i data-lucide="coffee" class="w-4 h-4"></i>
                         </div>
                     </button>
 
-                    <button onclick="quickPunch('pmIn')" class="min-h-[58px] bg-white hover:bg-blue-50 border-2 border-slate-200 hover:border-blue-500 rounded-xl p-3.5 text-left transition flex items-center justify-between group cursor-pointer shadow-xs">
+                    <button id="btn-punch-pmIn" onclick="quickPunch('pmIn')" class="punch-card-btn min-h-[58px] bg-white hover:bg-blue-50 border-2 border-slate-200 hover:border-blue-500 rounded-xl p-3.5 text-left flex items-center justify-between group cursor-pointer shadow-xs">
                         <div>
                             <div class="text-xs font-extrabold text-slate-900 group-hover:text-blue-800">3. Afternoon In (P.M. Arrival)</div>
                             <div id="badge-pmIn" class="text-[11px] font-mono-tabular text-slate-500 mt-0.5">Not yet logged</div>
                         </div>
-                        <div class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                        <div class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 transition-transform group-hover:scale-110">
                             <i data-lucide="sun" class="w-4 h-4"></i>
                         </div>
                     </button>
 
-                    <button onclick="quickPunch('pmOut')" class="min-h-[58px] bg-white hover:bg-rose-50 border-2 border-slate-200 hover:border-rose-500 rounded-xl p-3.5 text-left transition flex items-center justify-between group cursor-pointer shadow-xs">
+                    <button id="btn-punch-pmOut" onclick="quickPunch('pmOut')" class="punch-card-btn min-h-[58px] bg-white hover:bg-rose-50 border-2 border-slate-200 hover:border-rose-500 rounded-xl p-3.5 text-left flex items-center justify-between group cursor-pointer shadow-xs">
                         <div>
                             <div class="text-xs font-extrabold text-slate-900 group-hover:text-rose-800">4. Afternoon Out (P.M. Departure)</div>
                             <div id="badge-pmOut" class="text-[11px] font-mono-tabular text-slate-500 mt-0.5">Not yet logged</div>
                         </div>
-                        <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                        <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 transition-transform group-hover:scale-110">
                             <i data-lucide="log-out" class="w-4 h-4"></i>
                         </div>
                     </button>
+                </div>
+
+                <!-- Interactive Quick Task Log for Today -->
+                <div class="mt-4 bg-white/95 border border-slate-200 rounded-xl p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="quick-today-task" class="text-[11px] font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
+                            <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            <span>Today's Accomplishment Note</span>
+                        </label>
+                        <span id="quick-task-saved-badge" class="text-[10px] font-bold text-emerald-600 opacity-0 transition-opacity duration-300">Saved ✓</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="appendQuickTaskChip('Encoded & organized office documents')" class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300 text-slate-700 border border-slate-200 transition cursor-pointer active:scale-95">+ Clerical &amp; Encoding</button>
+                        <button type="button" onclick="appendQuickTaskChip('Provided IT technical & network support')" class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300 text-slate-700 border border-slate-200 transition cursor-pointer active:scale-95">+ IT &amp; Network Support</button>
+                        <button type="button" onclick="appendQuickTaskChip('Assisted walk-in clients & front-desk inquiries')" class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300 text-slate-700 border border-slate-200 transition cursor-pointer active:scale-95">+ Client Assistance</button>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="quick-today-task" oninput="debouncedSaveTodayTask()" placeholder="Type what you worked on today..." class="flex-1 min-h-[38px] border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-medium focus:outline-none focus:border-[#0B1F3A]">
+                        <button type="button" onclick="saveTodayTaskNow()" class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#0B1F3A] hover:bg-[#16335B] text-white text-xs font-bold transition cursor-pointer active:scale-95 shrink-0">Save</button>
+                    </div>
                 </div>
             </section>
 
@@ -307,7 +388,7 @@
 
                         <!-- Progress Bar -->
                         <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mt-3 border border-slate-200">
-                            <div id="stat-progress-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            <div id="stat-progress-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
                         </div>
                     </div>
 
@@ -357,11 +438,11 @@
                         <label for="month-filter" class="text-xs font-bold text-slate-600 whitespace-nowrap">Month:</label>
                         <input type="month" id="month-filter" onchange="renderLogTable()" class="min-h-[40px] border-2 border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none focus:border-[#0B1F3A]">
                     </div>
-                    <button onclick="exportCSV()" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
+                    <button onclick="confirmExportCSV()" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
                         <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-700"></i>
                         <span>Export Excel (.CSV)</span>
                     </button>
-                    <button onclick="triggerImportCSV()" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
+                    <button onclick="confirmImportCSV()" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
                         <i data-lucide="upload" class="w-4 h-4 text-emerald-700"></i>
                         <span>Import Excel (.CSV)</span>
                     </button>
@@ -402,7 +483,7 @@
          MODAL 1: MY INTERN & LGU OFFICE INFO
          ========================================================================= -->
     <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+        <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
             <div class="px-5 sm:px-6 py-4 bg-[#0B1F3A] text-white flex items-center justify-between shrink-0">
                 <div>
                     <h3 class="text-base font-extrabold">My Intern &amp; LGU Office Info</h3>
@@ -501,11 +582,11 @@
                         <p class="text-[11px] text-slate-600 mt-0.5">Save a backup file to send via Messenger/Drive/Email, or load a backup file from your phone or PC.</p>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <button type="button" onclick="exportFullBackupJSON()" class="min-h-[42px] inline-flex items-center justify-center space-x-1.5 bg-white hover:bg-slate-100 text-slate-900 border-2 border-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
+                        <button type="button" onclick="confirmExportJSON()" class="min-h-[42px] inline-flex items-center justify-center space-x-1.5 bg-white hover:bg-slate-100 text-slate-900 border-2 border-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
                             <i data-lucide="download" class="w-4 h-4 text-[#0B1F3A]"></i>
                             <span>Download Backup (.JSON)</span>
                         </button>
-                        <button type="button" onclick="triggerImportBackupJSON()" class="min-h-[42px] inline-flex items-center justify-center space-x-1.5 bg-white hover:bg-emerald-50 text-emerald-900 border-2 border-emerald-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
+                        <button type="button" onclick="confirmImportJSON()" class="min-h-[42px] inline-flex items-center justify-center space-x-1.5 bg-white hover:bg-emerald-50 text-emerald-900 border-2 border-emerald-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
                             <i data-lucide="upload" class="w-4 h-4 text-emerald-700"></i>
                             <span>Restore / Load Backup</span>
                         </button>
@@ -591,6 +672,20 @@
                     </div>
                 </details>
 
+                <!-- Reset All Data (At the Bottom of My Info) -->
+                <div class="bg-rose-50/80 border-2 border-rose-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-extrabold text-rose-900 uppercase tracking-wide flex items-center gap-1.5">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600"></i>
+                            <span>Reset All Data</span>
+                        </div>
+                        <p class="text-[11px] text-rose-800/80 mt-0.5">Permanently erase all recorded attendance logs and reset your profile back to default.</p>
+                    </div>
+                    <button type="button" onclick="openResetAllModal()" class="min-h-[40px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition cursor-pointer shrink-0">
+                        Reset All Data
+                    </button>
+                </div>
+
                 <!-- Footer Buttons -->
                 <div class="pt-3 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
                     <button type="button" onclick="closeProfileModal()" class="min-h-[44px] px-5 py-2.5 rounded-xl border-2 border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100 transition cursor-pointer">
@@ -608,7 +703,7 @@
          MODAL 2: ADD OR EDIT DAILY LOG ENTRY
          ========================================================================= -->
     <div id="entry-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+        <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
             <div class="px-6 py-4 bg-[#0B1F3A] text-white flex items-center justify-between shrink-0">
                 <div>
                     <h3 id="entry-modal-title" class="text-base font-extrabold">Add or Edit Daily Log</h3>
@@ -681,7 +776,7 @@
          MODAL 3: QUICK FILL PAST WEEKDAYS (BATCH HELPER)
          ========================================================================= -->
     <div id="batch-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+        <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
             <div class="px-6 py-4 bg-[#0B1F3A] text-white flex items-center justify-between">
                 <div>
                     <h3 class="text-base font-extrabold">Quick Fill Past Weekdays</h3>
@@ -715,15 +810,59 @@
     </div>
 
     <!-- =========================================================================
-         MODAL 4: DELETE CONFIRMATION
+         MODAL 4: DELETE SINGLE LOG CONFIRMATION
          ========================================================================= -->
     <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-6 space-y-4">
+        <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-6 space-y-4">
             <h3 class="text-base font-extrabold text-slate-900">Delete This Day's Log?</h3>
             <p class="text-xs text-slate-600">Are you sure you want to delete your time record for <strong id="delete-date-label">this date</strong>?</p>
             <div class="flex justify-end gap-2.5 pt-2">
                 <button onclick="closeDeleteModal()" class="min-h-[40px] px-4 py-2 rounded-xl border-2 border-slate-300 text-xs font-bold text-slate-700 cursor-pointer">Cancel</button>
                 <button onclick="confirmDeleteLog()" class="min-h-[40px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODAL 4B: RESET ALL DATA CONFIRMATION
+         ========================================================================= -->
+    <div id="reset-all-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+        <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-6 space-y-4">
+            <div class="flex items-start space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900">Reset All Data?</h3>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                        This will permanently delete <strong class="text-rose-700">all recorded attendance logs</strong> and reset your intern profile and LGU settings back to default. This action cannot be undone.
+                    </p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button onclick="closeResetAllModal()" class="min-h-[40px] px-4 py-2 rounded-xl border-2 border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">Cancel</button>
+                <button onclick="executeResetAllData()" class="min-h-[40px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer">Yes, Reset Everything</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODAL 4C: IMPORT / EXPORT CONFIRMATION
+         ========================================================================= -->
+    <div id="transfer-confirm-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+        <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-6 space-y-4">
+            <div class="flex items-start space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-100 text-[#0B1F3A] flex items-center justify-center shrink-0">
+                    <i data-lucide="file-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 id="transfer-confirm-title" class="text-base font-extrabold text-slate-900">Confirm Action</h3>
+                    <p id="transfer-confirm-desc" class="text-xs text-slate-600 mt-1 leading-relaxed">Are you sure you want to proceed?</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button onclick="closeTransferConfirmModal()" class="min-h-[40px] px-4 py-2 rounded-xl border-2 border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">Cancel</button>
+                <button id="transfer-confirm-btn" onclick="executePendingTransfer()" class="min-h-[40px] px-4 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#16335B] text-white text-xs font-extrabold cursor-pointer">Proceed</button>
             </div>
         </div>
     </div>
@@ -806,7 +945,7 @@
         const STORAGE_PROFILE_KEY = 'ojt_lgu_profile_v2';
         const STORAGE_LOGS_KEY = 'ojt_lgu_logs_v2';
 
-        let internProfile = {
+        const DEFAULT_PROFILE = {
             lastName: 'Dela Cruz',
             firstName: 'Juan',
             middleInitial: 'P.',
@@ -834,15 +973,25 @@
             geoRadius: 150
         };
 
+        let internProfile = { ...DEFAULT_PROFILE };
         let attendanceLogs = {};
         let pendingDeleteDate = null;
+        let pendingTransferAction = null;
         let deferredInstallPrompt = null;
+        let soundEffectsEnabled = true;
+        let quickTaskTimer = null;
 
         // =====================================================================
         // INITIALIZATION
         // =====================================================================
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
+            const savedSound = localStorage.getItem('eclockin_sound_enabled');
+            if (savedSound !== null) {
+                soundEffectsEnabled = savedSound === 'true';
+            }
+            updateSoundButtonUI();
+
             const today = getTodayISO();
             const currentYM = today.slice(0, 7);
             document.getElementById('month-filter').value = currentYM;
@@ -861,7 +1010,7 @@
             try {
                 const savedProf = localStorage.getItem(STORAGE_PROFILE_KEY);
                 if (savedProf) {
-                    internProfile = { ...internProfile, ...JSON.parse(savedProf) };
+                    internProfile = { ...DEFAULT_PROFILE, ...JSON.parse(savedProf) };
                 }
                 const savedLogs = localStorage.getItem(STORAGE_LOGS_KEY);
                 if (savedLogs) {
@@ -878,6 +1027,99 @@
                 localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(attendanceLogs));
             } catch (e) {
                 showToast('Unable to save data locally in browser storage.', 'error');
+            }
+        }
+
+        // =====================================================================
+        // SOUND CHIME & QUICK TODAY TASK
+        // =====================================================================
+        function toggleSoundEffects() {
+            soundEffectsEnabled = !soundEffectsEnabled;
+            localStorage.setItem('eclockin_sound_enabled', String(soundEffectsEnabled));
+            updateSoundButtonUI();
+            if (soundEffectsEnabled) playPunchChime();
+            showToast(soundEffectsEnabled ? 'Bundy clock chime enabled' : 'Bundy clock chime muted', 'info');
+        }
+
+        function updateSoundButtonUI() {
+            const iconEl = document.getElementById('sound-toggle-icon');
+            const labelEl = document.getElementById('sound-toggle-label');
+            if (iconEl) iconEl.setAttribute('data-lucide', soundEffectsEnabled ? 'volume-2' : 'volume-x');
+            if (labelEl) labelEl.textContent = soundEffectsEnabled ? 'Sound On' : 'Muted';
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function playPunchChime() {
+            if (!soundEffectsEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+                [587.33, 880].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.08 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.24);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.08);
+                    osc.stop(now + idx * 0.08 + 0.26);
+                });
+            } catch (e) {}
+        }
+
+        function appendQuickTaskChip(text) {
+            const input = document.getElementById('quick-today-task');
+            if (!input) return;
+            const current = input.value.trim();
+            if (!current) {
+                input.value = text;
+            } else if (!current.toLowerCase().includes(text.toLowerCase())) {
+                input.value = `${current}; ${text}`;
+            }
+            saveTodayTaskNow();
+        }
+
+        function debouncedSaveTodayTask() {
+            clearTimeout(quickTaskTimer);
+            quickTaskTimer = setTimeout(() => {
+                saveTodayTaskNow(true);
+            }, 600);
+        }
+
+        function saveTodayTaskNow(silent = false) {
+            const input = document.getElementById('quick-today-task');
+            if (!input) return;
+            const today = getTodayISO();
+            const val = input.value.trim();
+
+            if (!attendanceLogs[today]) {
+                attendanceLogs[today] = {
+                    date: today,
+                    amIn: '',
+                    amOut: '',
+                    pmIn: '',
+                    pmOut: '',
+                    tasks: val,
+                    gpsVerified: false
+                };
+            } else {
+                attendanceLogs[today].tasks = val;
+            }
+            saveState();
+            renderLogTable();
+
+            const badge = document.getElementById('quick-task-saved-badge');
+            if (badge) {
+                badge.style.opacity = '1';
+                setTimeout(() => { badge.style.opacity = '0'; }, 1600);
+            }
+            if (!silent) {
+                showToast("Today's task note saved!", 'success');
             }
         }
 
@@ -1011,7 +1253,6 @@
                 renderedMinutes += (pmOut - pmIn);
             }
 
-            // Standard 480 mins (8 hours) per day
             const undertimeTotal = renderedMinutes > 0 ? Math.max(0, 480 - renderedMinutes) : 0;
             const utHours = Math.floor(undertimeTotal / 60);
             const utMins = undertimeTotal % 60;
@@ -1146,6 +1387,14 @@
             document.getElementById('month-filter').value = today.slice(0, 7);
             refreshUI();
 
+            playPunchChime();
+            const btnEl = document.getElementById(`btn-punch-${field}`);
+            if (btnEl) {
+                btnEl.classList.remove('punch-stamped-anim');
+                void btnEl.offsetWidth;
+                btnEl.classList.add('punch-stamped-anim');
+            }
+
             const labels = {
                 amIn: 'Morning In',
                 amOut: 'Lunch Out',
@@ -1160,13 +1409,21 @@
             const todayLog = attendanceLogs[getTodayISO()] || {};
             ['amIn', 'amOut', 'pmIn', 'pmOut'].forEach(key => {
                 const el = document.getElementById(`badge-${key}`);
+                const btnEl = document.getElementById(`btn-punch-${key}`);
                 if (!el) return;
                 if (todayLog[key]) {
                     el.innerHTML = `<span class="text-emerald-700 font-bold">Logged: ${format12Hour(todayLog[key])}</span>`;
+                    if (btnEl) btnEl.classList.add('border-emerald-300', 'bg-emerald-50/30');
                 } else {
                     el.textContent = 'Not yet logged';
+                    if (btnEl) btnEl.classList.remove('border-emerald-300', 'bg-emerald-50/30');
                 }
             });
+
+            const quickTaskInput = document.getElementById('quick-today-task');
+            if (quickTaskInput && document.activeElement !== quickTaskInput) {
+                quickTaskInput.value = todayLog.tasks || '';
+            }
         }
 
         // =====================================================================
@@ -1257,7 +1514,7 @@
             }
 
             if (mobileContainer) {
-                mobileContainer.innerHTML = logs.map(log => {
+                mobileContainer.innerHTML = logs.map((log, idx) => {
                     const { renderedMinutes } = calculateDailyStats(log);
                     const hrsDisplay = formatHoursClean(renderedMinutes / 60);
                     const dateObj = new Date(log.date + 'T00:00:00');
@@ -1272,7 +1529,7 @@
                         : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">Manual</span>`;
 
                     return `
-                        <div class="p-4 space-y-3 bg-white">
+                        <div class="log-row-animate p-4 space-y-3 bg-white" style="animation-delay: ${Math.min(idx * 30, 260)}ms">
                             <div class="flex items-center justify-between gap-2">
                                 <div>
                                     <div class="text-sm font-extrabold text-slate-900">${formattedDate}</div>
@@ -1306,7 +1563,7 @@
                 }).join('');
             }
 
-            tbody.innerHTML = logs.map(log => {
+            tbody.innerHTML = logs.map((log, idx) => {
                 const { renderedMinutes } = calculateDailyStats(log);
                 const hrsDisplay = formatHoursClean(renderedMinutes / 60);
                 const dateObj = new Date(log.date + 'T00:00:00');
@@ -1321,7 +1578,7 @@
                     : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">Manual</span>`;
 
                 return `
-                    <tr class="hover:bg-slate-50/80 transition">
+                    <tr class="log-row-animate hover:bg-slate-50/80 transition" style="animation-delay: ${Math.min(idx * 25, 250)}ms">
                         <td class="py-3.5 px-6 font-semibold text-slate-900 whitespace-nowrap">${formattedDate}</td>
                         <td class="py-3.5 px-3 text-center font-mono-tabular text-xs ${log.amIn ? 'text-slate-900 font-semibold' : 'text-slate-300'}">${log.amIn ? format12Hour(log.amIn) : '—'}</td>
                         <td class="py-3.5 px-3 text-center font-mono-tabular text-xs ${log.amOut ? 'text-slate-900 font-semibold' : 'text-slate-300'}">${log.amOut ? format12Hour(log.amOut) : '—'}</td>
@@ -1503,7 +1760,7 @@
         }
 
         // =====================================================================
-        // MODAL 3 & 4: QUICK FILL & DELETE
+        // MODAL 3, 4, 4B, 4C: QUICK FILL, DELETE, RESET ALL & CONFIRMATIONS
         // =====================================================================
         function openBatchFillModal() {
             document.getElementById('batch-end').value = getTodayISO();
@@ -1575,6 +1832,98 @@
                 showToast(`Deleted log for ${pendingDeleteDate}`, 'info');
             }
             closeDeleteModal();
+        }
+
+        function openResetAllModal() {
+            document.getElementById('reset-all-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeResetAllModal() {
+            document.getElementById('reset-all-modal').classList.add('hidden');
+        }
+
+        function executeResetAllData() {
+            attendanceLogs = {};
+            internProfile = { ...DEFAULT_PROFILE };
+            localStorage.removeItem(STORAGE_PROFILE_KEY);
+            localStorage.removeItem(STORAGE_LOGS_KEY);
+
+            closeResetAllModal();
+            closeProfileModal();
+            refreshUI();
+            showToast('All data has been reset to default.', 'info');
+        }
+
+        // Import / Export Confirmation Modal Helpers
+        function openTransferConfirmModal({ title, desc, btnLabel, isEmerald, action }) {
+            pendingTransferAction = action;
+            document.getElementById('transfer-confirm-title').textContent = title;
+            document.getElementById('transfer-confirm-desc').textContent = desc;
+            const btn = document.getElementById('transfer-confirm-btn');
+            btn.textContent = btnLabel || 'Proceed';
+            btn.className = isEmerald
+                ? 'min-h-[40px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer'
+                : 'min-h-[40px] px-4 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#16335B] text-white text-xs font-extrabold cursor-pointer';
+
+            document.getElementById('transfer-confirm-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeTransferConfirmModal() {
+            pendingTransferAction = null;
+            document.getElementById('transfer-confirm-modal').classList.add('hidden');
+        }
+
+        function executePendingTransfer() {
+            const fn = pendingTransferAction;
+            closeTransferConfirmModal();
+            if (typeof fn === 'function') fn();
+        }
+
+        function confirmExportCSV() {
+            const logs = Object.values(attendanceLogs);
+            if (logs.length === 0) {
+                showToast('No attendance logs to export yet.', 'error');
+                return;
+            }
+            openTransferConfirmModal({
+                title: 'Export Excel Backup (.CSV)?',
+                desc: `Download all ${logs.length} recorded daily time log(s) as an Excel-compatible (.CSV) spreadsheet?`,
+                btnLabel: 'Yes, Export CSV',
+                isEmerald: true,
+                action: () => exportCSV()
+            });
+        }
+
+        function confirmImportCSV() {
+            openTransferConfirmModal({
+                title: 'Import Excel Backup (.CSV)?',
+                desc: 'Select a CSV spreadsheet to import attendance logs. Any matching dates in your logbook will be updated.',
+                btnLabel: 'Choose CSV File',
+                isEmerald: false,
+                action: () => triggerImportCSV()
+            });
+        }
+
+        function confirmExportJSON() {
+            openTransferConfirmModal({
+                title: 'Download Full Backup (.JSON)?',
+                desc: 'Download a complete backup file containing your intern profile, LGU settings, and all recorded attendance logs?',
+                btnLabel: 'Yes, Download Backup',
+                isEmerald: true,
+                action: () => exportFullBackupJSON()
+            });
+        }
+
+        function confirmImportJSON() {
+            openTransferConfirmModal({
+                title: 'Restore / Load Backup (.JSON)?',
+                desc: 'Loading a backup file will merge and update your intern profile and recorded attendance logs with the selected backup.',
+                btnLabel: 'Choose Backup File',
+                isEmerald: false,
+                action: () => triggerImportBackupJSON()
+            });
         }
 
         // =====================================================================
@@ -1903,7 +2252,6 @@ ${printContent}
                 printWin.document.write(docHTML);
                 printWin.document.close();
             } else {
-                // Fallback if popup is blocked
                 window.print();
             }
         }
@@ -2026,12 +2374,10 @@ ${printContent}
         function normalizeImportedTime(val) {
             if (!val) return '';
             const trimmed = val.trim();
-            // Already HH:MM 24-hour
             if (/^\d{1,2}:\d{2}$/.test(trimmed)) {
                 const [h, m] = trimmed.split(':');
                 return `${h.padStart(2, '0')}:${m}`;
             }
-            // 12-hour format like 8:00 AM or 1:30 PM
             const match = trimmed.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
             if (match) {
                 let h = parseInt(match[1], 10);
@@ -2070,7 +2416,6 @@ ${printContent}
                         const amOut = normalizeImportedTime(cols[2]);
                         const pmIn = normalizeImportedTime(cols[3]);
                         const pmOut = normalizeImportedTime(cols[4]);
-                        // Support both 8-column export (with GPS Verified) and 7-column export
                         const hasGpsCol = cols.length >= 8;
                         const gpsVerified = hasGpsCol ? /^at office$/i.test(cols[6]) : false;
                         const tasks = hasGpsCol ? (cols[7] || '') : (cols[6] || '');
@@ -2255,7 +2600,7 @@ ${printContent}
             };
 
             const toast = document.createElement('div');
-            toast.className = `${colors[type] || colors.info} border px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center justify-between gap-3 pointer-events-auto transition-all duration-300`;
+            toast.className = `toast-enter ${colors[type] || colors.info} border px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center justify-between gap-3 pointer-events-auto transition-all duration-300`;
             toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
             container.appendChild(toast);
 
