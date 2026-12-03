@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0B1F3A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="OJT DTR">
     <title>OJT Digital Logbook & LGU DTR Exporter (CSC Form 48)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -12,7 +16,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background-color: #f4f5f7;
             background-image: radial-gradient(#d6dbe3 0.75px, transparent 0.75px);
             background-size: 18px 18px;
@@ -147,12 +151,20 @@
                     <div class="flex items-center space-x-2">
                         <h1 class="font-bold text-sm sm:text-lg tracking-tight text-white truncate">OJT DTR & Logbook</h1>
                         <span class="hidden sm:inline-block shrink-0 text-[10px] font-mono-tabular uppercase tracking-widest px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30">CSC Form 48</span>
+                        <span id="offline-status-pill" class="hidden md:inline-flex items-center space-x-1 shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span>Saved Offline</span>
+                        </span>
                     </div>
                     <p class="text-[11px] text-slate-300 tracking-wide truncate hidden xs:block sm:block">Daily Time Record & Task Tracker for LGU Interns</p>
                 </div>
             </div>
             
             <div class="flex items-center space-x-2 shrink-0">
+                <button id="pwa-install-btn" onclick="triggerPWAInstall()" class="hidden inline-flex items-center justify-center space-x-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition shadow-sm min-h-[40px]" title="Install as an App on your Phone or PC">
+                    <i data-lucide="smartphone" class="w-4 h-4 shrink-0"></i>
+                    <span class="hidden sm:inline">Install App</span>
+                </button>
                 <button onclick="openProfileModal()" class="inline-flex items-center justify-center space-x-1.5 bg-[#132F54] hover:bg-[#1B3E6E] text-slate-100 px-3 sm:px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition border border-slate-600/60 min-h-[40px]">
                     <i data-lucide="user" class="w-4 h-4 text-amber-400 shrink-0"></i>
                     <span>My Info</span>
@@ -786,11 +798,96 @@
 
         let attendanceLogs = {};
         let pendingDeleteDate = null;
+        let deferredInstallPrompt = null;
+
+        // =========================================================================
+        // PWA SETUP (MANIFEST, ICONS, SERVICE WORKER & OFFLINE INDICATOR)
+        // =========================================================================
+        function initPWA() {
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                <rect width="512" height="512" rx="112" fill="#0B1F3A"/>
+                <rect x="40" y="40" width="432" height="432" rx="84" fill="none" stroke="#D97706" stroke-width="14"/>
+                <text x="256" y="235" text-anchor="middle" fill="#FBBF24" font-family="Arial, sans-serif" font-weight="bold" font-size="112">DTR</text>
+                <text x="256" y="330" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="bold" font-size="46">CSC FORM 48</text>
+            </svg>`;
+            const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+            const appleIcon = document.createElement('link');
+            appleIcon.rel = 'apple-touch-icon';
+            appleIcon.href = iconUrl;
+            document.head.appendChild(appleIcon);
+
+            const favIcon = document.createElement('link');
+            favIcon.rel = 'icon';
+            favIcon.href = iconUrl;
+            document.head.appendChild(favIcon);
+
+            const manifest = {
+                name: 'OJT Digital Logbook & LGU DTR (CSC Form 48)',
+                short_name: 'OJT DTR',
+                description: 'Offline-capable Daily Time Record (CSC Form No. 48) and OJT Task Logbook for Philippine LGU Interns.',
+                start_url: './',
+                display: 'standalone',
+                background_color: '#0B1F3A',
+                theme_color: '#0B1F3A',
+                icons: [
+                    { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                    { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                ]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            const manifestLink = document.createElement('link');
+            manifestLink.rel = 'manifest';
+            manifestLink.href = URL.createObjectURL(manifestBlob);
+            document.head.appendChild(manifestLink);
+
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+                navigator.serviceWorker.register('./service-worker.js').catch(error => {
+                    console.error('Unable to register service worker:', error);
+                });
+            }
+
+            window.addEventListener('beforeinstallprompt', event => {
+                event.preventDefault();
+                deferredInstallPrompt = event;
+                const installBtn = document.getElementById('pwa-install-btn');
+                if (installBtn) installBtn.classList.remove('hidden');
+            });
+
+            const updateNetworkBadge = () => {
+                const pill = document.getElementById('offline-status-pill');
+                if (!pill) return;
+                if (navigator.onLine) {
+                    pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>Online • Auto-Saved</span>`;
+                    pill.className = 'hidden md:inline-flex items-center space-x-1 shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+                } else {
+                    pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>Offline Mode (Local)</span>`;
+                    pill.className = 'hidden md:inline-flex items-center space-x-1 shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30';
+                }
+            };
+            window.addEventListener('online', updateNetworkBadge);
+            window.addEventListener('offline', updateNetworkBadge);
+            updateNetworkBadge();
+        }
+
+        async function triggerPWAInstall() {
+            if (!deferredInstallPrompt) {
+                showToast('To install: tap your browser menu (⋮ or Share) and select "Add to Home Screen" or "Install App".', 'info');
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                document.getElementById('pwa-install-btn').classList.add('hidden');
+            }
+            deferredInstallPrompt = null;
+        }
 
         // =========================================================================
         // INITIALIZATION
         // =========================================================================
         window.addEventListener('DOMContentLoaded', () => {
+            initPWA();
             loadState();
             const now = new Date();
             const yyyy = now.getFullYear();
