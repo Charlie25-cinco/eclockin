@@ -1033,23 +1033,47 @@
         let quickTaskTimer = null;
 
         // =====================================================================
-        // INITIALIZATION
+        // INITIALIZATION (SAFE FOR BOTH DIRECT HTML & VERCEL/VITE BUNDLERS)
         // =====================================================================
-        window.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            const today = getTodayISO();
-            const currentYM = today.slice(0, 7);
-            document.getElementById('month-filter').value = currentYM;
-            document.getElementById('dtr-month-picker').value = currentYM;
-            document.getElementById('batch-end').value = today;
+        function initApp() {
+            try {
+                loadState();
+                const today = getTodayISO();
+                const currentYM = today.slice(0, 7);
+                const monthFilterEl = document.getElementById('month-filter');
+                const dtrPickerEl = document.getElementById('dtr-month-picker');
+                const batchEndEl = document.getElementById('batch-end');
+                if (monthFilterEl) monthFilterEl.value = currentYM;
+                if (dtrPickerEl) dtrPickerEl.value = currentYM;
+                if (batchEndEl) batchEndEl.value = today;
 
-            updateLiveClock();
-            setInterval(updateLiveClock, 1000);
+                updateLiveClock();
+                setInterval(updateLiveClock, 1000);
 
-            setupPWA();
-            refreshUI();
-            if (window.lucide) lucide.createIcons();
-        });
+                setupPWA();
+                refreshUI();
+            } catch (err) {
+                console.error('Initialization error:', err);
+            }
+            renderAllIcons();
+        }
+
+        function renderAllIcons() {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            } catch (e) {
+                // Ignore if icon CDN is offline
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+        window.addEventListener('load', renderAllIcons);
 
         function loadState() {
             try {
@@ -1972,7 +1996,6 @@
             closeBatchModal();
             showToast(`Filled ${addedCount} weekday log(s)!`, 'success');
         }
-
         function requestDeleteLog(dateStr) {
             pendingDeleteDate = dateStr;
             document.getElementById('delete-date-label').textContent = dateStr;
@@ -1996,7 +2019,8 @@
 
         // =====================================================================
         // MODAL 5: CSC FORM NO. 48 DTR GENERATOR (EXACT PHILIPPINE LGU FORMAT)
-        // =====================================================================        function openDTRModal() {
+        // =====================================================================
+        function openDTRModal() {
             const currentFilter = document.getElementById('month-filter').value;
             if (currentFilter) {
                 document.getElementById('dtr-month-picker').value = currentFilter;
@@ -2346,6 +2370,8 @@
         function getStandaloneDTRDocumentHTML() {
             const ym = document.getElementById('dtr-month-picker').value || getTodayISO().slice(0, 7);
             const printContent = document.getElementById('print-area').innerHTML;
+            const openScript = '<' + 'script>';
+            const closeScript = '<' + '/script>';
             return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2370,7 +2396,7 @@
 </head>
 <body>
 ${printContent}
-<script>window.onload = function() { setTimeout(function(){ window.print(); }, 250); };<\/script>
+${openScript}window.onload = function() { setTimeout(function(){ window.print(); }, 250); };${closeScript}
 </body>
 </html>`;
         }
@@ -2681,23 +2707,25 @@ ${printContent}
 
                 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
                     const swCode = `
-                        const CACHE_NAME = 'eclockin-dtr-v1';
+                        const CACHE_NAME = 'eclockin-dtr-v2';
                         self.addEventListener('install', (event) => {
                             self.skipWaiting();
                         });
                         self.addEventListener('activate', (event) => {
-                            event.waitUntil(clients.claim());
+                            event.waitUntil(
+                                caches.keys().then((keys) => Promise.all(
+                                    keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+                                )).then(() => clients.claim())
+                            );
                         });
                         self.addEventListener('fetch', (event) => {
                             if (event.request.method !== 'GET') return;
                             event.respondWith(
-                                caches.match(event.request).then((cached) => {
-                                    return cached || fetch(event.request).then((response) => {
-                                        const clone = response.clone();
-                                        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-                                        return response;
-                                    }).catch(() => cached);
-                                })
+                                fetch(event.request).then((response) => {
+                                    const clone = response.clone();
+                                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                                    return response;
+                                }).catch(() => caches.match(event.request))
                             );
                         });
                     `;
