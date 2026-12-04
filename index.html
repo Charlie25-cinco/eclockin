@@ -10,10 +10,10 @@
     <meta name="apple-mobile-web-app-title" content="eClockIn">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B1F3A'/%3E%3Crect x='17' y='11' width='30' height='42' rx='4' fill='%23FFFFFF'/%3E%3Crect x='17' y='11' width='30' height='10' rx='3' fill='%232563EB'/%3E%3Ccircle cx='32' cy='16' r='2' fill='%23FFFFFF'/%3E%3Cpath d='M23 28H41M23 34H36M23 40H33' stroke='%230B1F3A' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='43' cy='43' r='10' fill='%230B1F3A' stroke='%2338BDF8' stroke-width='2.5'/%3E%3Cpath d='M43 38.5V43L46 45' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <title>eClockIn — OJT Timekeeping &amp; CSC Form No. 48 DTR</title>
-    <script>try{var initialTheme=localStorage.getItem("eclockin-theme-v1")||"light";document.documentElement.dataset.theme=(initialTheme==="dark"||(initialTheme==="system"&&matchMedia("(prefers-color-scheme: dark)").matches))?"dark":"light";}catch(e){} document.documentElement.classList.add("app-loading"); window.addEventListener("load",function(){document.documentElement.classList.remove("app-loading");},{once:true});</script>
+    <script>try{var initialTheme=localStorage.getItem("eclockin-theme-v1")||"light";document.documentElement.dataset.theme=(initialTheme==="dark"||(initialTheme==="system"&&matchMedia("(prefers-color-scheme: dark)").matches))?"dark":"light";}catch(e){} document.documentElement.classList.add("app-loading"); window.addEventListener("load",function(){if(!window.eclockinInitStarted)document.documentElement.classList.remove("app-loading");},{once:true});</script>
 
     <!-- Tailwind CSS (Loads when online; offline CSS fallback below guarantees layout when offline) -->
-    <script src="https://cdn.tailwindcss.com" defer></script>
+    <script src="https://cdn.tailwindcss.com" defer onerror="window.eclockinTailwindFailed=true"></script>
     <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -369,15 +369,23 @@ html[data-theme=dark] #dtr-modal .dtr-sheet *{color:#000!important;border-color:
 }
 #app-header{position:sticky;top:0;z-index:30}
 @media(max-width:1023px){
-#dashboard-switch{position:sticky;top:var(--app-header-height,88px);z-index:25;margin-top:0;box-shadow:0 4px 10px #0f172a16}
+#dashboard-switch{position:sticky;top:calc(var(--app-header-height,88px) + 10px);z-index:25;margin-top:0;box-shadow:0 4px 10px #0f172a16}
+#dashboard-switch::before{content:"";position:absolute;top:-10px;left:-2px;right:-2px;height:10px;background:#f4f6f9;pointer-events:none}
+html[data-theme=dark] #dashboard-switch::before{background:#0f172a}
 #app-dashboard{overflow:visible}
-html{scroll-padding-top:calc(var(--app-header-height,88px) + 72px)}
+html{scroll-padding-top:calc(var(--app-header-height,88px) + 82px)}
 }
 /* Startup skeleton: no artificial loading delay. */
 .startup-skeleton{display:none;width:100%;max-width:72rem;margin:0 auto;padding:20px 16px}
 html.app-loading #startup-skeleton{display:block}
 html.app-loading #app-dashboard{display:none!important}
-html.app-loading .header-menu-wrap{visibility:hidden}
+html.app-loading #app-header{visibility:hidden}
+#style-readiness-probe{position:absolute;visibility:hidden;pointer-events:none;width:0;height:0;overflow:hidden}
+html.app-loading #startup-skeleton{position:fixed;inset:0;z-index:100;max-width:none;overflow:auto;background:#f4f6f9;padding:0 16px 20px}
+html[data-theme=dark].app-loading #startup-skeleton{background:#0f172a}
+.skeleton-brand{height:76px;display:flex;align-items:center;gap:12px;background:#0b1f3a;color:white;padding:0 20px;margin:0 -16px 16px;font-size:19px}
+.skeleton-brand-icon{width:42px;height:42px;border-radius:10px;background:#ffffff25}
+#startup-skeleton .skeleton-layout,#startup-skeleton .skeleton-nav{max-width:72rem;margin-left:auto;margin-right:auto}
 .skeleton-layout{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
 .skeleton-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;display:grid;gap:16px}
 .skeleton-nav{display:none}
@@ -462,7 +470,8 @@ html[data-theme=dark] .skeleton-status{color:#cbd5e1}
     <!-- =========================================================================
          MAIN DASHBOARD CONTENT
          ========================================================================= -->
-    <div id="startup-skeleton" class="startup-skeleton no-print" role="status" aria-label="Loading eClockIn"><div class="skeleton-nav" aria-hidden="true"><i></i><i></i><i></i></div><div class="skeleton-layout" aria-hidden="true"><div class="skeleton-card"><i class="skeleton-line short"></i><i class="skeleton-line clock"></i><i class="skeleton-line"></i><div class="skeleton-punches"><i></i><i></i><i></i><i></i></div><i class="skeleton-line"></i></div><div class="skeleton-card skeleton-secondary"><i class="skeleton-line short"></i><i class="skeleton-line clock"></i><i class="skeleton-line"></i><div class="skeleton-punches"><i></i><i></i></div></div></div><span class="skeleton-status">Loading eClockIn…</span></div>
+    <div id="startup-skeleton" class="startup-skeleton no-print" role="status" aria-label="Loading eClockIn"><div class="skeleton-brand" aria-hidden="true"><span class="skeleton-brand-icon"></span><strong>eClockIn</strong></div><div class="skeleton-nav" aria-hidden="true"><i></i><i></i><i></i></div><div class="skeleton-layout" aria-hidden="true"><div class="skeleton-card"><i class="skeleton-line short"></i><i class="skeleton-line clock"></i><i class="skeleton-line"></i><div class="skeleton-punches"><i></i><i></i><i></i><i></i></div><i class="skeleton-line"></i></div><div class="skeleton-card skeleton-secondary"><i class="skeleton-line short"></i><i class="skeleton-line clock"></i><i class="skeleton-line"></i><div class="skeleton-punches"><i></i><i></i></div></div></div><span class="skeleton-status">Loading eClockIn…</span></div>
+    <div id="style-readiness-probe" class="grid gap-6" aria-hidden="true"></div>
     <main id="app-dashboard" data-active-step="1" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 no-print">
 
 
@@ -1489,7 +1498,23 @@ html[data-theme=dark] .skeleton-status{color:#cbd5e1}
             document.addEventListener('click',event=>{if(!event.target.closest('.header-menu-wrap'))closeHeaderMenu();});
             document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!menu.hidden){event.preventDefault();closeHeaderMenu(true);}});
         }
+        function finishStartup(){
+            const root=document.documentElement;
+            const probe=document.getElementById('style-readiness-probe');
+            const started=performance.now();
+            function check(){
+                const ready=probe&&getComputedStyle(probe).display==='grid'&&getComputedStyle(probe).columnGap==='24px';
+                if(ready||window.eclockinTailwindFailed||performance.now()-started>=2500){
+                    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+                        root.classList.remove('app-loading');
+                        syncStickyHeader();
+                    }));
+                }else requestAnimationFrame(check);
+            }
+            requestAnimationFrame(check);
+        }
         function initApp() {
+            window.eclockinInitStarted=true;
             try {
                 loadState();
                 if(profileRegistryError)showToast('Profile list could not be loaded. Profile switching is disabled.','error');
@@ -1521,7 +1546,7 @@ html[data-theme=dark] .skeleton-status{color:#cbd5e1}
                 console.error('Initialization error:', err);
                 showToast('Some application features could not initialize. Reload the page to retry.','error');
             } finally {
-                try{renderAllIcons();}finally{document.documentElement.classList.remove('app-loading');}
+                try{renderAllIcons();}finally{finishStartup();}
             }
         }
 
