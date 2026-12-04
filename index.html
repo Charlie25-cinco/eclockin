@@ -355,7 +355,10 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
 .dashboard-switch small{font-size:9px;letter-spacing:.06em;font-weight:700}
 .dashboard-switch button[aria-pressed=true]{background:#0b1f3a;color:white;box-shadow:0 1px 4px #0002}
 #app-dashboard[data-active-step="1"] :is(#dashboard-step-2,#dashboard-step-3),#app-dashboard[data-active-step="2"] :is(#dashboard-step-1,#dashboard-step-3),#app-dashboard[data-active-step="3"] #dashboard-top-row{display:none!important}
-#app-dashboard[data-active-step="3"] #dashboard-step-3{margin-top:0}
+/* One spacing source for every visible mobile dashboard step, independent of Tailwind space-y. */
+#app-dashboard{padding-top:10px!important;--dashboard-step-gap:10px}
+#app-dashboard>#dashboard-switch{margin-top:0!important;margin-bottom:var(--dashboard-step-gap)!important}
+#app-dashboard>:is(#dashboard-top-row,#dashboard-step-3){margin-top:0!important;margin-bottom:0!important}
 html[data-theme=dark] .dashboard-switch{background:#1e293b;border-color:#475569}
 html[data-theme=dark] .dashboard-switch button{color:#cbd5e1}
 html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#2563eb;color:white}
