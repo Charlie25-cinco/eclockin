@@ -251,6 +251,7 @@
             }
         }
     
+.p2-dialog{padding:0;border:0;border-radius:16px;width:min(920px,calc(100% - 24px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;background:white;color:#0f172a}.p2-dialog::backdrop{background:rgba(11,31,58,.65)}.p2-dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.p2-close{background:transparent;border:1px solid #94a3b8;color:white;border-radius:8px;padding:8px 12px;font-size:13px;white-space:nowrap;cursor:pointer}.p2-dialog .p2-card{border:0}.p2-dialog[open]{overscroll-behavior:contain}body.p2-modal-open{overflow:hidden}
 .p2-card{background:#fff;border:1px solid #dbe3ed;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px #0b1f3a08;color:#0f172a}
 .p2-header{background:#0b1f3a;color:#fff;padding:20px 24px}.p2-header h2{font-size:20px;font-weight:800;margin:4px 0}.p2-header p{font-size:13px;color:#cbd5e1;margin:0}.p2-eyebrow{font-size:10px;letter-spacing:.12em;font-weight:800;color:#93c5fd}
 .p2-body{padding:20px}.p2-overview{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px}.p2-metric{border:1px solid #dbe3ed;background:#f8fafc;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}.p2-primary{background:#eff6ff;border-color:#bfdbfe}.p2-metric span{font-size:12px;font-weight:700;color:#475569}.p2-metric strong{font-size:19px;font-weight:800;overflow-wrap:anywhere}.p2-metric small,.p2-footer small{font-size:12px;color:#475569}.p2-link{color:#1d4ed8;text-align:left;font-size:12px;font-weight:700;text-decoration:underline;background:none;border:0;cursor:pointer;padding:0}
@@ -306,6 +307,7 @@
                     <i data-lucide="download" class="w-4 h-4"></i>
                     <span>Install App</span>
                 </button>
+                <button id="p2-open" type="button" onclick="openPlanner()" aria-haspopup="dialog" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer"><span>Planner</span></button>
                 <button onclick="openProfileModal()" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer">
                     <i data-lucide="user-cog" class="w-4 h-4 text-amber-300"></i>
                     <span>My Info</span>
@@ -322,32 +324,7 @@
          MAIN DASHBOARD CONTENT
          ========================================================================= -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 no-print">
-<section class="p2-card" aria-labelledby="p2-title">
-  <header class="p2-header"><div><span class="p2-eyebrow">INTERNSHIP PLANNER</span><h2 id="p2-title">OJT Calendar &amp; Productivity</h2><p>Plan your workdays and track your completion.</p></div></header>
-  <div class="p2-body">
-    <div class="p2-overview">
-      <div class="p2-metric p2-primary"><span>Estimated completion</span><strong id="p2-forecast" aria-live="polite">Calculating…</strong><small id="p2-workdays"></small></div>
-      <div class="p2-metric"><span>Attendance review</span><strong id="p2-reminders" aria-live="polite">—</strong><small id="p2-punch-detail">Incomplete records</small></div>
-      <div class="p2-metric"><span>Backup status</span><strong id="p2-backup-status">—</strong><button type="button" class="p2-link" onclick="exportFullBackupJSON()">Download JSON backup</button></div>
-    </div>
-    <nav class="p2-tabs" aria-label="Productivity management">
-      <button type="button" data-p2-tab="schedule" aria-pressed="true" aria-controls="p2-panel-schedule" onclick="switchProductivityTab('schedule')">Work schedule</button>
-      <button type="button" data-p2-tab="exceptions" aria-pressed="false" aria-controls="p2-panel-exceptions" onclick="switchProductivityTab('exceptions')">Calendar exceptions</button>
-      <button type="button" data-p2-tab="audit" aria-pressed="false" aria-controls="p2-panel-audit" onclick="switchProductivityTab('audit')">Audit history</button>
-    </nav>
-    <div id="p2-panel-schedule" class="p2-panel">
-      <div class="p2-panel-heading"><div><h3>Weekly work schedule</h3><p>Set your usual morning and afternoon hours. Leave both times blank for a session you do not work.</p></div><label class="p2-field">Effective from<input id="p2-effective" type="date"></label></div>
-      <div id="p2-week" class="p2-week"></div>
-      <div class="p2-footer"><small>Changes may recalculate attendance from the effective date onward.</small><button type="button" class="p2-action" onclick="saveWeeklyPlan()">Save weekly schedule</button></div>
-    </div>
-    <div id="p2-panel-exceptions" class="p2-panel" hidden>
-      <h3>Calendar exceptions</h3><p>Exclude holidays, absences, approved leave and suspensions from your forecast and batch fill.</p>
-      <div class="p2-exception-form"><label class="p2-field">Date<input id="p2-date" type="date"></label><label class="p2-field">Reason<select id="p2-kind"><option>Holiday</option><option>Absence</option><option>Approved leave</option><option>Suspension</option></select></label><label class="p2-field">Note (optional)<input id="p2-note" maxlength="120" placeholder="e.g. Office closed"></label><button type="button" class="p2-action" onclick="saveCalendarException()">Save date</button></div>
-      <h4>Saved exceptions</h4><div id="p2-exceptions" class="p2-list"></div>
-    </div>
-    <div id="p2-panel-audit" class="p2-panel" hidden><h3>Attendance activity</h3><p>Recent changes to your attendance records. Stored locally; not a tamper-proof record.</p><div id="p2-audit" class="p2-list p2-audit"></div></div>
-  </div>
-</section>
+
 
         <!-- TOP ROW: STEP 1 (BUNDY CLOCK) & STEP 2 (OJT PROGRESS) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -603,6 +580,33 @@
             </div>
         </section>
     </main>
+<dialog id="p2-dialog" class="p2-dialog no-print" aria-labelledby="p2-title"><section class="p2-card" aria-labelledby="p2-title">
+  <header class="p2-header p2-dialog-header"><div><span class="p2-eyebrow">INTERNSHIP PLANNER</span><h2 id="p2-title">OJT Calendar &amp; Productivity</h2><p>Plan your workdays and track your completion.</p></div><button type="button" class="p2-close" onclick="closePlanner()" aria-label="Close planner">Close ×</button></header>
+  <div class="p2-body">
+    <div class="p2-overview">
+      <div class="p2-metric p2-primary"><span>Estimated completion</span><strong id="p2-forecast" aria-live="polite">Calculating…</strong><small id="p2-workdays"></small></div>
+      <div class="p2-metric"><span>Attendance review</span><strong id="p2-reminders" aria-live="polite">—</strong><small id="p2-punch-detail">Incomplete records</small></div>
+      <div class="p2-metric"><span>Backup status</span><strong id="p2-backup-status">—</strong><button type="button" class="p2-link" onclick="exportFullBackupJSON()">Download JSON backup</button></div>
+    </div>
+    <nav class="p2-tabs" aria-label="Productivity management">
+      <button type="button" data-p2-tab="schedule" aria-pressed="true" aria-controls="p2-panel-schedule" onclick="switchProductivityTab('schedule')">Work schedule</button>
+      <button type="button" data-p2-tab="exceptions" aria-pressed="false" aria-controls="p2-panel-exceptions" onclick="switchProductivityTab('exceptions')">Calendar exceptions</button>
+      <button type="button" data-p2-tab="audit" aria-pressed="false" aria-controls="p2-panel-audit" onclick="switchProductivityTab('audit')">Audit history</button>
+    </nav>
+    <div id="p2-panel-schedule" class="p2-panel">
+      <div class="p2-panel-heading"><div><h3>Weekly work schedule</h3><p>Set your usual morning and afternoon hours. Leave both times blank for a session you do not work.</p></div><label class="p2-field">Effective from<input id="p2-effective" type="date"></label></div>
+      <div id="p2-week" class="p2-week"></div>
+      <div class="p2-footer"><small>Changes may recalculate attendance from the effective date onward.</small><button type="button" class="p2-action" onclick="saveWeeklyPlan()">Save weekly schedule</button></div>
+    </div>
+    <div id="p2-panel-exceptions" class="p2-panel" hidden>
+      <h3>Calendar exceptions</h3><p>Exclude holidays, absences, approved leave and suspensions from your forecast and batch fill.</p>
+      <div class="p2-exception-form"><label class="p2-field">Date<input id="p2-date" type="date"></label><label class="p2-field">Reason<select id="p2-kind"><option>Holiday</option><option>Absence</option><option>Approved leave</option><option>Suspension</option></select></label><label class="p2-field">Note (optional)<input id="p2-note" maxlength="120" placeholder="e.g. Office closed"></label><button type="button" class="p2-action" onclick="saveCalendarException()">Save date</button></div>
+      <h4>Saved exceptions</h4><div id="p2-exceptions" class="p2-list"></div>
+    </div>
+    <div id="p2-panel-audit" class="p2-panel" hidden><h3>Attendance activity</h3><p>Recent changes to your attendance records. Stored locally; not a tamper-proof record.</p><div id="p2-audit" class="p2-list p2-audit"></div></div>
+  </div>
+</section></dialog>
+
 
     <!-- =========================================================================
          MODAL 1: MY INTERN & LGU OFFICE INFO
@@ -1306,6 +1310,18 @@
             if(saveProductivity()) auditBaseline=JSON.parse(JSON.stringify(attendanceLogs));
         }
 
+        function openPlanner() {
+            const dialog=document.getElementById('p2-dialog');
+            if(dialog.open)return;
+            renderProductivity();
+            dialog.showModal();
+            document.body.classList.add('p2-modal-open');
+        }
+
+        function closePlanner() {
+            document.getElementById('p2-dialog').close();
+        }
+
         function switchProductivityTab(tab) {
             for(const button of document.querySelectorAll('[data-p2-tab]')){
                 const active=button.dataset.p2Tab===tab;
@@ -1315,6 +1331,8 @@
         }
 
         function initProductivity() {
+            const dialog=document.getElementById('p2-dialog');
+            dialog.addEventListener('close',()=>{document.body.classList.remove('p2-modal-open');document.getElementById('p2-open').focus();});
             try {const raw=localStorage.getItem(P2_KEY);if(raw) productivity=validateProductivity(JSON.parse(raw));}catch(e){showToast('Calendar settings could not be loaded.','error');}
             auditBaseline=JSON.parse(JSON.stringify(attendanceLogs));
             document.getElementById('p2-effective').value=getTodayISO();
