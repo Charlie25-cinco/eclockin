@@ -219,8 +219,8 @@
                 <div class="min-w-0">
                     <div class="flex items-center space-x-2">
                         <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">eClockIn</h1>
-                        <span id="offline-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                            Saved Offline
+                        <span id="offline-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                            Offline Ready
                         </span>
                     </div>
                     <p class="text-xs text-slate-300 truncate">Smart OJT Timekeeping &amp; CSC Form No. 48 DTR</p>
@@ -1050,6 +1050,10 @@
                 updateLiveClock();
                 setInterval(updateLiveClock, 1000);
 
+                updateConnectionBadge();
+                window.addEventListener('online', updateConnectionBadge);
+                window.addEventListener('offline', updateConnectionBadge);
+
                 setupPWA();
                 refreshUI();
             } catch (err) {
@@ -1058,22 +1062,75 @@
             renderAllIcons();
         }
 
+        function updateConnectionBadge() {
+            const badge = document.getElementById('offline-badge');
+            if (!badge) return;
+            if (navigator.onLine) {
+                badge.textContent = 'Offline Ready';
+                badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+            } else {
+                badge.textContent = 'Offline Mode Active';
+                badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/40';
+            }
+        }
+
+        const OFFLINE_SVG_ICONS = {
+            'volume-2': '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+            'volume-x': '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>',
+            'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+            'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+            'user-cog': '<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>',
+            'printer': '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+            'map-pin': '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+            'log-in': '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>',
+            'utensils': '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+            'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+            'log-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+            'clipboard-check': '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+            'calendar-clock': '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><circle cx="16" cy="16" r="3"/>',
+            'calendar-plus': '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M12 14v4"/><path d="M10 16h4"/>',
+            'fast-forward': '<polygon points="13 19 22 12 13 5 13 19"/><polygon points="2 19 11 12 2 5 2 19"/>',
+            'file-spreadsheet': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>',
+            'pencil': '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+            'trash-2': '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+            'x': '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+            'crosshair': '<circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/>',
+            'alert-triangle': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+            'sparkles': '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+            'clock': '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+            'file-check': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/>',
+            'arrow-left': '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+            'arrow-down': '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>',
+            'file-code': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="10 13 8 15 10 17"/><polyline points="14 17 16 15 14 13"/>',
+            'file-text': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'
+        };
+
         function renderAllIcons() {
             try {
                 if (window.lucide && typeof window.lucide.createIcons === 'function') {
                     window.lucide.createIcons();
+                    return;
                 }
             } catch (e) {
-                // Ignore if icon CDN is offline
+                // Fall back to built-in offline SVG icons below
             }
+            document.querySelectorAll('[data-lucide]').forEach(el => {
+                const name = el.getAttribute('data-lucide');
+                const inner = OFFLINE_SVG_ICONS[name];
+                if (!inner) return;
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('viewBox', '0 0 24 24');
+                svg.setAttribute('fill', 'none');
+                svg.setAttribute('stroke', 'currentColor');
+                svg.setAttribute('stroke-width', '2');
+                svg.setAttribute('stroke-linecap', 'round');
+                svg.setAttribute('stroke-linejoin', 'round');
+                svg.setAttribute('class', el.getAttribute('class') || 'w-4 h-4');
+                if (el.id) svg.id = el.id;
+                svg.innerHTML = inner;
+                el.replaceWith(svg);
+            });
         }
-
-        if (document.readyState === 'loading') {
-            window.addEventListener('DOMContentLoaded', initApp);
-        } else {
-            initApp();
-        }
-        window.addEventListener('load', renderAllIcons);
 
         function loadState() {
             try {
@@ -1097,118 +1154,6 @@
                 localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(attendanceLogs));
             } catch (e) {
                 showToast('Unable to save data locally in browser storage.', 'error');
-            }
-        }
-
-        // =====================================================================
-        // BUNDY SOUND CHIME & INTERACTIVE TODAY TASK BAR
-        // =====================================================================
-        function toggleSoundEffects() {
-            soundEffectsEnabled = !soundEffectsEnabled;
-            const iconEl = document.getElementById('sound-toggle-icon');
-            const labelEl = document.getElementById('sound-toggle-label');
-            if (iconEl) {
-                iconEl.setAttribute('data-lucide', soundEffectsEnabled ? 'volume-2' : 'volume-x');
-                iconEl.className = soundEffectsEnabled ? 'w-4 h-4 text-sky-300' : 'w-4 h-4 text-slate-400';
-            }
-            if (labelEl) {
-                labelEl.textContent = soundEffectsEnabled ? 'Sound On' : 'Muted';
-            }
-            if (window.lucide) lucide.createIcons();
-            if (soundEffectsEnabled) playPunchChime();
-            showToast(soundEffectsEnabled ? 'Bundy clock sound enabled' : 'Bundy clock sound muted', 'info');
-        }
-
-        function playPunchChime() {
-            if (!soundEffectsEnabled) return;
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                const ctx = new AudioCtx();
-                const now = ctx.currentTime;
-
-                const osc1 = ctx.createOscillator();
-                const gain1 = ctx.createGain();
-                osc1.type = 'triangle';
-                osc1.frequency.setValueAtTime(523.25, now);
-                gain1.gain.setValueAtTime(0.14, now);
-                gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-                osc1.connect(gain1);
-                gain1.connect(ctx.destination);
-                osc1.start(now);
-                osc1.stop(now + 0.15);
-
-                const osc2 = ctx.createOscillator();
-                const gain2 = ctx.createGain();
-                osc2.type = 'sine';
-                osc2.frequency.setValueAtTime(783.99, now + 0.09);
-                gain2.gain.setValueAtTime(0.16, now + 0.09);
-                gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-                osc2.connect(gain2);
-                gain2.connect(ctx.destination);
-                osc2.start(now + 0.09);
-                osc2.stop(now + 0.35);
-            } catch (e) {
-                // Ignore audio block if restricted
-            }
-        }
-
-        function syncTodayQuickTaskInput() {
-            const input = document.getElementById('quick-today-task');
-            if (!input || document.activeElement === input) return;
-            const todayLog = attendanceLogs[getTodayISO()];
-            input.value = (todayLog && todayLog.tasks) ? todayLog.tasks : '';
-        }
-
-        function appendQuickTaskChip(snippet) {
-            const input = document.getElementById('quick-today-task');
-            if (!input) return;
-            const current = input.value.trim();
-            if (!current) {
-                input.value = snippet + '.';
-            } else if (!current.toLowerCase().includes(snippet.toLowerCase())) {
-                input.value = current.replace(/\.$/, '') + '; ' + snippet.charAt(0).toLowerCase() + snippet.slice(1) + '.';
-            }
-            saveTodayTaskNow();
-        }
-
-        function debouncedSaveTodayTask() {
-            clearTimeout(quickTaskTimer);
-            quickTaskTimer = setTimeout(() => {
-                saveTodayTaskNow(true);
-            }, 500);
-        }
-
-        function saveTodayTaskNow(silent = false) {
-            const input = document.getElementById('quick-today-task');
-            if (!input) return;
-            const today = getTodayISO();
-            const text = input.value.trim();
-
-            if (!attendanceLogs[today] && !text) return;
-            if (!attendanceLogs[today]) {
-                attendanceLogs[today] = {
-                    date: today,
-                    amIn: '',
-                    amOut: '',
-                    pmIn: '',
-                    pmOut: '',
-                    tasks: text,
-                    gpsVerified: false
-                };
-            } else {
-                attendanceLogs[today].tasks = text;
-            }
-            saveState();
-            renderLogTable();
-
-            const badge = document.getElementById('quick-task-saved-badge');
-            if (badge) {
-                badge.classList.remove('opacity-0');
-                setTimeout(() => badge.classList.add('opacity-0'), 1600);
-            }
-            if (!silent) {
-                showToast('Today\'s accomplishment note saved!', 'success');
             }
         }
 
@@ -1291,7 +1236,8 @@
         }
 
         function formatHoursClean(hoursNum) {
-            const num = parseFloat(String(hoursNum ?? 0).replace(/[^\d.-]/g, '')) || 0;
+            const raw = String(hoursNum ?? '0').trim();
+            const num = parseFloat(raw.replace(/[^\d.-]/g, '')) || 0;
             return String(Math.round(num));
         }
 
@@ -1334,11 +1280,10 @@
             const pmIn = timeToMinutes(log.pmIn);
             const pmOut = timeToMinutes(log.pmOut);
 
-            // Clamp punches to official LGU shift window so early arrival (e.g., 7:15 AM) doesn't count as 9 hrs
-            const schedAmIn = timeToMinutes(internProfile.regAmIn) ?? 480;   // 08:00
-            const schedAmOut = timeToMinutes(internProfile.regAmOut) ?? 720; // 12:00
-            const schedPmIn = timeToMinutes(internProfile.regPmIn) ?? 780;   // 13:00
-            const schedPmOut = timeToMinutes(internProfile.regPmOut) ?? 1020; // 17:00
+            const schedAmIn = timeToMinutes(internProfile.regAmIn || '08:00') ?? 480;
+            const schedAmOut = timeToMinutes(internProfile.regAmOut || '12:00') ?? 720;
+            const schedPmIn = timeToMinutes(internProfile.regPmIn || '13:00') ?? 780;
+            const schedPmOut = timeToMinutes(internProfile.regPmOut || '17:00') ?? 1020;
 
             if (amIn !== null && amOut !== null && amOut > amIn) {
                 const effAmIn = Math.max(amIn, schedAmIn);
@@ -1355,7 +1300,6 @@
                 }
             }
 
-            // Cap at standard 480 mins (8 hours) per day
             renderedMinutes = Math.min(480, renderedMinutes);
 
             const undertimeTotal = renderedMinutes > 0 ? Math.max(0, 480 - renderedMinutes) : 0;
@@ -1371,7 +1315,7 @@
         }
 
         // =====================================================================
-        // GPS GEOFENCE VERIFICATION (PREVENT HOME PUNCH-INS)
+        // GPS GEOFENCE VERIFICATION & SOUND CHIME & QUICK TASK HELPERS
         // =====================================================================
         function calculateDistanceMeters(lat1, lon1, lat2, lon2) {
             const R = 6371000;
@@ -1412,10 +1356,7 @@
                             targetLng
                         ));
                         if (dist <= maxRadius) {
-                            resolve({
-                                verified: true,
-                                distance: dist
-                            });
+                            resolve({ verified: true, distance: dist });
                         } else {
                             reject(`Blocked: You are ${dist}m away from the LGU Office (allowed: ${maxRadius}m). You must be at the office to punch in/out.`);
                         }
@@ -1432,6 +1373,100 @@
             const checked = document.getElementById('prof-geo-enabled').checked;
             const fields = document.getElementById('prof-geo-fields');
             if (fields) fields.classList.toggle('hidden', !checked);
+        }
+
+        function playPunchChime() {
+            if (!soundEffectsEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+
+                const osc1 = ctx.createOscillator();
+                const gain1 = ctx.createGain();
+                osc1.type = 'triangle';
+                osc1.frequency.setValueAtTime(520, now);
+                osc1.frequency.exponentialRampToValueAtTime(880, now + 0.09);
+                gain1.gain.setValueAtTime(0.14, now);
+                gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                osc1.connect(gain1);
+                gain1.connect(ctx.destination);
+                osc1.start(now);
+                osc1.stop(now + 0.17);
+            } catch (e) {
+                // Audio blocked or unsupported
+            }
+        }
+
+        function toggleSoundEffects() {
+            soundEffectsEnabled = !soundEffectsEnabled;
+            const iconEl = document.getElementById('sound-toggle-icon');
+            const labelEl = document.getElementById('sound-toggle-label');
+            if (iconEl) {
+                iconEl.setAttribute('data-lucide', soundEffectsEnabled ? 'volume-2' : 'volume-x');
+            }
+            if (labelEl) {
+                labelEl.textContent = soundEffectsEnabled ? 'Sound On' : 'Muted';
+            }
+            renderAllIcons();
+            if (soundEffectsEnabled) playPunchChime();
+            showToast(soundEffectsEnabled ? 'Bundy clock sound enabled' : 'Bundy clock sound muted', 'info');
+        }
+
+        function syncTodayQuickTaskInput() {
+            const input = document.getElementById('quick-today-task');
+            if (!input) return;
+            const todayLog = attendanceLogs[getTodayISO()];
+            if (document.activeElement !== input) {
+                input.value = (todayLog && todayLog.tasks) || '';
+            }
+        }
+
+        function appendQuickTaskChip(text) {
+            const input = document.getElementById('quick-today-task');
+            if (!input) return;
+            const cur = input.value.trim();
+            if (!cur) {
+                input.value = text;
+            } else if (!cur.toLowerCase().includes(text.toLowerCase())) {
+                input.value = `${cur}; ${text}`;
+            }
+            saveTodayTaskNow();
+        }
+
+        function debouncedSaveTodayTask() {
+            clearTimeout(quickTaskTimer);
+            quickTaskTimer = setTimeout(() => saveTodayTaskNow(true), 500);
+        }
+
+        function saveTodayTaskNow(silent = false) {
+            const input = document.getElementById('quick-today-task');
+            if (!input) return;
+            const today = getTodayISO();
+            if (!attendanceLogs[today]) {
+                attendanceLogs[today] = {
+                    date: today,
+                    amIn: '',
+                    amOut: '',
+                    pmIn: '',
+                    pmOut: '',
+                    tasks: '',
+                    gpsVerified: false
+                };
+            }
+            attendanceLogs[today].tasks = input.value.trim();
+            saveState();
+            renderLogTable();
+
+            const badge = document.getElementById('quick-task-saved-badge');
+            if (badge) {
+                badge.style.opacity = '1';
+                setTimeout(() => { badge.style.opacity = '0'; }, 1800);
+            }
+            if (!silent) {
+                showToast("Today's accomplishment note saved!", 'success');
+            }
         }
 
         function pinCurrentOfficeLocation() {
@@ -1475,7 +1510,7 @@
                 : `Record <strong>${labels[field].replace(/^\d+\.\s*/, '')}</strong> at <strong>${format12Hour(time24)}</strong> for today?`;
 
             document.getElementById('punch-confirm-modal').classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
+            renderAllIcons();
         }
 
         function closePunchConfirmModal() {
@@ -1766,7 +1801,7 @@
                 `;
             }).join('');
 
-            if (window.lucide) lucide.createIcons();
+            renderAllIcons();
             updateStats();
         }
 
@@ -1800,7 +1835,7 @@
             toggleGeoFields();
 
             document.getElementById('profile-modal').classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
+            renderAllIcons();
         }
 
         function closeProfileModal() {
@@ -1809,7 +1844,7 @@
 
         function openResetAllModal() {
             document.getElementById('reset-all-modal').classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
+            renderAllIcons();
         }
 
         function closeResetAllModal() {
@@ -1883,7 +1918,7 @@
             document.getElementById('entry-date').value = targetDate;
             loadDateIntoEntryForm(targetDate);
             document.getElementById('entry-modal').classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
+            renderAllIcons();
         }
 
         function loadDateIntoEntryForm(dateStr) {
@@ -1961,8 +1996,7 @@
             const endStr = document.getElementById('batch-end').value;
             const overwrite = document.getElementById('batch-overwrite').checked;
 
-            if (!startStr || !endStr || startStr > endStr) {
-                showToast('Please select a valid Start Date and End Date.', 'error');
+            if (!startStr || !endStr || startStr > endStr) {                showToast('Please select a valid Start Date and End Date.', 'error');
                 return;
             }
 
@@ -1996,6 +2030,7 @@
             closeBatchModal();
             showToast(`Filled ${addedCount} weekday log(s)!`, 'success');
         }
+
         function requestDeleteLog(dateStr) {
             pendingDeleteDate = dateStr;
             document.getElementById('delete-date-label').textContent = dateStr;
@@ -2027,7 +2062,7 @@
             }
             renderDTRPreview();
             document.getElementById('dtr-modal').classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
+            renderAllIcons();
         }
 
         function closeDTRModal() {
@@ -2309,7 +2344,7 @@
             document.getElementById('transfer-confirm-desc').textContent = desc;
             document.getElementById('transfer-confirm-btn').textContent = btnText;
             document.getElementById('transfer-confirm-modal').classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
+            renderAllIcons();
         }
 
         function closeTransferConfirmModal() {
@@ -2706,9 +2741,13 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
                 });
 
                 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+                    // Use data: URI or same-origin service worker fallback for offline caching
                     const swCode = `
-                        const CACHE_NAME = 'eclockin-dtr-v2';
+                        const CACHE_NAME = 'eclockin-dtr-v3';
                         self.addEventListener('install', (event) => {
+                            event.waitUntil(
+                                caches.open(CACHE_NAME).then((cache) => cache.addAll(['./'])).catch(() => {})
+                            );
                             self.skipWaiting();
                         });
                         self.addEventListener('activate', (event) => {
@@ -2721,11 +2760,16 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
                         self.addEventListener('fetch', (event) => {
                             if (event.request.method !== 'GET') return;
                             event.respondWith(
-                                fetch(event.request).then((response) => {
-                                    const clone = response.clone();
-                                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-                                    return response;
-                                }).catch(() => caches.match(event.request))
+                                caches.match(event.request).then((cached) => {
+                                    const networkFetch = fetch(event.request).then((response) => {
+                                        if (response && response.ok) {
+                                            const clone = response.clone();
+                                            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                                        }
+                                        return response;
+                                    }).catch(() => cached);
+                                    return cached || networkFetch;
+                                })
                             );
                         });
                     `;
@@ -2769,6 +2813,12 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
                 toast.style.transform = 'translateY(8px)';
                 setTimeout(() => toast.remove(), 300);
             }, 3500);
+        }
+
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
         }
     </script>
 </body>
