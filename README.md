@@ -4,21 +4,29 @@ A browser-based OJT timekeeping and attendance logbook. eClockIn helps student i
 
 ## Features
 
+The application runs directly in a modern browser without a backend or build step.
+
 ### Daily timekeeping
 - Record four daily punches: Morning In, Lunch Out, Afternoon In, and Afternoon Out.
 - View the live date and clock.
 - Add, edit, and delete attendance records for individual dates.
 - Add daily tasks and accomplishment notes.
-- Quickly save today's task notes from the dashboard.
+- Quickly save today's task notes from the dashboard, with task presets and automatic saving.
+- Confirm time punches and overwrites before recording them.
+- Save an edited record and advance to the next date.
 - Use the weekday batch-fill tool to create regular weekday entries for a selected date range.
 - Choose whether batch fill should overwrite existing records.
 
 ### OJT progress and profile
-- View daily, monthly, and overall rendered-hour progress.
+- View total rendered hours, remaining hours, completion percentage, and days logged.
+- Filter the attendance ledger by month; the dashboard's This Month metric displays the number of calendar days in the selected month.
+- Estimate required and remaining duration in months, weeks, and workdays using 8 hours per day, 5 workdays per week, and 22 workdays per month.
+- Dashboard hour totals are rounded to whole hours; duration estimates are not calendar-based completion forecasts.
 - Track progress toward a configurable required-hours target.
-- Calculate daily undertime based on the application's eight-hour daily reference.
+- Count completed morning and afternoon intervals within the configured regular shift, excluding lunch and time outside scheduled intervals. Credited time is capped at eight hours per day.
+- Calculate undertime against an eight-hour daily reference for days with positive credited time.
 - Set intern, school, course, LGU, office, and supervisor information.
-- Configure regular weekday and optional Saturday schedules.
+- Configure regular weekday hours and optional Saturday schedule details for the DTR header. The current credited-hours calculation uses the regular shift settings.
 - Enable optional GPS office geofencing with office coordinates and an allowed radius.
 - See whether a recorded punch was GPS-verified when geofencing is enabled.
 
@@ -37,11 +45,13 @@ A browser-based OJT timekeeping and attendance logbook. eClockIn helps student i
 - Export a full JSON backup containing the intern profile, LGU settings, and attendance logs.
 - Restore data from a JSON backup.
 - Confirm import and export actions before proceeding.
+- Reset attendance records and profile settings through a confirmation dialog. Export a backup before resetting.
 
 ### Interface
 - Responsive layout for desktop and mobile browsers.
 - Optional punch chime that can be turned on or muted.
-- Browser-supported app installation prompt when available.
+- Browser-supported Progressive Web App (PWA) installation prompt when available.
+- Online/offline status indicator, responsive attendance cards on phones, and table view on larger screens.
 
 ## Getting started
 
@@ -54,6 +64,28 @@ A browser-based OJT timekeeping and attendance logbook. eClockIn helps student i
 7. Add your daily tasks and accomplishments.
 8. Open **Print / Export DTR** to preview and prepare the monthly record.
 
+## Run locally
+
+Clone the repository and serve it with a local HTTP server (Python 3 example):
+
+```sh
+git clone https://github.com/Charlie25-cinco/eclockin.git
+cd eclockin
+python -m http.server 8000
+```
+
+Open `http://localhost:8000` in your browser. Use HTTPS or localhost for browser features that require a secure context, including geolocation and service workers.
+
+## Project structure
+
+```text
+eclockin/
+├── index.html         # Application UI, styles, and JavaScript
+├── service-worker.js  # App-shell and resource caching
+├── README.md          # Project documentation
+└── .github/           # GitHub configuration
+```
+
 ## Data storage and privacy
 
 - eClockIn stores profile settings, attendance logs, and the sound preference in the browser's local storage.
@@ -64,7 +96,7 @@ A browser-based OJT timekeeping and attendance logbook. eClockIn helps student i
 
 ### GPS location
 
-GPS geofencing is optional. When enabled, the browser requests location access during a time punch and compares the device's reported location with the saved office coordinates. Location accuracy depends on the device, browser, and environment. GPS verification should not be treated as tamper-proof proof of attendance.
+GPS geofencing is optional. When enabled, the browser requests location access during a time punch and compares the device's reported location with the saved office coordinates. Location accuracy depends on the device, browser, and environment. GPS verification should not be treated as tamper-proof proof of attendance. Manual entries and imported records are not independently authenticated by a server.
 
 ## Technology
 
@@ -74,11 +106,13 @@ GPS geofencing is optional. When enabled, the browser requests location access d
 - Tailwind CSS (loaded from CDN)
 - Google Fonts (loaded from Google Fonts)
 - Lucide icons (loaded from CDN)
+- Web App Manifest and Service Worker API
+- Web Audio API for the optional punch chime
 - Browser Local Storage
 - Browser Geolocation API
 - Browser File API and Blob downloads for import/export
 
-An internet connection is normally needed to load the external Tailwind CSS, Google Fonts, and Lucide resources. The app's saved records are stored locally, but this does not mean every part of the interface works offline.
+An internet connection is normally needed to load the external Tailwind CSS, Google Fonts, and Lucide resources. The service worker caches the app shell and successfully fetched resources when supported. Offline availability depends on prior successful loading and browser cache behavior. The app's saved records are stored locally, but this does not guarantee that every part of the interface works offline. The current cache-first service worker may continue serving an older version after a deployment.
 
 ## Important notes
 
