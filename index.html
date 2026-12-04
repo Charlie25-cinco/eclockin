@@ -2665,6 +2665,18 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
             return '';
         }
 
+        function validImportDate(value) {
+            if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+            const date = new Date(value + 'T00:00:00Z');
+            return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+        }
+
+        function savePreImportSnapshot() {
+            localStorage.setItem('eclockin-pre-import-backup', JSON.stringify({
+                version: 2, exportedAt: new Date().toISOString(), profile: internProfile, logs: attendanceLogs
+            }));
+        }
+
         function importCSV(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
@@ -2680,12 +2692,14 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
                     }
 
                     let importedCount = 0;
+                    const staged = {};
+                    let skipped = 0;
                     let latestYM = '';
 
                     for (let i = 1; i < lines.length; i++) {
                         const cols = parseCSVRow(lines[i]);
                         const dateVal = cols[0];
-                        if (!dateVal || !/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) continue;
+                        if (!validImportDate(dateVal) || cols.length < 7 || cols.length > 8 || Object.hasOwn(staged, dateVal)) { skipped++; continue; }
 
                         const amIn = normalizeImportedTime(cols[1]);
                         const amOut = normalizeImportedTime(cols[2]);
@@ -2695,7 +2709,7 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
                         const gpsVerified = hasGpsCol ? /^at office$/i.test(cols[6]) : false;
                         const tasks = hasGpsCol ? (cols[7] || '') : (cols[6] || '');
 
-                        attendanceLogs[dateVal] = {
+                        const candidate = {
                             date: dateVal,
                             amIn,
                             amOut,
@@ -2704,6 +2718,8 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
                             tasks,
                             gpsVerified
                         };
+                        if (validateAttendanceTimes(candidate) || [amIn, amOut, pmIn, pmOut].some((v, j) => !v && (cols[j + 1] || '').trim())) { skipped++; continue; }
+                        staged[dateVal] = candidate;
                         importedCount++;
                         if (!latestYM || dateVal.slice(0, 7) > latestYM) {
                             latestYM = dateVal.slice(0, 7);
@@ -2715,12 +2731,16 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
                         return;
                     }
 
+                    const conflicts = Object.keys(staged).filter(date => Object.hasOwn(attendanceLogs, date));
+                    if (conflicts.length && !window.confirm('Replace ' + conflicts.length + ' existing attendance record(s)?')) return;
+                    savePreImportSnapshot();
+                    attendanceLogs = { ...attendanceLogs, ...staged };
                     saveState();
                     if (latestYM) {
                         document.getElementById('month-filter').value = latestYM;
                     }
                     refreshUI();
-                    showToast(`Imported ${importedCount} daily log(s) from CSV!`, 'success');
+                    showToast(`Imported ${importedCount} daily log(s) from CSV; skipped ${skipped}.`, 'success');
                 } catch (err) {
                     showToast('Failed to read CSV file. Please make sure it is a valid OJT Logbook CSV.', 'error');
                 }
@@ -2764,16 +2784,31 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
             reader.onload = function(e) {
                 try {
                     const data = JSON.parse(e.target.result);
-                    if (!data || typeof data !== 'object') {
-                        throw new Error('Invalid backup format');
+                    const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+                    if (!isRecord(data) || !isRecord(data.profile) || !isRecord(data.logs)) throw new Error('Invalid backup format');
+                    const profile = { ...DEFAULT_PROFILE };
+                    for (const key of Object.keys(DEFAULT_PROFILE)) {
+                        if (!Object.hasOwn(data.profile, key)) continue;
+                        const value = data.profile[key];
+                        if (key === 'geoLat' || key === 'geoLng') {
+                            if (typeof value !== 'string' && typeof value !== 'number') throw new Error('Invalid coordinates');
+                            profile[key] = String(value);
+                        } else if (typeof value === typeof DEFAULT_PROFILE[key]) {
+                            profile[key] = value;
+                        } else throw new Error('Invalid profile field');
                     }
-                    if (data.profile && typeof data.profile === 'object') {
-                        internProfile = { ...DEFAULT_PROFILE, ...data.profile };
-                        internProfile.targetHours = Math.round(Number(internProfile.targetHours)) || 486;
+                    if (!Number.isFinite(profile.targetHours) || profile.targetHours <= 0 || !Number.isFinite(profile.geoRadius) || profile.geoRadius <= 0) throw new Error('Invalid profile settings');
+                    const staged = {};
+                    for (const [date, log] of Object.entries(data.logs)) {
+                        if (!validImportDate(date) || !isRecord(log) || log.date !== date || validateAttendanceTimes(log) || (log.tasks != null && typeof log.tasks !== 'string')) throw new Error('Invalid attendance record');
+                        staged[date] = { date, amIn: log.amIn || '', amOut: log.amOut || '', pmIn: log.pmIn || '', pmOut: log.pmOut || '', tasks: log.tasks || '', gpsVerified: log.gpsVerified === true };
+                        if (typeof log.gpsDistance === 'number' && Number.isFinite(log.gpsDistance)) staged[date].gpsDistance = log.gpsDistance;
                     }
-                    if (data.logs && typeof data.logs === 'object') {
-                        attendanceLogs = { ...attendanceLogs, ...data.logs };
-                    }
+                    const conflicts = Object.keys(staged).filter(date => Object.hasOwn(attendanceLogs, date));
+                    if (!window.confirm('Restore profile and merge attendance? ' + conflicts.length + ' existing record(s) will be replaced.')) return;
+                    savePreImportSnapshot();
+                    internProfile = profile;
+                    attendanceLogs = { ...attendanceLogs, ...staged };
                     saveState();
                     refreshUI();
                     closeProfileModal();
