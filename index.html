@@ -2361,11 +2361,17 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             }catch(e){showToast('Invalid weekly schedule. Complete each time pair in order.','error');}
         }
 
+        function newestExceptionEntries(exceptions){
+            return Object.entries(exceptions).reverse();
+        }
         function saveCalendarException() {
             const date=document.getElementById('p2-date').value;
             if(!validImportDate(date)){showToast('Select a valid date.','error');return;}
             const old=productivity.exceptions;
-            productivity.exceptions={...old,[date]:{kind:document.getElementById('p2-kind').value,note:document.getElementById('p2-note').value}};
+            const next={...old};
+            delete next[date];
+            next[date]={kind:document.getElementById('p2-kind').value,note:document.getElementById('p2-note').value};
+            productivity.exceptions=next;
             if(!saveProductivity()){productivity.exceptions=old;return;}
             logAppEvent('Calendar',old[date]?'Updated exception':'Added exception',date);
             const note=document.getElementById('p2-note');
@@ -2394,7 +2400,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             const review=document.getElementById('p2-reminders');review.textContent=incomplete?incomplete+' to review':'All caught up';review.className=incomplete?'p2-status-warn':'p2-status-ok';
             const backup=document.getElementById('p2-backup-status');const due=!Number.isFinite(age)||age>=7*86400000;backup.textContent=due?'Backup due':'Recently requested';backup.className=due?'p2-status-warn':'p2-status-ok';
             const list=document.getElementById('p2-exceptions');list.replaceChildren();if(!Object.keys(productivity.exceptions).length){const empty=document.createElement('div');empty.className='p2-empty';empty.textContent='No calendar exceptions saved.';list.append(empty);}
-            for(const [date,item] of Object.entries(productivity.exceptions).sort()){
+            for(const [date,item] of newestExceptionEntries(productivity.exceptions)){
                 const row=document.createElement('div');row.className='p2-list-row';const label=document.createElement('span');label.textContent=date+' — '+item.kind+' '+item.note;const button=document.createElement('button');button.type='button';button.setAttribute('aria-label','Remove calendar exception for '+date);button.title='Remove calendar exception';button.className='p2-remove-icon';button.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 10v6M14 10v6"/></svg>';button.onclick=async()=>{const confirmed=await confirmInApp('Remove calendar exception?', 'Remove '+item.kind+' for '+date+'? This date will follow your regular work schedule again. Existing attendance records will not be deleted.', 'Remove exception');if(!confirmed)return;const old=productivity.exceptions;productivity.exceptions={...old};delete productivity.exceptions[date];if(!saveProductivity()){productivity.exceptions=old;return;}logAppEvent('Calendar','Removed exception',date);refreshUI();showToast('Calendar exception removed.','success');};row.append(label,button);list.append(row);
             }
 
