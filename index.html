@@ -312,6 +312,15 @@
          MAIN DASHBOARD CONTENT
          ========================================================================= -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 no-print">
+<section class="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+<h2 class="text-lg font-bold">OJT calendar &amp; productivity</h2>
+<p id="p2-forecast" class="font-bold" aria-live="polite"></p><p id="p2-reminders" class="text-sm" aria-live="polite"></p>
+<details><summary class="font-bold cursor-pointer">Weekly work schedule</summary><p class="text-xs">Overrides apply from the selected effective date onward. Blank pairs mean no session. Existing records before that date retain regular shift calculations.</p>
+<label>Effective date <input id="p2-effective" type="date"></label><div id="p2-week"></div><button type="button" class="border rounded p-2" onclick="saveWeeklyPlan()">Save weekly schedule</button></details>
+<details><summary class="font-bold cursor-pointer">Holidays, absences and leave</summary><div class="flex flex-wrap gap-2"><input id="p2-date" type="date" aria-label="Exception date"><select id="p2-kind" aria-label="Exception type"><option>Holiday</option><option>Absence</option><option>Approved leave</option><option>Suspension</option></select><input id="p2-note" maxlength="120" placeholder="Optional note" aria-label="Exception note"><button type="button" class="border rounded p-2" onclick="saveCalendarException()">Save date</button></div><div id="p2-exceptions"></div></details>
+<details><summary class="font-bold cursor-pointer">Attendance audit history</summary><p class="text-xs">Local change history, not tamper-proof.</p><div id="p2-audit"></div></details>
+<button type="button" class="border rounded p-2" onclick="exportFullBackupJSON()">Download full backup</button>
+</section>
 
         <!-- TOP ROW: STEP 1 (BUNDY CLOCK) & STEP 2 (OJT PROGRESS) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -1099,6 +1108,8 @@
         function initApp() {
             try {
                 loadState();
+                initProductivity();
+                setInterval(renderProductivity, 60000);
                 const today = getTodayISO();
                 const currentYM = today.slice(0, 7);
                 const monthFilterEl = document.getElementById('month-filter');
@@ -1193,6 +1204,143 @@
             });
         }
 
+        let productivity = { plans: [], exceptions: {}, audit: [], lastBackup: '' };
+        let auditBaseline = {};
+        const P2_KEY = 'eclockin-productivity-v1';
+        const punchKeys = ['amIn','amOut','pmIn','pmOut'];
+
+        function regularPlan() {
+            return {amIn:internProfile.regAmIn || '08:00',amOut:internProfile.regAmOut || '12:00',pmIn:internProfile.regPmIn || '13:00',pmOut:internProfile.regPmOut || '17:00'};
+        }
+
+        function planMinutes(plan) {
+            if (!plan) return 0;
+            let total = 0;
+            for (const [a,b] of [['amIn','amOut'],['pmIn','pmOut']]) {
+                const x=timeToMinutes(plan[a]), y=timeToMinutes(plan[b]);
+                if(x!==null && y!==null && y>x) total+=y-x;
+            }
+            return Math.min(480,total);
+        }
+
+        function scheduleForDate(date, planning = false) {
+            const plans = typeof productivity === 'undefined' ? [] : productivity.plans;
+            const selected = plans.filter(p=>p.effective<=date).sort((a,b)=>b.effective.localeCompare(a.effective))[0];
+            const day = new Date(date+'T00:00:00Z').getUTCDay();
+            if(selected) return selected.days[day];
+            if(planning && (day===0 || day===6)) return null;
+            return regularPlan();
+        }
+
+        function forecastCompletion(start, remaining, plansForDate, exceptions) {
+            if(remaining<=0) return {date:start,days:0};
+            let d=new Date(start+'T00:00:00Z'), days=0;
+            for(let i=0;i<3660;i++,d.setUTCDate(d.getUTCDate()+1)){
+                const date=d.toISOString().slice(0,10);
+                if(exceptions[date]) continue;
+                const minutes=planMinutes(plansForDate(date));
+                if(!minutes) continue;
+                days++; remaining-=minutes;
+                if(remaining<=0) return {date,days};
+            }
+            return null;
+        }
+
+        function validateProductivity(value) {
+            if(!value || !Array.isArray(value.plans) || !value.exceptions || typeof value.exceptions!=='object' || Array.isArray(value.exceptions)) throw Error('Invalid calendar');
+            const plans=value.plans.map(p=>{
+                if(!validImportDate(p.effective)||!Array.isArray(p.days)||p.days.length!==7) throw Error('Invalid schedule');
+                return {effective:p.effective,days:p.days.map(day=>{
+                    if(day===null) return null;
+                    if(!day || punchKeys.some(k=>typeof day[k]!=='string') || validateAttendanceTimes(day) || Boolean(day.amIn)!==Boolean(day.amOut) || Boolean(day.pmIn)!==Boolean(day.pmOut)) throw Error('Invalid shift');
+                    return Object.fromEntries(punchKeys.map(k=>[k,day[k]]));
+                })};
+            });
+            const exceptions={};
+            for(const [date,item] of Object.entries(value.exceptions)){
+                if(!validImportDate(date)||!item||!['Holiday','Absence','Approved leave','Suspension'].includes(item.kind)||typeof item.note!=='string') throw Error('Invalid exception');
+                exceptions[date]={kind:item.kind,note:item.note.slice(0,120)};
+            }
+            return {plans,exceptions,audit:Array.isArray(value.audit)?value.audit.filter(x=>x&&validImportDate(x.date)&&typeof x.at==='string'&&['Created','Modified','Deleted'].includes(x.action)).slice(0,200).map(x=>({date:x.date,at:x.at,action:x.action})):[],lastBackup:typeof value.lastBackup==='string'?value.lastBackup:''};
+        }
+
+        function saveProductivity() {
+            try {localStorage.setItem(P2_KEY,JSON.stringify(productivity));return true;}
+            catch(e){showToast('Unable to save calendar or audit history.','error');return false;}
+        }
+
+        function recordAuditChanges() {
+            for(const date of new Set([...Object.keys(auditBaseline),...Object.keys(attendanceLogs)])){
+                const before=auditBaseline[date],after=attendanceLogs[date];
+                if(JSON.stringify(before)===JSON.stringify(after)) continue;
+                productivity.audit.unshift({date,at:new Date().toISOString(),action:!before?'Created':!after?'Deleted':'Modified'});
+            }
+            productivity.audit=productivity.audit.slice(0,200);
+            if(saveProductivity()) auditBaseline=JSON.parse(JSON.stringify(attendanceLogs));
+        }
+
+        function initProductivity() {
+            try {const raw=localStorage.getItem(P2_KEY);if(raw) productivity=validateProductivity(JSON.parse(raw));}catch(e){showToast('Calendar settings could not be loaded.','error');}
+            auditBaseline=JSON.parse(JSON.stringify(attendanceLogs));
+            document.getElementById('p2-effective').value=getTodayISO();
+            document.getElementById('p2-date').value=getTodayISO();
+            const week=document.getElementById('p2-week');
+            ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].forEach((name,i)=>{
+                const row=document.createElement('div');row.className='flex flex-wrap gap-2 items-center py-1';
+                const label=document.createElement('strong');label.textContent=name;row.append(label);
+                const plan=scheduleForDate(nextWeekday(getTodayISO(),i),true);
+                punchKeys.forEach(k=>{const input=document.createElement('input');input.type='time';input.id='p2-'+i+'-'+k;input.setAttribute('aria-label',name+' '+k);input.value=plan?.[k]||'';row.append(input);});week.append(row);
+            });
+        }
+
+        function nextWeekday(date,day) {
+            const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+(day-d.getUTCDay()+7)%7);return d.toISOString().slice(0,10);
+        }
+
+        function saveWeeklyPlan() {
+            const effective=document.getElementById('p2-effective').value;
+            const days=Array.from({length:7},(_,i)=>Object.fromEntries(punchKeys.map(k=>[k,document.getElementById('p2-'+i+'-'+k).value])));
+            try{
+                const next=validateProductivity({...productivity,plans:[...productivity.plans.filter(p=>p.effective!==effective),{effective,days}]});
+                if(!days.some(planMinutes)) throw Error('Set at least one working day');
+                if(!window.confirm('Apply schedule from '+effective+'? Existing attendance on or after this date may be recalculated.'))return;
+                const old=productivity;productivity=next;if(!saveProductivity()){productivity=old;return;}refreshUI();
+            }catch(e){showToast('Invalid weekly schedule. Complete each time pair in order.','error');}
+        }
+
+        function saveCalendarException() {
+            const date=document.getElementById('p2-date').value;
+            if(!validImportDate(date)){showToast('Select a valid date.','error');return;}
+            const old=productivity.exceptions;
+            productivity.exceptions={...old,[date]:{kind:document.getElementById('p2-kind').value,note:document.getElementById('p2-note').value}};
+            if(!saveProductivity())productivity.exceptions=old;
+            refreshUI();
+        }
+
+        function renderProductivity() {
+            const el=document.getElementById('p2-forecast');if(!el)return;
+            const today=getTodayISO(), tomorrow=new Date(today+'T00:00:00Z');tomorrow.setUTCDate(tomorrow.getUTCDate()+1);
+            const total=Object.values(attendanceLogs).reduce((sum,l)=>sum+calculateDailyStats(l).renderedMinutes,0);
+            const remaining=Math.max(0,(Number(internProfile.targetHours)||486)*60-total);
+            const forecast=forecastCompletion(tomorrow.toISOString().slice(0,10),remaining,d=>scheduleForDate(d,true),productivity.exceptions);
+            el.textContent=remaining===0?'Required hours completed':forecast?'Estimated completion: '+forecast.date+' · '+forecast.days+' scheduled workdays remaining':'No completion estimate within 10 years';
+            const now=new Date(), minutes=now.getHours()*60+now.getMinutes();
+            const incomplete=Object.values(attendanceLogs).filter(l=>{
+                if(l.date>today)return false;
+                const plan=scheduleForDate(l.date,true);
+                if(!plan)return false;
+                return [['amIn','amOut'],['pmIn','pmOut']].some(([a,b])=>plan[a]&&plan[b]&&(!l[a]||!l[b])&&(l.date<today||minutes>=timeToMinutes(plan[b])));
+            }).length;
+            const age=Date.now()-Date.parse(productivity.lastBackup);
+            document.getElementById('p2-reminders').textContent=incomplete+' incomplete attendance record(s). '+(!Number.isFinite(age)||age>=7*86400000?'Backup reminder: download a full JSON backup.':'Backup downloaded within the last 7 days.');
+            const list=document.getElementById('p2-exceptions');list.replaceChildren();
+            for(const [date,item] of Object.entries(productivity.exceptions).sort()){
+                const row=document.createElement('div');row.className='flex gap-2 items-center py-1';const label=document.createElement('span');label.textContent=date+' — '+item.kind+' '+item.note;const button=document.createElement('button');button.type='button';button.textContent='Remove';button.className='border rounded px-2';button.onclick=()=>{const old=productivity.exceptions;productivity.exceptions={...old};delete productivity.exceptions[date];if(!saveProductivity())productivity.exceptions=old;refreshUI();};row.append(label,button);list.append(row);
+            }
+            const audit=document.getElementById('p2-audit');audit.replaceChildren();
+            for(const item of productivity.audit){const row=document.createElement('p');row.textContent=item.at+' — '+item.action+' '+item.date;audit.append(row);}
+        }
+
         function loadState() {
             try {
                 const savedProf = localStorage.getItem(STORAGE_PROFILE_KEY);
@@ -1213,6 +1361,7 @@
             try {
                 localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(internProfile));
                 localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(attendanceLogs));
+                recordAuditChanges();
             } catch (e) {
                 showToast('Unable to save data locally in browser storage.', 'error');
             }
@@ -1358,19 +1507,20 @@
             const pmIn = timeToMinutes(log.pmIn);
             const pmOut = timeToMinutes(log.pmOut);
 
-            const schedAmIn = timeToMinutes(internProfile.regAmIn || '08:00') ?? 480;
-            const schedAmOut = timeToMinutes(internProfile.regAmOut || '12:00') ?? 720;
-            const schedPmIn = timeToMinutes(internProfile.regPmIn || '13:00') ?? 780;
-            const schedPmOut = timeToMinutes(internProfile.regPmOut || '17:00') ?? 1020;
+            const plan = log.date ? scheduleForDate(log.date) : regularPlan();
+            const schedAmIn = timeToMinutes(plan?.amIn);
+            const schedAmOut = timeToMinutes(plan?.amOut);
+            const schedPmIn = timeToMinutes(plan?.pmIn);
+            const schedPmOut = timeToMinutes(plan?.pmOut);
 
-            if (amIn !== null && amOut !== null && amOut > amIn) {
+            if (schedAmIn !== null && schedAmOut !== null && amIn !== null && amOut !== null && amOut > amIn) {
                 const effAmIn = Math.max(amIn, schedAmIn);
                 const effAmOut = Math.min(amOut, schedAmOut);
                 if (effAmOut > effAmIn) {
                     renderedMinutes += (effAmOut - effAmIn);
                 }
             }
-            if (pmIn !== null && pmOut !== null && pmOut > pmIn) {
+            if (schedPmIn !== null && schedPmOut !== null && pmIn !== null && pmOut !== null && pmOut > pmIn) {
                 const effPmIn = Math.max(pmIn, schedPmIn);
                 const effPmOut = Math.min(pmOut, schedPmOut);
                 if (effPmOut > effPmIn) {
@@ -1380,7 +1530,7 @@
 
             renderedMinutes = Math.min(480, renderedMinutes);
 
-            const undertimeTotal = renderedMinutes > 0 ? Math.max(0, 480 - renderedMinutes) : 0;
+            const undertimeTotal = renderedMinutes > 0 ? Math.max(0, planMinutes(plan) - renderedMinutes) : 0;
             const utHours = Math.floor(undertimeTotal / 60);
             const utMins = undertimeTotal % 60;
 
@@ -1695,6 +1845,7 @@
             syncTodayQuickTaskInput();
             updateTodayBadges();
             renderLogTable();
+            renderProductivity();
         }
 
         function updateStats() {
@@ -1935,6 +2086,7 @@
         function confirmResetAllData() {
             if (!protectBeforeChange('Before reset')) return;
             attendanceLogs = {};
+            productivity = {plans:[],exceptions:{},audit:[],lastBackup:''};
             internProfile = { ...DEFAULT_PROFILE };
             localStorage.removeItem(STORAGE_PROFILE_KEY);
             localStorage.removeItem(STORAGE_LOGS_KEY);
@@ -2093,15 +2245,16 @@
 
             while (cur <= end) {
                 const dayOfWeek = cur.getDay();
-                if (dayOfWeek >= 1 && dayOfWeek <= 5) {
+                if (true) {
                     const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
-                    if (overwrite || !attendanceLogs[iso]) {
+                    const plan = scheduleForDate(iso,true);
+                    if (planMinutes(plan) && !productivity.exceptions[iso] && (overwrite || !attendanceLogs[iso])) {
                         attendanceLogs[iso] = {
                             date: iso,
-                            amIn: internProfile.regAmIn || '08:00',
-                            amOut: internProfile.regAmOut || '12:00',
-                            pmIn: internProfile.regPmIn || '13:00',
-                            pmOut: internProfile.regPmOut || '17:00',
+                            amIn: plan.amIn,
+                            amOut: plan.amOut,
+                            pmIn: plan.pmIn,
+                            pmOut: plan.pmOut,
                             tasks: (attendanceLogs[iso] && attendanceLogs[iso].tasks) || 'Performed assigned office duties and clerical support.',
                             gpsVerified: false
                         };
@@ -2115,7 +2268,7 @@
             document.getElementById('month-filter').value = startStr.slice(0, 7);
             refreshUI();
             closeBatchModal();
-            showToast(`Filled ${addedCount} weekday log(s)!`, 'success');
+            showToast(`Filled ${addedCount} scheduled log(s)!`, 'success');
         }
 
         function requestDeleteLog(dateStr) {
@@ -2680,7 +2833,7 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
             const key = 'eclockin-recovery-history';
             const history = JSON.parse(localStorage.getItem(key) || '[]');
             if (!Array.isArray(history)) throw new Error('Invalid recovery history');
-            history.unshift({ version: 2, exportedAt: new Date().toISOString(), reason, profile: internProfile, logs: attendanceLogs });
+            history.unshift({ version: 2, exportedAt: new Date().toISOString(), reason, profile: internProfile, logs: attendanceLogs, productivity });
             localStorage.setItem(key, JSON.stringify(history.slice(0, 5)));
         }
 
@@ -2796,7 +2949,8 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
                 version: 2,
                 exportedAt: new Date().toISOString(),
                 profile: internProfile,
-                logs: attendanceLogs
+                logs: attendanceLogs,
+                productivity
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -2805,7 +2959,10 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
             a.download = `eClockIn_Full_Backup_${getTodayISO()}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('Full JSON backup downloaded!', 'success');
+            productivity.lastBackup = new Date().toISOString();
+            saveProductivity();
+            renderProductivity();
+            showToast('Full JSON backup download requested!', 'success');
         }
 
         function triggerImportBackupJSON() {
@@ -2847,6 +3004,8 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
                     const conflicts = Object.keys(staged).filter(date => Object.hasOwn(attendanceLogs, date));
                     if (!window.confirm('Restore profile and merge attendance? ' + conflicts.length + ' existing record(s) will be replaced.')) return;
                     savePreImportSnapshot();
+                    const restoredProductivity = data.productivity ? validateProductivity(data.productivity) : productivity;
+                    productivity = restoredProductivity;
                     internProfile = profile;
                     attendanceLogs = { ...attendanceLogs, ...staged };
                     saveState();

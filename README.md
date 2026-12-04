@@ -102,6 +102,12 @@ Import this repository, select the Other framework preset, use the repository ro
 
 Manual and live punches validate chronological order and time format; incomplete records are allowed. CSV imports skip invalid or duplicate dates; JSON restores reject invalid records and confirm merging. Existing matching dates may be overwritten after confirmation. Before import, deletion, reset or batch overwrite, the app saves up to five recovery snapshots in local storage. In My Info, select Download Recovery Snapshot, then import the downloaded JSON to merge records. This is not a full rollback. Clearing site data removes local snapshots; keep external backups. Multiline CSV parsing and general storage write failure handling remain limitations.
 
+## Phase 2: OJT productivity
+
+The dashboard includes a weekly schedule editor with effective dates, manually maintained holidays, absences, approved leave and suspensions, and an estimated completion date based on exact remaining minutes and future scheduled workdays starting tomorrow. Calendar exceptions exclude dates from forecasts and batch fill, but do not erase or invalidate actual attendance. Weekly overrides affect credited time and undertime on or after their effective date; the eight-hour daily cap remains. Existing regular schedules remain the default. The DTR header still uses profile schedule fields.
+
+In-app reminders flag incomplete existing records after scheduled session end and recommend a JSON backup every seven days. They do not run when the app is closed. Audit history retains up to 200 attendance creation, modification and deletion events locally; it is not tamper-proof. Full JSON exports and recovery snapshots include productivity settings; older backups remain supported. A backup reminder records a download request, not verified file delivery. Holidays are entered manually, not automatically synchronized.
+
 ## Automated tests
 
 Run `node --test tests/regression.test.cjs` with Node.js 22. GitHub Actions runs regression checks on pushes and pull requests; the Pages workflow also runs them before deploying. These tests do not replace browser testing of offline behavior, GPS, installation and printing.

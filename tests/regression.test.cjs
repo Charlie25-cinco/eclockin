@@ -6,7 +6,7 @@ const html = fs.readFileSync('index.html','utf8');
 const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]);
 test('inline scripts and worker parse',()=>{for(const script of scripts) new vm.Script(script); new vm.Script(fs.readFileSync('service-worker.js','utf8'));});
 const context = vm.createContext({internProfile:{regAmIn:'08:00',regAmOut:'12:00',regPmIn:'13:00',regPmOut:'17:00'}});
-for(const name of ['timeToMinutes','validateAttendanceTimes','calculateDailyStats','validImportDate']){
+for(const name of ['timeToMinutes','validateAttendanceTimes','calculateDailyStats','validImportDate','regularPlan','planMinutes','forecastCompletion']){
  const start=html.indexOf('        function '+name+'(');
  const end=html.indexOf('\n        }',start);
  assert.ok(start>=0 && end>start,name);
@@ -17,3 +17,5 @@ test('attendance ordering and incomplete entries',()=>{assert.equal(context.vali
 test('credited hours clipped to schedule',()=>{assert.equal(context.calculateDailyStats({amIn:'07:00',amOut:'12:00',pmIn:'13:00',pmOut:'18:00'}).renderedMinutes,480);assert.equal(context.calculateDailyStats({amIn:'09:00',amOut:'12:00'}).renderedMinutes,180);});
 test('calendar dates',()=>{assert.equal(context.validImportDate('2024-02-29'),true);assert.equal(context.validImportDate('2025-02-29'),false);});
 test('manifest assets exist',()=>{const m=JSON.parse(fs.readFileSync('manifest.webmanifest'));for(const icon of m.icons) assert.ok(fs.existsSync(icon.src));assert.ok(html.includes('href="./manifest.webmanifest"'));});
+
+test('forecast skips exceptions and nonworking days',()=>{const p={amIn:'08:00',amOut:'12:00',pmIn:'',pmOut:''};const result=context.forecastCompletion('2026-12-04',480,d=>[0,6].includes(new Date(d+'T00:00:00Z').getUTCDay())?null:p,{'2026-12-04':{kind:'Holiday'}});assert.equal(result.date,'2026-12-08');assert.equal(result.days,2);});
