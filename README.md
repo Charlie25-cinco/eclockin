@@ -208,3 +208,5 @@ Settings, Work Schedule and daily log editing use native browser time pickers wi
 ### Accomplishment notes
 
 Today's Accomplishment Note and Add/Edit Log use multiline, auto-expanding fields with a 2,000-character limit for new notes and a live word/character counter. A warning appears at 1,800 characters. Fields scroll vertically after reaching 260px. Quick task chips cannot exceed the limit; existing longer notes remain intact and may be shortened without truncation. Today's note retains its 500ms debounced auto-save and manual Save button.
+
+Modals reopen at the top of their own scrollable content on all screen sizes. The dashboard and any underlying open dialog retain their scroll positions.

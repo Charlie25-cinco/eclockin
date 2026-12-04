@@ -1690,7 +1690,7 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
         function openReports(event){
             reportsKeyboardOpen=!!event&&event.detail===0;
             document.getElementById('report-date').value=getTodayISO();
-            renderReports();document.getElementById('reports-modal').classList.remove('hidden');document.body.classList.add('p2-modal-open');document.querySelector('#reports-modal .audit-close').focus({preventScroll:true});
+            renderReports();showModalAtTop(document.getElementById('reports-modal'));document.body.classList.add('p2-modal-open');document.querySelector('#reports-modal .audit-close').focus({preventScroll:true});
         }
         function closeReports(){
             const modal=document.getElementById('reports-modal');if(modal.contains(document.activeElement))document.activeElement.blur();
@@ -1780,12 +1780,27 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
             document.documentElement.style.setProperty('--app-header-height',Math.ceil(header.getBoundingClientRect().height)+'px');
         }
         let activeHelpModal=null,helpKeyboardOpen=false;
+        // Reset only the newly opened dialog, not the dashboard or an underlying dialog.
+        function resetModalScroll(modal){
+            const regions=[modal,...modal.querySelectorAll('*')];
+            for(const region of regions){
+                if(region.scrollTop!==0||region.scrollLeft!==0){
+                    const style=getComputedStyle(region);
+                    if(/auto|scroll|hidden|overlay/.test(style.overflowY))region.scrollTop=0;
+                    if(/auto|scroll|hidden|overlay/.test(style.overflowX))region.scrollLeft=0;
+                }
+            }
+        }
+        function showModalAtTop(modal){
+            const wasHidden=modal.classList.contains('hidden');
+            modal.classList.remove('hidden');
+            if(wasHidden)resetModalScroll(modal);
+        }
         function openHelpModal(id,event){
             if(!['about','manual','whats-new'].includes(id)||activeHelpModal)return;
             activeHelpModal=id;helpKeyboardOpen=!!event&&event.detail===0;
             const modal=document.getElementById(id+'-modal');
-            modal.classList.remove('hidden');document.body.classList.add('p2-modal-open');
-            modal.querySelector('.help-body').scrollTop=0;
+            showModalAtTop(modal);document.body.classList.add('p2-modal-open');
             modal.querySelector('.audit-close').focus({preventScroll:true});
         }
         function closeHelpModal(){
@@ -1959,7 +1974,7 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
         function openNotifications(event){
             notificationKeyboard=!!event&&event.detail===0;
             closeHeaderMenu();checkNotifications();
-            document.getElementById('notification-modal').classList.remove('hidden');
+            showModalAtTop(document.getElementById('notification-modal'));
             document.body.classList.add('p2-modal-open');document.querySelector('#notification-modal .audit-close').focus({preventScroll:true});
         }
         function closeNotifications(){
@@ -2166,7 +2181,7 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
         function openAuditHistory(event) {
             auditKeyboardOpen=!!event&&event.detail===0;
             renderAuditHistory();
-            document.getElementById('audit-modal').classList.remove('hidden');
+            showModalAtTop(document.getElementById('audit-modal'));
             document.body.classList.add('p2-modal-open');
             document.querySelector('#audit-modal .audit-close').focus({preventScroll:true});
         }
@@ -2219,8 +2234,7 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
             renderProductivity();
             syncClearTextFields();
             activePlannerPage=page;
-            modal.classList.remove('hidden');
-            modal.querySelector('.p2-body').scrollTop=0;
+            showModalAtTop(modal);
             document.body.classList.add('p2-modal-open');
             modal.querySelector('.p2-close').focus({preventScroll:true});
         }
@@ -2770,7 +2784,7 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
                 ? `You already logged <strong>${format12Hour(existingTime)}</strong> today. Do you want to overwrite it with the current time (<strong>${format12Hour(time24)}</strong>)?`
                 : `Record <strong>${labels[field].replace(/^\d+\.\s*/, '')}</strong> at <strong>${format12Hour(time24)}</strong> for today?`;
 
-            document.getElementById('punch-confirm-modal').classList.remove('hidden');
+            showModalAtTop(document.getElementById('punch-confirm-modal'));
             renderAllIcons();
         }
 
@@ -3096,7 +3110,7 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
             document.getElementById('prof-sup-last').value = internProfile.supLast || '';
             document.getElementById('prof-designation').value = internProfile.designation || '';
             document.getElementById('prof-target-hours').value = internProfile.targetHours || 486;
-            document.getElementById('profile-modal').classList.remove('hidden');
+            showModalAtTop(document.getElementById('profile-modal'));
             syncClearTextFields();
             renderAllIcons();
         }
@@ -3106,7 +3120,7 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
         }
 
         function openResetAllModal() {
-            document.getElementById('reset-all-modal').classList.remove('hidden');
+            showModalAtTop(document.getElementById('reset-all-modal'));
             renderAllIcons();
         }
 
@@ -3170,7 +3184,7 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
             document.getElementById('prof-geo-radius').value = internProfile.geoRadius || 150;
             toggleGeoFields();
 
-            document.getElementById('settings-modal').classList.remove('hidden');renderAllIcons();
+            showModalAtTop(document.getElementById('settings-modal'));renderAllIcons();
         }
         function closeSettingsModal(){
             document.getElementById('settings-modal').classList.add('hidden');
@@ -3211,7 +3225,7 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
             const targetDate = dateStr || getTodayISO();
             document.getElementById('entry-date').value = targetDate;
             loadDateIntoEntryForm(targetDate);
-            document.getElementById('entry-modal').classList.remove('hidden');
+            showModalAtTop(document.getElementById('entry-modal'));
             updateNoteEditor(document.getElementById('entry-tasks'));
             renderAllIcons();
         }
@@ -3283,7 +3297,7 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
         // =====================================================================
         function openBatchFillModal() {
             document.getElementById('batch-end').value = getTodayISO();
-            document.getElementById('batch-modal').classList.remove('hidden');
+            showModalAtTop(document.getElementById('batch-modal'));
         }
 
         function closeBatchModal() {
@@ -3337,7 +3351,7 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
         function requestDeleteLog(dateStr) {
             pendingDeleteDate = dateStr;
             document.getElementById('delete-date-label').textContent = dateStr;
-            document.getElementById('delete-modal').classList.remove('hidden');
+            showModalAtTop(document.getElementById('delete-modal'));
         }
 
         function closeDeleteModal() {
@@ -3394,7 +3408,7 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
             if (currentFilter) {
                 document.getElementById('dtr-month-picker').value = currentFilter;
             }
-            document.getElementById('dtr-modal').classList.remove('hidden');
+            showModalAtTop(document.getElementById('dtr-modal'));
             document.body.classList.add('p2-modal-open');
             renderDTRPreview();
             document.getElementById('dtr-preview-scroll').scrollTop=0;
@@ -3690,7 +3704,7 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
             document.getElementById('transfer-confirm-title').textContent = title;
             document.getElementById('transfer-confirm-desc').textContent = desc;
             document.getElementById('transfer-confirm-btn').textContent = btnText;
-            document.getElementById('transfer-confirm-modal').classList.remove('hidden');
+            showModalAtTop(document.getElementById('transfer-confirm-modal'));
             renderAllIcons();
             document.getElementById('transfer-confirm-btn').focus({preventScroll:true});
         }
