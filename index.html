@@ -816,7 +816,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
                     <div class="flex items-center justify-between gap-2">
                         <div class="inline-flex items-center space-x-2 bg-[#0B1F3A] text-white pl-1.5 pr-3 py-1 rounded-full shadow-xs border border-slate-700">
                             <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[11px] font-extrabold flex items-center justify-center">2</span>
-                            <span id="training-progress-label" class="text-[11px] font-extrabold uppercase tracking-wider text-sky-200">Step 2 • OJT Hours Progress</span>
+                            <span id="training-progress-label" class="text-[11px] font-extrabold uppercase tracking-wider text-sky-200">Step 2 • Training Progress</span>
                         </div>
                         <span id="stat-percent" class="text-xs font-mono-tabular font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">0%</span>
                     </div>
@@ -1530,7 +1530,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
         function renderTrainingTerminology(){
             const terms=trainingTerms(internProfile.trainingType);
             document.getElementById('banner-person-label').textContent=terms.person+':';
-            document.getElementById('training-progress-label').textContent='Step 2 • '+terms.name+' Progress';
+            document.getElementById('training-progress-label').textContent='Step 2 • Training Progress';
             document.getElementById('training-target-label').textContent='Required '+terms.name+' Hours';
             document.getElementById('report-accomplishments-label').textContent=terms.name+' Accomplishments';
         }
