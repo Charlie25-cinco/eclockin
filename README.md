@@ -200,3 +200,7 @@ External Tailwind CSS, Google Fonts and Lucide resources are still loaded from C
 ## License
 
 No license has been specified for this repository. Contact the repository owner before reusing or redistributing the project.
+
+### Time format
+
+Settings, Work Schedule and daily log editing use explicit 12-hour hour/minute/AM/PM controls regardless of device locale. Stored attendance and schedules retain HH:mm (24-hour) values for calculations, imports and backups. DTR columns retain their existing AM/PM-based form layout.
