@@ -1,6 +1,6 @@
 # eClockIn
 
-**Version 1.4.0 Beta — Local edition**
+**Version 1.5.0 Beta — Local edition**
 
 A browser-based OJT timekeeping and attendance logbook. Designed for interns across academic programs and placement organizations, eClockIn helps student interns record daily time punches, track rendered hours, write task notes, and prepare a monthly Daily Time Record (DTR) using the Philippine Civil Service Form No. 48 layout.
 
@@ -87,6 +87,7 @@ index.html
 service-worker.js
 manifest.webmanifest
 icon.svg
+icons/theme-{christmas,halloween,dry,rainy}.svg
 vercel.json
 tests/regression.test.cjs
 .github/workflows/deploy-pages.yml
@@ -124,6 +125,9 @@ On screens up to 1023 CSS pixels wide, use the three dashboard step buttons to s
 
 ## Appearance and startup
 
+Seasonal themes are separate from Light/Dark/System. In Settings, choose Default (initial setting), Automatic, Christmas, Halloween, Dry season or Rainy season. Automatic mode uses Asia/Manila dates: Halloween Oct 25–Nov 2 overrides Christmas Sep 1–Jan 6; Jan 7–May 31 is dry and Jun 1–Aug 31 rainy. These are decorative presets, not actual regional weather predictions. The theme changes the header, selected controls, dashboard accents, app logo, favicon and device-notification icon. Optional pointer/tap effects respect reduced motion and do not alter printed DTRs. The browser-level preference persists locally across profiles. The installed PWA launcher icon remains the stable default manifest icon because operating systems do not reliably support live icon changes. All four seasonal SVG assets are precached for offline use.
+
+
 Dark mode includes semantic status colors, modal and form contrast, schedule and exception modals, reports, and dynamically rendered attendance rows. DTR sheets remain white for preview and printing. On mobile/tablet, the step selector sticks below the header and adjusts to header height changes. A theme-aware skeleton appears during startup and is removed after initialization (no artificial delay); reduced-motion preferences disable shimmer.
 
 Work Schedule and Calendar Exceptions now have independent header/menu buttons and modals. The productivity overview remains in Work Schedule. Existing schedule and exception data is shared by the forecasting engine, not duplicated.
@@ -136,7 +140,7 @@ The About, What’s New and User Manual buttons open independent, offline-capabl
 
 ## Notifications
 
-The header displays v1.4.0 Beta beside the connectivity status. The bell opens current reminders and version-specific app update announcements for the active profile and displays an unread count. Tapping a release announcement marks it as read and opens the What’s New dialog; it can also be dismissed using the deletion controls. Scheduled missing-punch reminders appear within 30 minutes of the configured punch time, respecting work schedules and calendar exceptions. Attendance review, backup and OJT completion reminders are also available.
+The header displays v1.5.0 Beta beside the connectivity status. The bell opens current reminders and version-specific app update announcements for the active profile and displays an unread count. Tapping a release announcement marks it as read and opens the What’s New dialog; it can also be dismissed using the deletion controls. Scheduled missing-punch reminders appear within 30 minutes of the configured punch time, respecting work schedules and calendar exceptions. Attendance review, backup and OJT completion reminders are also available.
 
 - Tap a notification to mark it as read and navigate to the appropriate section.
 - Mark all as read clears the unread count without deleting messages.
@@ -145,9 +149,9 @@ The header displays v1.4.0 Beta beside the connectivity status. The bell opens c
 
  Optional device alerts require browser permission and an active service worker. Reminders are evaluated while the page is running; background tabs can be throttled or suspended. Closing the app stops local scheduling. Reliable closed-app delivery requires Web Push infrastructure, which is not included. Clicking an existing system notification opens the notification center. No attendance content is included in the system notification body. Notification read, delivery and dismissal markers are local to each workspace.
 
-## Release notes — 1.4.0 Beta
+## Release notes — 1.5.0 Beta
 
-This beta is not a final production release. Its release announcement appears in Notifications rather than About. Full release notes are also accessible from the dedicated What’s New header/menu button. This local-edition update includes responsive dashboard navigation, separate Profile, Settings, Work Schedule and Calendar Exceptions, compact DTR preview controls, About, the offline User Manual and notification management. Phase 4 cloud integration remains deferred. The app version is separate from the service-worker cache version.
+This beta introduces seasonal themes, automatic Philippine-calendar selection, themed icons and optional cursor/tap effects. It is not a final production release. Its release announcement appears in Notifications rather than About. Full release notes are also accessible from the dedicated What’s New header/menu button. This local-edition update includes responsive dashboard navigation, separate Profile, Settings, Work Schedule and Calendar Exceptions, compact DTR preview controls, About, the offline User Manual and notification management. Phase 4 cloud integration remains deferred. The app version is separate from the service-worker cache version.
 
 ## Feedback and support
 
