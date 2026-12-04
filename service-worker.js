@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ojt-dtr-pwa-v13';
+const CACHE_NAME = 'ojt-dtr-pwa-v14';
 const APP_SHELL = new URL('./', self.registration.scope).href;
 const INDEX = new URL('index.html', self.registration.scope).href;
 

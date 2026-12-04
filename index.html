@@ -580,6 +580,24 @@ html[data-season]:not([data-season=default])[data-theme=dark] .skeleton-card{bac
 html[data-season]:not([data-season=default]) :is(.skeleton-line,.skeleton-punches i,.skeleton-nav i){background:var(--skeleton-placeholder)}
 html[data-season]:not([data-season=default])[data-theme=dark] :is(.skeleton-line,.skeleton-punches i,.skeleton-nav i){background:var(--skeleton-placeholder-dark)}
 }
+@media screen{
+html[data-season]:not([data-season=default]) .seasonal-confirm-shell{padding:0!important;overflow:hidden;max-height:90vh;max-height:90dvh;overflow-y:auto;background-color:var(--season-tint)!important;background-image:var(--season-pattern);background-size:192px 170px;border-color:var(--season-accent)!important}
+html[data-season]:not([data-season=default])[data-theme=dark] .seasonal-confirm-shell{background-color:var(--season-dark)!important}
+html[data-season]:not([data-season=default]) .seasonal-confirm-head{position:relative;padding:24px 20px 32px 42px;background:var(--season-header)!important;color:#fff;min-width:0}
+html[data-season]:not([data-season=default]) .seasonal-confirm-head h3{color:#fff!important;overflow-wrap:anywhere}
+html[data-season]:not([data-season=default]) .seasonal-confirm-head p{color:#f1f5f9!important;line-height:1.6;overflow-wrap:anywhere;margin-top:8px}
+html[data-season]:not([data-season=default]) .seasonal-confirm-head::before{content:'';position:absolute;left:9px;top:9px;width:26px;height:26px;background:var(--season-ornament-two) center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 1px 2px #0005)}
+html[data-season]:not([data-season=default]) :is(#delete-modal,#transfer-confirm-modal) .seasonal-confirm-head::before{background-image:var(--season-ornament-three)}
+html[data-season]:not([data-season=default]) .seasonal-confirm-head::after{content:'';position:absolute;left:0;right:0;bottom:0;height:22px;background:var(--season-trim) repeat-x left bottom/168px 22px;pointer-events:none}
+html[data-season]:not([data-season=default]) .seasonal-confirm-actions{margin:0!important;padding:16px!important;flex-wrap:wrap}
+html[data-season]:not([data-season=default]) .seasonal-confirm-actions button{min-height:44px}
+html[data-season]:not([data-season=default]) :is(#punch-confirm-modal,#transfer-confirm-modal) .seasonal-confirm-actions button:last-child{background:var(--season-header)!important;color:#fff!important}
+html[data-season]:not([data-season=default]) :is(#delete-modal,#reset-all-modal) .seasonal-confirm-actions button:last-child{background:#be123c!important;color:#fff!important}
+html[data-season]:not([data-season=default]) .seasonal-confirm-actions button:first-child{background:#fff!important;color:#334155!important}
+html[data-season]:not([data-season=default])[data-theme=dark] .seasonal-confirm-actions button:first-child{background:#1e293b!important;color:#f1f5f9!important}
+html[data-season]:not([data-season=default]) .seasonal-confirm-head .bg-blue-100{background:#ffffff26!important;color:white!important}
+}
+.seasonal-confirm-head>p{margin-top:12px}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1272,10 +1290,11 @@ html[data-season]:not([data-season=default])[data-theme=dark] :is(.skeleton-line
          MODAL 4: DELETE SINGLE LOG CONFIRMATION
          ========================================================================= -->
     <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-        <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-6 space-y-4">
-            <h3 class="text-base font-extrabold text-slate-900">Delete This Day's Log?</h3>
+        <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-6 space-y-4 seasonal-confirm-shell">
+            <div class="seasonal-confirm-head"><h3 class="text-base font-extrabold text-slate-900">Delete This Day's Log?</h3>
             <p class="text-xs text-slate-600">Are you sure you want to delete your time record for <strong id="delete-date-label">this date</strong>?</p>
-            <div class="flex justify-end gap-2.5 pt-2">
+            </div>
+            <div class="seasonal-confirm-actions flex justify-end gap-2.5 pt-2">
                 <button onclick="closeDeleteModal()" class="min-h-[40px] px-4 py-2 rounded-xl border-2 border-slate-300 text-xs font-bold text-slate-700 cursor-pointer">Cancel</button>
                 <button onclick="confirmDeleteLog()" class="min-h-[40px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer">Delete</button>
             </div>
@@ -1286,8 +1305,8 @@ html[data-season]:not([data-season=default])[data-theme=dark] :is(.skeleton-line
          MODAL 4B: RESET ALL DATA CONFIRMATION
          ========================================================================= -->
     <div id="reset-all-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-        <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-6 space-y-4">
-            <div class="flex items-start space-x-3">
+        <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-6 space-y-4 seasonal-confirm-shell">
+            <div class="seasonal-confirm-head"><div class="flex items-start space-x-3">
                 <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
                     <i data-lucide="alert-triangle" class="w-5 h-5"></i>
                 </div>
@@ -1298,7 +1317,8 @@ html[data-season]:not([data-season=default])[data-theme=dark] :is(.skeleton-line
                     </p>
                 </div>
             </div>
-            <div class="flex justify-end gap-2.5 pt-2">
+            </div>
+            <div class="seasonal-confirm-actions flex justify-end gap-2.5 pt-2">
                 <button onclick="closeResetAllModal()" class="min-h-[40px] px-4 py-2 rounded-xl border-2 border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">Cancel</button>
                 <button onclick="confirmResetAllData()" class="min-h-[40px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer">Yes, Reset Everything</button>
             </div>
@@ -1309,8 +1329,8 @@ html[data-season]:not([data-season=default])[data-theme=dark] :is(.skeleton-line
          MODAL 4C: DAILY TIME PUNCH CONFIRMATION
          ========================================================================= -->
     <div id="punch-confirm-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-        <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-6 space-y-4">
-            <div class="flex items-start space-x-3">
+        <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-6 space-y-4 seasonal-confirm-shell">
+            <div class="seasonal-confirm-head"><div class="flex items-start space-x-3">
                 <div class="w-10 h-10 rounded-xl bg-blue-100 text-[#0B1F3A] flex items-center justify-center shrink-0">
                     <i data-lucide="clock" class="w-5 h-5"></i>
                 </div>
@@ -1319,7 +1339,8 @@ html[data-season]:not([data-season=default])[data-theme=dark] :is(.skeleton-line
                     <p id="punch-confirm-desc" class="text-xs text-slate-600 mt-1 leading-relaxed">Record this time punch?</p>
                 </div>
             </div>
-            <div class="flex justify-end gap-2.5 pt-2">
+            </div>
+            <div class="seasonal-confirm-actions flex justify-end gap-2.5 pt-2">
                 <button onclick="closePunchConfirmModal()" class="min-h-[40px] px-4 py-2 rounded-xl border-2 border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">Cancel</button>
                 <button onclick="executeConfirmedPunch()" class="min-h-[40px] px-4 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#16335B] text-white text-xs font-extrabold cursor-pointer">Yes, Record Punch</button>
             </div>
@@ -1330,8 +1351,8 @@ html[data-season]:not([data-season=default])[data-theme=dark] :is(.skeleton-line
          MODAL 4D: IMPORT / EXPORT CONFIRMATION
          ========================================================================= -->
     <div id="transfer-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="transfer-confirm-title" aria-describedby="transfer-confirm-desc" class="hidden fixed inset-0 z-[60] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-        <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-6 space-y-4">
-            <div class="flex items-start space-x-3">
+        <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-6 space-y-4 seasonal-confirm-shell">
+            <div class="seasonal-confirm-head"><div class="flex items-start space-x-3">
                 <div class="w-10 h-10 rounded-xl bg-blue-100 text-[#0B1F3A] flex items-center justify-center shrink-0">
                     <i data-lucide="file-check" class="w-5 h-5"></i>
                 </div>
@@ -1340,7 +1361,8 @@ html[data-season]:not([data-season=default])[data-theme=dark] :is(.skeleton-line
                     <p id="transfer-confirm-desc" class="text-xs text-slate-600 mt-1 leading-relaxed">Are you sure you want to proceed?</p>
                 </div>
             </div>
-            <div class="flex justify-end gap-2.5 pt-2">
+            </div>
+            <div class="seasonal-confirm-actions flex justify-end gap-2.5 pt-2">
                 <button onclick="closeTransferConfirmModal()" class="min-h-[40px] px-4 py-2 rounded-xl border-2 border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">Cancel</button>
                 <button id="transfer-confirm-btn" onclick="executePendingTransfer()" class="min-h-[40px] px-4 py-2 rounded-xl bg-[#0B1F3A] hover:bg-[#16335B] text-white text-xs font-extrabold cursor-pointer">Proceed</button>
             </div>
