@@ -128,6 +128,10 @@ Work Schedule and Calendar Exceptions now have independent header/menu buttons a
 
 The DTR preview uses a compact options panel, fit-width/actual-size viewing, scrollable paper and a persistent export toolbar. The screen zoom does not change exported paper dimensions. Word export follows the selected copy count and back-page content; Word/printer settings may override page size.
 
+## In-app help
+
+The About and User Manual buttons open independent, offline-capable modals. About identifies the project repository owner and links to the source. The manual covers setup, attendance, scheduling, reporting, DTR exports, settings, backups and troubleshooting. Sound is now a persistent switch in Settings.
+
 ## Automated tests
 
 Run `node --test tests/regression.test.cjs` with Node.js 22. GitHub Actions runs regression checks on pushes and pull requests; the Pages workflow also runs them before deploying. These tests do not replace browser testing of offline behavior, GPS, installation and printing.
