@@ -204,3 +204,7 @@ No license has been specified for this repository. Contact the repository owner 
 ### Time format
 
 Settings, Work Schedule and daily log editing use native browser time pickers with an English (US) language hint. The displayed input format depends on browser and device locale; attendance summaries use 12-hour AM/PM. Stored attendance and schedules retain HH:mm (24-hour) values for calculations, imports and backups. DTR columns retain their existing AM/PM-based form layout.
+
+### Accomplishment notes
+
+Today's Accomplishment Note and Add/Edit Log use multiline, auto-expanding fields with a 2,000-character limit for new notes and a live word/character counter. A warning appears at 1,800 characters. Fields scroll vertically after reaching 260px. Quick task chips cannot exceed the limit; existing longer notes remain intact and may be shortened without truncation. Today's note retains its 500ms debounced auto-save and manual Save button.
