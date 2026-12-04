@@ -525,6 +525,9 @@ html[data-season]:not([data-season=default]) :is(#app-header,.audit-header,.p2-h
 @media(prefers-reduced-motion:reduce){.season-burst{display:none!important}}
 .season-settings{border:1px solid #cbd5e1;border-radius:12px;padding:12px;display:grid;gap:10px;margin:12px 0}.season-settings h4{font-size:14px;font-weight:800;margin:0}.season-preview{display:flex;align-items:center;gap:10px}.season-preview img{border-radius:9px;flex-shrink:0}.season-preview strong{font-size:13px}.season-preview p{font-size:11px;margin:2px 0;color:#475569}.season-effects{display:flex;align-items:center;gap:8px;font-size:12px;min-height:36px}.season-effects input{width:18px;height:18px;accent-color:var(--season-accent,#2563eb)}html[data-theme=dark] .season-settings{border-color:#475569}html[data-theme=dark] .season-preview p{color:#cbd5e1}
 }
+#app-brand-shell{background:var(--season-header,#08172e);border:1px solid var(--season-edge,#38bdf8);box-sizing:border-box}
+#app-brand-logo{border-radius:inherit}
+#theme-save-hint{margin:6px 0;font-size:12px}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -536,7 +539,7 @@ html[data-season]:not([data-season=default]) :is(#app-header,.audit-header,.p2-h
         <div class="app-header-inner max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
             <!-- Brand & Title -->
             <div class="flex items-center space-x-3 min-w-0">
-                <div class="w-11 h-11 rounded-xl bg-[#08172E] border border-sky-400/50 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+                <div id="app-brand-shell" class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
                     <img id="app-brand-logo" src="./icon.svg" width="44" height="44" alt="eClockIn Logo" style="display:block;width:100%;height:100%"> 
                 </div>
                 <div class="min-w-0">
@@ -873,14 +876,14 @@ html[data-season]:not([data-season=default]) :is(#app-header,.audit-header,.p2-h
          MODAL 1: MY INTERN & LGU OFFICE INFO
          ========================================================================= -->
     <div id="about-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 no-print help-modal" role="dialog" aria-modal="true" aria-labelledby="about-title"><div class="audit-shell modal-animate-in"><div class="audit-header"><div><h3 id="about-title">About</h3><p>Application information</p></div><button type="button" class="audit-close" onclick="closeHelpModal()" aria-label="Close About"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div><div class="audit-body help-body"><div class="help-intro"><h3>eClockIn</h3><p>OJT &amp; Internship Timekeeping</p><p id="about-app-version"><strong>Version 1.5.0 Beta</strong> · Local edition</p><p>A browser-based attendance and productivity tool for interns across academic programs and placement organizations. Track time punches, credited hours, work schedules and accomplishments, and prepare CSC Form No. 48-style DTRs.</p></div><div class="help-section"><h4>Developer</h4><p><strong>Charlie Cinco</strong></p><p>Developer of eClockIn</p><h4 style="margin-top:14px">Feedback &amp; Support</h4><p>For feedback, suggestions or bug reports, contact the developer by email: <a href="mailto:cincocharlie25@gmail.com">cincocharlie25@gmail.com</a>.</p><p>When reporting a problem, describe the issue and your browser or device. Do not include private attendance records, passwords or backup files.</p></div><div class="help-section"><h4>Privacy and offline use</h4><p>Records remain in browser storage on this device. No server-side account or automatic cloud synchronization is provided. Export backups regularly. Optional GPS verification depends on the device and browser.</p></div><div class="help-section"><h4>Technology and acknowledgments</h4><p>Built with HTML, CSS, JavaScript, Tailwind CSS, Lucide icons and browser APIs for storage, audio, location, downloads and offline caching.</p><p>The DTR layout is a preparation aid, not an official certification or a guarantee of acceptance by every institution. Review and obtain approval as required.</p><p>No repository license has been specified.</p></div><button type="button" class="p2-action" onclick="closeHelpModal();openHelpModal('manual')">Read User Manual</button></div></div></div>
-<div id="whats-new-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 no-print help-modal" role="dialog" aria-modal="true" aria-labelledby="whats-new-title"><div class="audit-shell modal-animate-in"><div class="audit-header"><div><h3 id="whats-new-title">What's New</h3><p>Application updates and release notes</p></div><button type="button" class="audit-close" onclick="closeHelpModal()" aria-label="Close What's New"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div><div class="audit-body help-body"><div class="help-intro"><h3>v1.5.0 Beta</h3><p>Current release · Local edition</p></div><div class="help-section"><h4>New: Seasonal themes</h4><p>Choose Default, Automatic, Christmas, Halloween, Dry season or Rainy season in Settings. The selected theme changes the app colors, mixed repeating background decorations, left-corner header and modal ornaments, decorative bottom borders, logo, browser favicon, installation manifest icon, notification icon and optional click/tap particle effects. Light/Dark/System and printed DTR formatting are unchanged. Automatic mode uses Philippine calendar dates; seasonal installation icons are offered, but existing launcher icons may remain unchanged.</p></div><div class="help-section"><h4>Notifications</h4><p>Scheduled attendance, incomplete-record, backup and completion reminders; unread counts; direct navigation; mark-as-read; and confirmed deletion of selected or all current messages.</p></div><div class="help-section"><h4>Interface and navigation</h4><p>Responsive dashboard steps, dedicated Profile, Settings, Work Schedule and Calendar Exceptions dialogs, separate About and User Manual, and a visible beta version beside connectivity status.</p></div><div class="help-section"><h4>Daily Time Record</h4><p>Compact preview options, fit-width and actual-size views, persistent export controls, and HTML, Word-compatible and print/PDF output.</p></div><div class="help-section"><h4>Beta limitations</h4><p>Device alerts require browser permission and an active service worker. Reliable scheduled notifications when the app is closed and cloud synchronization are not yet available. Keep independent backups.</p></div></div></div></div>
+<div id="whats-new-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 no-print help-modal" role="dialog" aria-modal="true" aria-labelledby="whats-new-title"><div class="audit-shell modal-animate-in"><div class="audit-header"><div><h3 id="whats-new-title">What's New</h3><p>Application updates and release notes</p></div><button type="button" class="audit-close" onclick="closeHelpModal()" aria-label="Close What's New"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div><div class="audit-body help-body"><div class="help-intro"><h3>v1.5.0 Beta</h3><p>Current release · Local edition</p></div><div class="help-section"><h4>New: Seasonal themes</h4><p>Choose Default, Automatic, Christmas, Halloween, Dry season or Rainy season in Settings, then click Save Settings to apply the selection. The selected theme changes the app colors, mixed repeating background decorations, left-corner header and modal ornaments, decorative bottom borders, logo, browser favicon, installation manifest icon, notification icon and optional click/tap particle effects. Light/Dark/System and printed DTR formatting are unchanged. Automatic mode uses Philippine calendar dates; seasonal installation icons are offered, but existing launcher icons may remain unchanged.</p></div><div class="help-section"><h4>Notifications</h4><p>Scheduled attendance, incomplete-record, backup and completion reminders; unread counts; direct navigation; mark-as-read; and confirmed deletion of selected or all current messages.</p></div><div class="help-section"><h4>Interface and navigation</h4><p>Responsive dashboard steps, dedicated Profile, Settings, Work Schedule and Calendar Exceptions dialogs, separate About and User Manual, and a visible beta version beside connectivity status.</p></div><div class="help-section"><h4>Daily Time Record</h4><p>Compact preview options, fit-width and actual-size views, persistent export controls, and HTML, Word-compatible and print/PDF output.</p></div><div class="help-section"><h4>Beta limitations</h4><p>Device alerts require browser permission and an active service worker. Reliable scheduled notifications when the app is closed and cloud synchronization are not yet available. Keep independent backups.</p></div></div></div></div>
 <div id="manual-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 no-print help-modal" role="dialog" aria-modal="true" aria-labelledby="manual-title"><div class="audit-shell modal-animate-in"><div class="audit-header"><div><h3 id="manual-title">User Manual</h3><p>Learn how to use eClockIn</p></div><button type="button" class="audit-close" onclick="closeHelpModal()" aria-label="Close User Manual"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div><div class="audit-body help-body"><p class="help-lead">Version 1.5.0 Beta · Select a topic to expand its instructions. This guide is available offline once the app is cached. On desktop, hover over header icons to see their names. On mobile and tablet, open the hamburger menu; the notification bell remains beside it.</p><details class="help-section" open><summary>1. Getting started</summary><p>Open Profile, select or create an intern workspace, enter your name, school, course, host organization, department, supervisor and required hours. Supervisor titles are optional. Save Profile. In Settings, configure regular work hours and optional workplace verification.</p></details>
 <details class="help-section"><summary>2. Daily Time Punch</summary><p>Confirm Morning In, Lunch Out, Afternoon In and Afternoon Out as they occur. Enter accomplishments in the daily notes field. Time punches use your device clock. Review incomplete or incorrect entries in the Logbook.</p></details>
 <details class="help-section"><summary>3. Progress and Logbook</summary><p>Step 2 shows credited hours, remaining hours and estimated completion. Step 3 lets you filter records by month, add or edit entries, delete records and batch-fill workdays. Only retain entries that match actual attendance. On mobile and tablet, use the sticky step selector to switch sections.</p></details>
 <details class="help-section"><summary>4. Work Schedule and Calendar Exceptions</summary><p>Open Work Schedule to set your weekly sessions and effective date. Leave both times blank for a session you do not work. In Calendar Exceptions, add holidays, absences, approved leave or suspensions. Exceptions affect forecasts and batch fill, not the existence of saved punches. The credited time calculation has an eight-hour daily cap.</p></details>
 <details class="help-section"><summary>5. Reports and Audit Logs</summary><p>Reports & Analytics shows weekly or monthly credited time and accomplishment notes, with printable HTML export. Audit Logs records recent application activity in categories. It retains up to 200 events per workspace and is not tamper-proof.</p></details>
 <details class="help-section"><summary>6. Print and export DTR</summary><p>Open Print / Export DTR. In Options choose month, copies, paper size and back-page content. Select Done, then use View back or Actual size / Fit width as needed. Export HTML, Word-compatible .doc or Print / PDF. Review the record and follow your institution’s approved format and signing requirements.</p></details>
-<details class="help-section"><summary>7. Settings and preferences</summary><p>Settings contains appearance, time-punch sound, backup and transfer, recovery, regular shift hours and optional workplace geofencing. Sound and appearance apply immediately and are shared by workspaces. Seasonal theme is independent of Light/Dark/System. Choose Default, Automatic (Philippine calendar), Christmas, Halloween, Dry season or Rainy season. Automatic mode uses the date ranges shown in Settings, with Halloween overriding Christmas. Click or tap to scatter small themed particles; the normal browser cursor never changes. Turn off Click and tap particle effects to disable animations. Reduced-motion preferences also suppress tap animations. Browser favicons and device notification icons change; the installed launcher icon may not update immediately. Save other settings using Save Settings.</p></details>
+<details class="help-section"><summary>7. Settings and preferences</summary><p>Settings contains appearance, time-punch sound, backup and transfer, recovery, regular shift hours and optional workplace geofencing. Sound applies immediately. Appearance, seasonal theme and particle settings are shared by workspaces and take effect only after Save Settings. Closing or cancelling Settings discards unsaved theme changes. Seasonal theme is independent of Light/Dark/System. Choose Default, Automatic (Philippine calendar), Christmas, Halloween, Dry season or Rainy season. Automatic mode uses the date ranges shown in Settings, with Halloween overriding Christmas. Click or tap to scatter small themed particles; the normal browser cursor never changes. Turn off Click and tap particle effects to disable animations. Reduced-motion preferences also suppress tap animations. Browser favicons and device notification icons change; the installed launcher icon may not update immediately. Save other settings using Save Settings.</p></details>
 <details class="help-section"><summary>8. Profiles, backup and recovery</summary><p>Profile lets you create and switch local intern workspaces. Export a separate JSON backup for each workspace. Imports affect the active workspace and may overwrite matching dates after confirmation. Recovery snapshots are local and can be downloaded. Reset All Data clears active-profile data; keep an external backup first.</p></details>
 <details class="help-section"><summary>9. Notifications and reminders</summary><p>Tap the bell to view current reminders for the active workspace. The badge shows unread reminders and app update announcements. What’s new messages describe the current beta release; tap one to mark it as read and open release notes. You can also open What's New directly from the header menu even after deleting the announcement. The header displays the version beside the Online / Offline status. Time-punch reminders appear within 30 minutes after the scheduled time if the corresponding punch is missing, subject to the work schedule and calendar exceptions. The center also shows attendance review, backup and completion reminders.</p><p>Tap a message to mark it as read and open its destination: Time Punch, Logbook, Backup &amp; Transfer or DTR Preview. Mark all as read clears the unread count without removing messages.</p><p>To remove individual messages, tap Select, choose the messages, then Delete selected and confirm. Select all selects the current messages; Cancel exits selection mode. Delete all removes all currently displayed messages after confirmation. Deleted reminder IDs remain dismissed on this device; new reminder IDs can still appear. Deletion does not remove attendance records or audit logs.</p><p>Enable device alerts requests browser notification permission. Allow permission if desired. Device notifications require a supported browser and an active service worker. Reminders are evaluated while the app is running; background tabs may be suspended. Reliable delivery after closing the app is not implemented. If permission is blocked, change it in browser site settings.</p></details>
 <details class="help-section"><summary>10. Offline use and privacy</summary><p>Open online first and verify offline operation. The browser may offer Install App. The Online / Offline badge reports browser connectivity. Data is stored locally, not synced to a server. Clearing site data or changing browsers can make records unavailable. GPS is optional, device-dependent and not independent proof of attendance.</p></details>
@@ -987,8 +990,8 @@ html[data-season]:not([data-season=default]) :is(#app-header,.audit-header,.p2-h
 
                 </div><div class="pt-3 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5"><button type="button" onclick="closeProfileModal()" class="min-h-[44px] px-5 py-2.5 rounded-xl border-2 border-slate-300 text-slate-700 text-xs font-bold">Cancel</button><button type="submit" class="p2-action">Save Profile</button></div></form></div></div>
 <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="settings-title"><div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden audit-shell"><div class="audit-header"><div><h3 id="settings-title">Settings</h3><p>Manage appearance, backups and work preferences</p></div><button type="button" class="audit-close" onclick="closeSettingsModal()" aria-label="Close Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div><form id="settings-form" class="audit-body space-y-5" onsubmit="saveSettings(event)"><div class="my-info-panel">
-                <label class="p2-field">Appearance<select id="app-theme" onchange="setAppTheme(this.value)"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System default</option></select></label>
-                <section class="season-settings"><h4>Seasonal theme</h4><label class="p2-field">Theme selection<select id="season-mode" onchange="setSeasonMode(this.value)"><option value="default">Default (no seasonal theme)</option><option value="auto">Automatic (Philippine calendar)</option><option value="christmas">Christmas</option><option value="halloween">Halloween</option><option value="dry">Dry season</option><option value="rainy">Rainy season</option></select></label><div class="season-preview"><img id="season-preview-icon" src="./icon.svg" alt="" width="40" height="40"><div><strong id="season-active-name">Default</strong><p id="season-active-detail">Original eClockIn design.</p></div></div><label class="season-effects"><input type="checkbox" id="season-effects" checked onchange="setSeasonEffects(this.checked)"> Click and tap particle effects</label><p class="audit-caption">Automatic: Christmas Sep 1–Jan 6; Halloween Oct 25–Nov 2 (overrides Christmas); dry season Jan 7–May 31; rainy season Jun 1–Aug 31. Decorative calendar presets, not local weather forecasts. Light/Dark/System is independent. Seasonal installation icons are offered through the manifest; existing launcher icons may remain unchanged until the browser updates them. Back up records before reinstalling.</p></section>
+                <label class="p2-field">Appearance<select id="app-theme" onchange="renderThemeDraft()"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System default</option></select></label>
+                <p id="theme-save-hint" class="audit-caption" role="status">Select your theme, then click Save Settings to apply it.</p><section class="season-settings"><h4>Seasonal theme</h4><label class="p2-field">Theme selection<select id="season-mode" onchange="renderThemeDraft()"><option value="default">Default (no seasonal theme)</option><option value="auto">Automatic (Philippine calendar)</option><option value="christmas">Christmas</option><option value="halloween">Halloween</option><option value="dry">Dry season</option><option value="rainy">Rainy season</option></select></label><div class="season-preview"><img id="season-preview-icon" src="./icon.svg" alt="" width="40" height="40"><div><strong id="season-active-name">Default</strong><p id="season-active-detail">Original eClockIn design.</p></div></div><label class="season-effects"><input type="checkbox" id="season-effects" checked onchange="renderThemeDraft()"> Click and tap particle effects</label><p class="audit-caption">Automatic: Christmas Sep 1–Jan 6; Halloween Oct 25–Nov 2 (overrides Christmas); dry season Jan 7–May 31; rainy season Jun 1–Aug 31. Decorative calendar presets, not local weather forecasts. Light/Dark/System is independent. Seasonal installation icons are offered through the manifest; existing launcher icons may remain unchanged until the browser updates them. Back up records before reinstalling.</p></section>
                 <div class="sound-setting"><div><strong>Sound effects</strong><p>Play a chime when a time punch is recorded.</p></div><button type="button" id="sound-toggle-btn" class="sound-switch" role="switch" aria-label="Time punch sound effects" aria-checked="true" onclick="toggleSoundEffects()"><span class="sound-track" aria-hidden="true"></span><span id="sound-toggle-label" aria-hidden="true">On</span></button></div>
                 <!-- Transfer / Sync Data Across Devices -->
                 <div id="settings-backup-section" class="bg-slate-50 border-2 border-slate-200 rounded-xl p-4 space-y-3">
@@ -1432,12 +1435,11 @@ html[data-season]:not([data-season=default]) :is(#app-header,.audit-header,.p2-h
         }
 
         const reportThemeKey='eclockin-theme-v1';
+        let committedAppearance='light';
         function setAppTheme(value) {
-            if(!['light','dark','system'].includes(value))value='light';
-            const dark=value==='dark'||(value==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+            committedAppearance=['light','dark','system'].includes(value)?value:'light';
+            const dark=committedAppearance==='dark'||(committedAppearance==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
             document.documentElement.dataset.theme=dark?'dark':'light';
-            document.getElementById('app-theme').value=value;
-            try{localStorage.setItem(reportThemeKey,value);}catch(e){showToast('Appearance preference could not be saved.','error');}
         }
         const seasonalThemes={default:{name:'Default',header:'#0B1F3A',icon:'./icon.svg',mark:''},christmas:{name:"Christmas",header:'#14532d',icon:'./icons/theme-christmas.svg',mark:"✦"},halloween:{name:"Halloween",header:'#431c57',icon:'./icons/theme-halloween.svg',mark:"◆"},dry:{name:"Dry season",header:'#854d0e',icon:'./icons/theme-dry.svg',mark:"☀"},rainy:{name:"Rainy season",header:'#164e63',icon:'./icons/theme-rainy.svg',mark:"●"}};
         const seasonalModeKey='eclockin-season-mode-v1',seasonalEffectsKey='eclockin-season-effects-v1';
@@ -1458,27 +1460,49 @@ html[data-season]:not([data-season=default]) :is(#app-header,.audit-header,.p2-h
             const theme=seasonalThemes[next]||seasonalThemes.default;
             document.documentElement.dataset.season=next;
             document.documentElement.dataset.seasonEffects=seasonEffects?'on':'off';
-            document.getElementById('season-mode').value=seasonMode;
-            document.getElementById('season-effects').checked=seasonEffects;
-            document.getElementById('season-active-name').textContent=theme.name;
-            document.getElementById('season-active-detail').textContent=seasonMode==='auto'?'Automatic · Philippine calendar':seasonMode==='default'?'Original eClockIn design.':'Manual theme';
+            if(document.getElementById('settings-modal').classList.contains('hidden'))resetThemeDraft();
+            else renderThemeDraft();
             if(next===activeSeason)return;
             activeSeason=next;
-            for(const id of ['app-brand-logo','season-preview-icon'])document.getElementById(id).src=theme.icon;
+            document.getElementById('app-brand-logo').src=theme.icon;
             document.getElementById('app-favicon').href=theme.icon;
             document.getElementById('app-touch-icon').href=theme.icon;
             document.getElementById('app-manifest').href=next==='default'?'./manifest.webmanifest':'./manifest-'+next+'.webmanifest';
             document.querySelector('meta[name="theme-color"]').content=theme.header;
         }
-        function setSeasonMode(value){
-            seasonMode=value==='auto'||Object.prototype.hasOwnProperty.call(seasonalThemes,value)?value:'default';
-            try{localStorage.setItem(seasonalModeKey,seasonMode);}catch(e){showToast('Season preference could not be saved.','error');}
-            refreshSeasonTheme();
+        function resetThemeDraft(){
+            document.getElementById('app-theme').value=committedAppearance;
+            document.getElementById('season-mode').value=seasonMode;
+            document.getElementById('season-effects').checked=seasonEffects;
+            renderThemeDraft();
         }
-        function setSeasonEffects(value){
-            seasonEffects=!!value;
-            try{localStorage.setItem(seasonalEffectsKey,seasonEffects?'on':'off');}catch(e){showToast('Effect preference could not be saved.','error');}
-            refreshSeasonTheme();
+        function renderThemeDraft(){
+            const mode=document.getElementById('season-mode').value;
+            const next=mode==='auto'?currentPhilippineTheme():mode;
+            const theme=seasonalThemes[next]||seasonalThemes.default;
+            const changed=mode!==seasonMode||document.getElementById('app-theme').value!==committedAppearance||document.getElementById('season-effects').checked!==seasonEffects;
+            document.getElementById('season-preview-icon').src=theme.icon;
+            document.getElementById('season-active-name').textContent=theme.name;
+            document.getElementById('season-active-detail').textContent=(mode==='auto'?'Automatic · Philippine calendar':mode==='default'?'Original eClockIn design.':'Manual theme')+(changed?' · Unsaved preview':' · Saved');
+            document.getElementById('theme-save-hint').textContent=changed?'Theme changes are not applied yet. Click Save Settings.':'Select your theme, then click Save Settings to apply it.';
+        }
+        function commitThemeDraft(){
+            const appearance=document.getElementById('app-theme').value;
+            const mode=document.getElementById('season-mode').value;
+            const effects=document.getElementById('season-effects').checked;
+            const nextAppearance=['light','dark','system'].includes(appearance)?appearance:'light';
+            const nextMode=mode==='auto'||Object.prototype.hasOwnProperty.call(seasonalThemes,mode)?mode:'default';
+            const changes=[[reportThemeKey,nextAppearance],[seasonalModeKey,nextMode],[seasonalEffectsKey,effects?'on':'off']];
+            const old=[];
+            try{
+                for(const [key] of changes)old.push([key,localStorage.getItem(key)]);
+                for(const [key,value] of changes)localStorage.setItem(key,value);
+            }catch(e){
+                for(const [key,value] of old){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);}catch(ignored){}}
+                showToast('Theme preferences could not be saved.','error');return false;
+            }
+            seasonMode=nextMode;seasonEffects=effects;
+            setAppTheme(nextAppearance);refreshSeasonTheme();resetThemeDraft();return true;
         }
         const particleThemes={
             default:{colors:['#2563eb','#38bdf8','#94a3b8'],shapes:['dot','diamond']},
@@ -1528,7 +1552,7 @@ html[data-season]:not([data-season=default]) :is(#app-header,.audit-header,.p2-h
         function initAppearance(){
             let value='light';try{value=localStorage.getItem(reportThemeKey)||'light';}catch(e){}
             setAppTheme(value);
-            window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(document.getElementById('app-theme').value==='system')setAppTheme('system');});
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(committedAppearance==='system')setAppTheme('system');});
         }
         function saveDtrPreferences(){
             try{const enabled=document.getElementById('dtr-remember').checked;if(!enabled){localStorage.removeItem('eclockin-dtr-options');return;}localStorage.setItem('eclockin-dtr-options',JSON.stringify({copies:document.getElementById('dtr-copies-select').value,paper:document.getElementById('dtr-paper-select').value,back:document.getElementById('dtr-back-select').value}));}catch(e){}
@@ -2993,6 +3017,7 @@ html[data-season]:not([data-season=default]) :is(#app-header,.audit-header,.p2-h
             refreshUI();closeProfileModal();showToast('Profile saved!','success');
         }
         function openSettingsModal(){
+            resetThemeDraft();
             renderSoundPreference();
             document.getElementById('prof-reg-am-in').value = internProfile.regAmIn || '08:00';
             document.getElementById('prof-reg-am-out').value = internProfile.regAmOut || '12:00';
@@ -3010,6 +3035,7 @@ html[data-season]:not([data-season=default]) :is(#app-header,.audit-header,.p2-h
         }
         function closeSettingsModal(){
             document.getElementById('settings-modal').classList.add('hidden');
+            resetThemeDraft();
         }
         function saveSettings(e){
             e.preventDefault();
@@ -3035,6 +3061,7 @@ html[data-season]:not([data-season=default]) :is(#app-header,.audit-header,.p2-h
                 geoRadius: Number(document.getElementById('prof-geo-radius').value) || 150
             };
             if(!saveState())return;
+            if(!commitThemeDraft())return;
             refreshUI();closeSettingsModal();showToast('Settings saved!','success');
         }
 
