@@ -1,5 +1,7 @@
 # eClockIn
 
+**Version 1.4.0 — Local edition**
+
 A browser-based OJT timekeeping and attendance logbook. Designed for interns across academic programs and placement organizations, eClockIn helps student interns record daily time punches, track rendered hours, write task notes, and prepare a monthly Daily Time Record (DTR) using the Philippine Civil Service Form No. 48 layout.
 
 The course and host organization fields are free text; the app does not require an IT course or government placement. The CSC Form No. 48-style DTR is an available report format, not a guarantee that every school or host accepts it. Confirm required hours, schedule and reporting format with your institution.
@@ -21,14 +23,14 @@ The application runs directly in a modern browser without a backend or build ste
 
 ### OJT progress and profile
 - View total rendered hours, remaining hours, completion percentage, and days logged.
-- Filter the attendance ledger by month; the dashboard's This Month metric displays the number of calendar days in the selected month.
+- Filter the attendance ledger by month; the dashboard shows credited workdays in the selected month against its calendar days.
 - Estimate required and remaining duration in months, weeks, and workdays using 8 hours per day, 5 workdays per week, and 22 workdays per month.
-- Dashboard hour totals are rounded to whole hours; duration estimates are not calendar-based completion forecasts.
+- Dashboard totals display credited hours and minutes, with a separate schedule-aware completion forecast. The fixed eight-hour duration estimate is approximate.
 - Track progress toward a configurable required-hours target.
 - Count completed morning and afternoon intervals within the configured regular shift, excluding lunch and time outside scheduled intervals. Credited time is capped at eight hours per day.
 - Calculate undertime against an eight-hour daily reference for days with positive credited time.
 - Set intern, school, course, host organization, assigned unit, and supervisor information. Supervisor titles are optional and omitted from printed names when blank.
-- Configure regular weekday hours and optional Saturday schedule details for the DTR header. The current credited-hours calculation uses the regular shift settings.
+- Configure regular weekday hours and optional Saturday schedule details for the DTR header. Weekly schedule overrides can change credited time from their effective date.
 - Enable optional GPS office geofencing with office coordinates and an allowed radius.
 - See whether a recorded punch was GPS-verified when geofencing is enabled.
 
@@ -102,27 +104,27 @@ Import this repository, select the Other framework preset, use the repository ro
 
 ## Validation and recovery
 
-Manual and live punches validate chronological order and time format; incomplete records are allowed. CSV imports skip invalid or duplicate dates; JSON restores reject invalid records and confirm merging. Existing matching dates may be overwritten after confirmation. Before import, deletion, reset or batch overwrite, the app saves up to five recovery snapshots in local storage. In My Info, select Download Recovery Snapshot, then import the downloaded JSON to merge records. This is not a full rollback. Clearing site data removes local snapshots; keep external backups. Multiline CSV parsing and general storage write failure handling remain limitations.
+Manual and live punches validate chronological order and time format; incomplete records are allowed. CSV imports skip invalid or duplicate dates; JSON restores reject invalid records and confirm merging. Existing matching dates may be overwritten after confirmation. Before import, deletion, reset or batch overwrite, the app saves up to five recovery snapshots in local storage. In Settings, select Download Recovery Snapshot, then import the downloaded JSON to merge records. This is not a full rollback. Clearing site data removes local snapshots; keep external backups. Multiline CSV parsing and general storage write failure handling remain limitations.
 
 ## Phase 2: OJT productivity
 
 The dashboard includes a weekly schedule editor with effective dates, manually maintained holidays, absences, approved leave and suspensions, and an estimated completion date based on exact remaining minutes and future scheduled workdays starting tomorrow. Calendar exceptions exclude dates from forecasts and batch fill, but do not erase or invalidate actual attendance. Weekly overrides affect credited time and undertime on or after their effective date; the eight-hour daily cap remains. Existing regular schedules remain the default. The DTR header still uses profile schedule fields.
 
-In-app reminders flag incomplete existing records after scheduled session end and recommend a JSON backup every seven days. They do not run when the app is closed. Audit history retains up to 200 attendance creation, modification and deletion events locally; it is not tamper-proof. Full JSON exports and recovery snapshots include productivity settings; older backups remain supported. A backup reminder records a download request, not verified file delivery. Holidays are entered manually, not automatically synchronized.
+In-app reminders flag incomplete existing records after scheduled session end and recommend a JSON backup every seven days. They do not run when the app is closed. Audit Logs retains up to 200 local events across attendance, profile, calendar, schedule, backup and system activity; it is not tamper-proof. Full JSON exports and recovery snapshots include productivity settings; older backups remain supported. A backup reminder records a download request, not verified file delivery. Holidays are entered manually, not automatically synchronized.
 
 ## Phase 3: reporting and appearance (incremental)
 
 Use the header Reports icon to view weekly (Monday–Sunday) or monthly credited-hour charts and accomplishment notes. Reports can be downloaded as printable HTML. Settings includes a persistent light, dark or system appearance setting. DTR options can be remembered on this device; standalone print HTML requests the selected A4 or Letter page size. Browser and printer settings can override paper size. Audit Logs has a separate header icon and category filters.
 
-Profile → Intern profiles supports creating and switching local workspaces. The original profile keeps its existing keys; new profiles have separate attendance, profile, calendar, audit and recovery storage. Switching reloads the page, flushes pending task-note edits, and discards unsaved My Info edits after confirmation. Export each profile separately; JSON/CSV imports merge into the currently active workspace. Profiles are local convenience workspaces, not security boundaries or authenticated accounts. Appearance and DTR preferences are shared per browser. Dashboard totals show exact credited hours/minutes, days credited in the selected month and a schedule-aware estimated finish. The old 8-hour duration estimate is separately labeled. Dark mode, profile switching and printing require browser verification.
+Profile → Intern profiles supports creating and switching local workspaces. The original profile keeps its existing keys; new profiles have separate attendance, profile, calendar, audit and recovery storage. Switching reloads the page, flushes pending task-note edits, and discards unsaved Profile edits after confirmation. Export each profile separately; JSON/CSV imports merge into the currently active workspace. Profiles are local convenience workspaces, not security boundaries or authenticated accounts. Appearance and DTR preferences are shared per browser. Dashboard totals show exact credited hours/minutes, days credited in the selected month and a schedule-aware estimated finish. The old 8-hour duration estimate is separately labeled. Dark mode, profile switching and printing require browser verification.
 
 ## Responsive navigation
 
-On screens up to 1023 CSS pixels wide, use the three dashboard step buttons to switch between Time Punch, Progress and Logbook. Larger screens retain the complete dashboard. The header menu is shown only on mobile/tablet (up to 1023 CSS pixels); desktop displays direct action buttons. Profile and Settings open independent modals with separate save actions. Appearance changes still apply immediately.
+On screens up to 1023 CSS pixels wide, use the three dashboard step buttons to switch between Time Punch, Progress and Logbook. Larger screens retain the complete dashboard. The header menu is shown only on mobile/tablet (up to 1023 CSS pixels); desktop displays icon-only action buttons with hover and keyboard-focus tooltips. The notification bell is directly accessible on both layouts. Profile and Settings open independent modals with separate save actions. Appearance changes still apply immediately.
 
 ## Appearance and startup
 
-Dark mode includes semantic status colors, modal and form contrast, planner tabs, reports, and dynamically rendered attendance rows. DTR sheets remain white for preview and printing. On mobile/tablet, the step selector sticks below the header and adjusts to header height changes. A theme-aware skeleton appears during startup and is removed after initialization (no artificial delay); reduced-motion preferences disable shimmer.
+Dark mode includes semantic status colors, modal and form contrast, schedule and exception modals, reports, and dynamically rendered attendance rows. DTR sheets remain white for preview and printing. On mobile/tablet, the step selector sticks below the header and adjusts to header height changes. A theme-aware skeleton appears during startup and is removed after initialization (no artificial delay); reduced-motion preferences disable shimmer.
 
 Work Schedule and Calendar Exceptions now have independent header/menu buttons and modals. The productivity overview remains in Work Schedule. Existing schedule and exception data is shared by the forecasting engine, not duplicated.
 
@@ -134,7 +136,22 @@ The About and User Manual buttons open independent, offline-capable modals. Abou
 
 ## Notifications
 
-The bell opens current reminders for the active profile. Optional device alerts require browser permission and an active service worker. Reminders are evaluated while the page is running; background tabs can be throttled or suspended. Closing the app stops local scheduling. Reliable closed-app delivery requires Web Push infrastructure, which is not included. Clicking an existing system notification opens the notification center. No attendance content is included in the system notification body. Notification read and delivery markers are local to each workspace.
+The bell opens current reminders for the active profile and displays an unread count. Scheduled missing-punch reminders appear within 30 minutes of the configured punch time, respecting work schedules and calendar exceptions. Attendance review, backup and OJT completion reminders are also available.
+
+- Tap a notification to mark it as read and navigate to the appropriate section.
+- Mark all as read clears the unread count without deleting messages.
+- Select enables multiple selection; use Select all or select individual messages, then Delete selected.
+- Delete all dismisses currently displayed messages. Both deletion actions require custom confirmation. Dismissed IDs are stored locally; new reminder IDs can appear later. Attendance and audit records are unaffected.
+
+ Optional device alerts require browser permission and an active service worker. Reminders are evaluated while the page is running; background tabs can be throttled or suspended. Closing the app stops local scheduling. Reliable closed-app delivery requires Web Push infrastructure, which is not included. Clicking an existing system notification opens the notification center. No attendance content is included in the system notification body. Notification read, delivery and dismissal markers are local to each workspace.
+
+## Release notes — 1.4.0
+
+This local-edition update includes responsive dashboard navigation, separate Profile, Settings, Work Schedule and Calendar Exceptions, compact DTR preview controls, About, the offline User Manual and notification management. Phase 4 cloud integration remains deferred. The app version is separate from the service-worker cache version.
+
+## Feedback and support
+
+Developer: Charlie Cinco. Send suggestions, feedback and bug reports by email to [cincocharlie25@gmail.com](mailto:cincocharlie25@gmail.com). Include the app version and browser/device, but not private attendance data or backup files.
 
 ## Automated tests
 
@@ -142,7 +159,7 @@ Run `node --test tests/regression.test.cjs` with Node.js 22. GitHub Actions runs
 
 ## Data storage and privacy
 
-- eClockIn stores profile settings, attendance logs, and the sound preference in the browser's local storage.
+- eClockIn stores profile settings, attendance logs, notification markers, and the sound preference in the browser's local storage.
 - Data stays in the browser profile on the device where it was entered. It is **not automatically synchronized** to another device or browser.
 - Clearing browser site data, using a different browser profile, or changing devices can make locally stored records unavailable.
 - Export CSV or JSON backups regularly and keep backup files in a safe place.
