@@ -268,7 +268,12 @@
 #p2-dialog .p2-dialog-header{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;gap:12px}
 #p2-dialog .p2-dialog-header>div{margin:0;min-width:0}
 #p2-dialog .p2-close{position:static;inset:auto;width:44px;height:44px;min-width:44px;padding:0;justify-self:end}
-@media(max-width:680px){#p2-dialog[open]{inset:0 0 0 0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border-radius:0}#p2-dialog .p2-card{border-radius:0}#p2-dialog .p2-dialog-header{padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}#p2-dialog .p2-body{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:680px){
+#p2-dialog[open]{inset:0;width:calc(100% - 24px);max-width:480px;height:auto;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);margin:auto;border-radius:16px}
+#p2-dialog .p2-card{border-radius:16px}
+#p2-dialog .p2-dialog-header{padding:16px;grid-template-columns:minmax(0,1fr) 44px}
+#p2-dialog .p2-body{padding:12px}
+}
 
 </style>
 </head>
