@@ -1,10 +1,10 @@
-const CACHE_NAME = 'ojt-dtr-pwa-v8';
+const CACHE_NAME = 'ojt-dtr-pwa-v9';
 const APP_SHELL = new URL('./', self.registration.scope).href;
 const INDEX = new URL('index.html', self.registration.scope).href;
 
 self.addEventListener('install', event => {
     event.waitUntil(caches.open(CACHE_NAME)
-        .then(cache => cache.addAll([APP_SHELL, INDEX, new URL('manifest.webmanifest', APP_SHELL).href, new URL('icon.svg', APP_SHELL).href, new URL('icons/theme-christmas.svg', APP_SHELL).href, new URL('icons/theme-halloween.svg', APP_SHELL).href, new URL('icons/theme-dry.svg', APP_SHELL).href, new URL('icons/theme-rainy.svg', APP_SHELL).href]))
+        .then(cache => cache.addAll([APP_SHELL, INDEX, new URL('manifest.webmanifest', APP_SHELL).href, new URL('icon.svg', APP_SHELL).href, new URL('icons/theme-christmas.svg', APP_SHELL).href, new URL('icons/theme-halloween.svg', APP_SHELL).href, new URL('icons/theme-dry.svg', APP_SHELL).href, new URL('icons/theme-rainy.svg', APP_SHELL).href, new URL('icons/ornament-christmas.svg', APP_SHELL).href, new URL('icons/pattern-christmas.svg', APP_SHELL).href, new URL('icons/ornament-halloween.svg', APP_SHELL).href, new URL('icons/pattern-halloween.svg', APP_SHELL).href, new URL('icons/ornament-dry.svg', APP_SHELL).href, new URL('icons/pattern-dry.svg', APP_SHELL).href, new URL('icons/ornament-rainy.svg', APP_SHELL).href, new URL('icons/pattern-rainy.svg', APP_SHELL).href, new URL('manifest-christmas.webmanifest', APP_SHELL).href, new URL('manifest-halloween.webmanifest', APP_SHELL).href, new URL('manifest-dry.webmanifest', APP_SHELL).href, new URL('manifest-rainy.webmanifest', APP_SHELL).href]))
         .then(() => self.skipWaiting()));
 });
 

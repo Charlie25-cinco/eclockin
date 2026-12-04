@@ -1,0 +1,18 @@
+{
+  "name": "eClockIn — OJT Digital DTR",
+  "short_name": "eClockIn",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#431c57",
+  "theme_color": "#431c57",
+  "icons": [
+    {
+      "src": "./icons/theme-halloween.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
