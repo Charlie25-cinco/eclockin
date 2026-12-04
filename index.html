@@ -296,6 +296,7 @@ html[data-theme=dark] .dtr-sheet,html[data-theme=dark] .dtr-sheet *{color:#000!i
 html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
 }
 
+.profile-manager{padding:12px;border:1px solid #cbd5e1;border-radius:12px;display:grid;gap:8px}.profile-manager h4{font-size:14px;font-weight:800;margin:0}.profile-manager p{font-size:12px;color:#64748b;margin:0}.profile-create{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.active-profile-label{display:inline-block;font-size:10px;color:#1d4ed8;background:#dbeafe;padding:2px 6px;border-radius:6px;margin-left:4px;max-width:100%;overflow-wrap:anywhere}.dashboard-completion{font-size:12px;font-weight:700;color:#1d4ed8;text-align:center;margin-top:8px}html[data-theme=dark] .profile-manager p{color:#cbd5e1}html[data-theme=dark] .dashboard-completion{color:#93c5fd}@media(max-width:380px){.profile-create{grid-template-columns:1fr}#stat-total-hours{font-size:1.5rem}}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -390,7 +391,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
                     <div class="mt-3.5 bg-white/95 border border-slate-200 rounded-xl p-3 space-y-1.5">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
                             <p id="active-intern-banner" class="text-xs text-slate-600 truncate">
-                                Student Intern: <span class="font-bold text-slate-900" id="banner-name">Dela Cruz, Juan P.</span>
+                                Student Intern: <span class="font-bold text-slate-900" id="banner-name">Dela Cruz, Juan P.</span> <span id="active-profile-label" class="active-profile-label"></span>
                             </p>
                             <p id="banner-office" class="text-[11px] text-slate-500 truncate">
                                 Office: LGU Office
@@ -510,7 +511,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
                             <div id="stat-days-count" class="text-xs sm:text-base font-mono-tabular font-extrabold text-slate-900 mt-0.5">0 days</div>
                         </div>
                         <div class="bg-slate-50 rounded-xl p-2.5 sm:p-3 border border-slate-200/70">
-                            <div class="text-[10px] sm:text-[11px] text-slate-500 font-medium">This Month</div>
+                            <div class="text-[10px] sm:text-[11px] text-slate-500 font-medium">Days Worked This Month</div>
                             <div id="stat-month-days" class="text-xs sm:text-base font-mono-tabular font-extrabold text-[#0B1F3A] mt-0.5">0 days</div>
                         </div>
                     </div>
@@ -520,7 +521,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
                         <div class="flex items-center justify-between text-[11px]">
                             <span class="font-extrabold text-[#0B1F3A] uppercase tracking-wide flex items-center gap-1.5">
                                 <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-blue-600"></i>
-                                <span>Remaining Duration</span>
+                                <span>Estimated Duration (8h/day)</span>
                             </span>
                             <span id="stat-remaining-total-days" class="font-mono-tabular font-bold text-blue-800">61 workdays left</span>
                         </div>
@@ -538,6 +539,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
                                 <div class="text-[10px] font-semibold text-slate-500 uppercase">Days</div>
                             </div>
                         </div>
+                        <div id="dashboard-completion" class="dashboard-completion" aria-live="polite"></div>
                         <div id="stat-required-breakdown" class="text-[10px] text-slate-600 text-center pt-0.5">
                             Total Required: <strong>61 workdays</strong> (2 mos, 3 wks, 2 days @ 8 hrs/day)
                         </div>
@@ -669,6 +671,12 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
             </div>
 
             <form id="profile-form" onsubmit="saveProfile(event)" class="p-5 sm:p-6 overflow-y-auto space-y-5">
+                <div class="profile-manager">
+                    <h4>Intern profiles</h4><p>Each profile has independent attendance, calendar, audit and recovery records. Save My Info before switching.</p>
+                    <label class="p2-field">Active profile<select id="profile-switch"></select></label>
+                    <button type="button" class="p2-action" onclick="requestProfileSwitch()">Switch profile</button>
+                    <div class="profile-create"><label class="p2-field">New profile name<input id="new-profile-name" type="text" maxlength="80" placeholder="e.g. Maria Santos"></label><button type="button" class="p2-action" onclick="requestCreateProfile()">Create profile</button></div>
+                </div>
                 <label class="p2-field">Appearance<select id="app-theme" onchange="setAppTheme(this.value)"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System default</option></select></label>
                 <!-- Student Name Split Fields -->
                 <div>
@@ -1140,8 +1148,28 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
          COMPLETE JAVASCRIPT APPLICATION LOGIC
          ========================================================================= -->
     <script>
-        const STORAGE_PROFILE_KEY = 'ojt_lgu_profile_v2';
-        const STORAGE_LOGS_KEY = 'ojt_lgu_logs_v2';
+        const PROFILE_REGISTRY_KEY = 'eclockin-profiles-v1';
+        function profileStorageKey(base, id) {
+            return id === 'default' ? base : base + '::' + id;
+        }
+        function readProfileRegistry() {
+            const fallback={active:'default',profiles:[{id:'default',label:'Original profile'}]};
+            const raw=localStorage.getItem(PROFILE_REGISTRY_KEY);
+            if(!raw)return fallback;
+            const parsed=JSON.parse(raw);
+            if(!parsed||!Array.isArray(parsed.profiles))throw Error('Invalid profile registry');
+            const profiles=parsed.profiles.filter(p=>p&&typeof p.label==='string'&&(p.id==='default'||/^p-[a-z0-9-]+$/.test(p.id)));
+            if(!profiles.some(p=>p.id==='default'))throw Error('Original profile missing from registry');
+            return {active:profiles.some(p=>p.id===parsed.active)?parsed.active:'default',profiles};
+        }
+        let profileRegistryError=false;
+        let profileRegistry;
+        try{profileRegistry=readProfileRegistry();}catch(error){profileRegistryError=true;profileRegistry={active:'default',profiles:[{id:'default',label:'Original profile'}]};}
+        let tabProfile='';
+        try{tabProfile=sessionStorage.getItem('eclockin-active-profile')||'';}catch(e){}
+        const ACTIVE_PROFILE_ID=profileRegistry.profiles.some(p=>p.id===tabProfile)?tabProfile:profileRegistry.active;
+        const STORAGE_PROFILE_KEY = profileStorageKey('ojt_lgu_profile_v2',ACTIVE_PROFILE_ID);
+        const STORAGE_LOGS_KEY = profileStorageKey('ojt_lgu_logs_v2',ACTIVE_PROFILE_ID);
 
         const DEFAULT_PROFILE = {
             lastName: 'Dela Cruz',
@@ -1171,7 +1199,11 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
             geoRadius: 150
         };
 
-        let internProfile = { ...DEFAULT_PROFILE };
+        function blankInternProfile(){
+            return {...DEFAULT_PROFILE,lastName:'',firstName:'',middleInitial:'',school:'',course:'',lgu:'',office:'',supTitle:'',supFirst:'',supMI:'',supLast:'',designation:'',geoEnabled:false,geoLat:'',geoLng:''};
+        }
+        function initialInternProfile(){return ACTIVE_PROFILE_ID==='default'?{...DEFAULT_PROFILE}:blankInternProfile();}
+        let internProfile = initialInternProfile();
         let attendanceLogs = {};
         let pendingDeleteDate = null;
         let pendingTransferAction = null;
@@ -1291,9 +1323,56 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
             document.addEventListener('keydown',event=>{const modal=document.getElementById('reports-modal');if(modal.classList.contains('hidden')||!document.getElementById('transfer-confirm-modal').classList.contains('hidden'))return;if(event.key==='Escape'){event.preventDefault();closeReports();}if(event.key==='Tab'){const controls=[...modal.querySelectorAll('button,select,input')];const first=controls[0],last=controls[controls.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
         }
 
+        function profileDisplayName(entry){
+            try{const data=JSON.parse(localStorage.getItem(profileStorageKey('ojt_lgu_profile_v2',entry.id))||'null');
+                const name=data&&[data.firstName,data.lastName].filter(Boolean).join(' ');
+                return name||entry.label;
+            }catch(e){return entry.label;}
+        }
+        function renderProfileManager(){
+            const select=document.getElementById('profile-switch');select.replaceChildren();
+            try{if(!profileRegistryError)profileRegistry=readProfileRegistry();}catch(e){profileRegistryError=true;}
+            for(const entry of profileRegistry.profiles){const option=document.createElement('option');option.value=entry.id;option.textContent=profileDisplayName(entry)+(entry.id===ACTIVE_PROFILE_ID?' (active)':'');select.append(option);}
+            select.value=ACTIVE_PROFILE_ID;document.getElementById('new-profile-name').value='';
+        }
+        function flushProfileBeforeSwitch(){
+            if(quickTaskTimer!==null){clearTimeout(quickTaskTimer);quickTaskTimer=null;if(saveTodayTaskNow(true)===false)return false;}
+            return saveState();
+        }
+        function activateProfile(id,registry){
+            if(!registry.profiles.some(p=>p.id===id))throw Error('Unknown profile');
+            if(!flushProfileBeforeSwitch())return;
+            const next={...registry,active:id};
+            localStorage.setItem(PROFILE_REGISTRY_KEY,JSON.stringify(next));
+            try{sessionStorage.setItem('eclockin-active-profile',id);}catch(e){}
+            location.reload();
+        }
+        async function requestProfileSwitch(){
+            const id=document.getElementById('profile-switch').value;
+            if(id===ACTIVE_PROFILE_ID)return;
+            if(profileRegistryError){showToast('Profile registry could not be loaded. Export a backup before changing profiles.','error');return;}
+            if(!(await confirmInApp('Switch intern profile?','Unsaved My Info edits will be discarded. Attendance records and saved settings remain with their current profile.','Switch profile')))return;
+            try{activateProfile(id,readProfileRegistry());}catch(e){showToast('Unable to switch profiles.','error');}
+        }
+        async function requestCreateProfile(){
+            const label=document.getElementById('new-profile-name').value.trim();
+            if(!label){showToast('Enter a profile name.','error');return;}
+            if(profileRegistryError){showToast('Profile registry could not be loaded.','error');return;}
+            if(!(await confirmInApp('Create intern profile?','Create a separate, empty attendance workspace for '+label+'? Unsaved My Info edits will be discarded.','Create profile')))return;
+            try{
+                const registry=readProfileRegistry();
+                const id='p-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+                const profile=blankInternProfile();
+                // The workspace name is a label, not an inferred legal name.
+                localStorage.setItem(profileStorageKey('ojt_lgu_profile_v2',id),JSON.stringify(profile));
+                activateProfile(id,{...registry,profiles:[...registry.profiles,{id,label}]});
+            }catch(e){showToast('Unable to create profile. Check available browser storage.','error');}
+        }
+
         function initApp() {
             try {
                 loadState();
+                if(profileRegistryError)showToast('Profile list could not be loaded. Profile switching is disabled.','error');
                 initProductivity();
                 initClearTextFields();
                 initAppearance();
@@ -1395,7 +1474,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
 
         let productivity = { plans: [], exceptions: {}, audit: [], lastBackup: '' };
         let auditBaseline = {};
-        const P2_KEY = 'eclockin-productivity-v1';
+        const P2_KEY = profileStorageKey('eclockin-productivity-v1',ACTIVE_PROFILE_ID);
         const punchKeys = ['amIn','amOut','pmIn','pmOut'];
 
         function regularPlan() {
@@ -1654,8 +1733,10 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
                 localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(internProfile));
                 localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(attendanceLogs));
                 recordAuditChanges();
+                return true;
             } catch (e) {
                 showToast('Unable to save data locally in browser storage.', 'error');
+                return false;
             }
         }
 
@@ -1957,7 +2038,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
 
         function debouncedSaveTodayTask() {
             clearTimeout(quickTaskTimer);
-            quickTaskTimer = setTimeout(() => saveTodayTaskNow(true), 500);
+            quickTaskTimer = setTimeout(() => {quickTaskTimer=null;saveTodayTaskNow(true);}, 500);
         }
 
         function saveTodayTaskNow(silent = false) {
@@ -1976,7 +2057,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
                 };
             }
             attendanceLogs[today].tasks = input.value.trim();
-            saveState();
+            if(!saveState())return false;
             renderLogTable();
 
             const badge = document.getElementById('quick-task-saved-badge');
@@ -1987,6 +2068,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
             if (!silent) {
                 showToast("Today's accomplishment note saved!", 'success');
             }
+            return true;
         }
 
         function pinCurrentOfficeLocation() {
@@ -2121,6 +2203,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
         // =====================================================================
         function refreshUI() {
             document.getElementById('banner-name').textContent = formatInternFullName();
+            document.getElementById('active-profile-label').textContent = profileRegistry.profiles.find(p=>p.id===ACTIVE_PROFILE_ID)?.label||'Original profile';
             document.getElementById('banner-office').textContent = `Office: ${internProfile.office || 'LGU Office'}`;
 
             const geoText = document.getElementById('geofence-status-text');
@@ -2162,10 +2245,11 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
                 ? new Date(selYear, selMonth, 0).getDate()
                 : new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
 
-            const totalHrs = Math.round(totalMins / 60);
+            const totalHrs = totalMins / 60;
             const targetHrs = Math.round(Number(internProfile.targetHours) || 486);
-            const remainingHrs = Math.max(0, targetHrs - totalHrs);
-            const pct = Math.min(100, Math.round((totalHrs / targetHrs) * 100));
+            const remainingMins = Math.max(0, targetHrs*60-totalMins);
+            const remainingHrs = remainingMins/60;
+            const pct = Math.min(100, Math.floor(totalMins/(targetHrs*60)*1000)/10);
 
             // Convert hours to 8-hour workdays, 5-day workweeks, and 22-workday months
             const breakdownWorkdays = (hrs) => {
@@ -2180,11 +2264,12 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
             const rem = breakdownWorkdays(remainingHrs);
             const req = breakdownWorkdays(targetHrs);
 
-            document.getElementById('stat-total-hours').textContent = formatHoursClean(totalHrs);
+            document.getElementById('stat-total-hours').textContent = reportDuration(totalMins);
             document.getElementById('stat-target-hours').textContent = `${targetHrs} hrs`;
-            document.getElementById('stat-remaining-hours').textContent = `${formatHoursClean(remainingHrs)} hrs`;
+            document.getElementById('stat-remaining-hours').textContent = reportDuration(remainingMins);
             document.getElementById('stat-days-count').textContent = `${daysCount} ${daysCount === 1 ? 'day' : 'days'}`;
-            document.getElementById('stat-month-days').textContent = `${totalDaysInMonth} days`;
+            const workedThisMonth=allLogs.filter(l=>l.date.startsWith(selectedYM)&&calculateDailyStats(l).renderedMinutes>0).length;
+            document.getElementById('stat-month-days').textContent = workedThisMonth+' / '+totalDaysInMonth+' days';
             document.getElementById('stat-percent').textContent = `${pct}%`;
             document.getElementById('stat-progress-bar').style.width = `${pct}%`;
 
@@ -2195,6 +2280,9 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
             document.getElementById('stat-rem-weeks').textContent = rem.weeks;
             document.getElementById('stat-rem-days').textContent = rem.days;
 
+            const forecastStart=new Date(getTodayISO()+'T00:00:00Z');forecastStart.setUTCDate(forecastStart.getUTCDate()+1);
+            const prediction=forecastCompletion(forecastStart.toISOString().slice(0,10),remainingMins,d=>scheduleForDate(d,true),productivity.exceptions);
+            document.getElementById('dashboard-completion').textContent=remainingMins===0?'Required hours completed':prediction?'Estimated finish: '+prediction.date+' ('+prediction.days+' scheduled days)':'Estimated finish unavailable';
             const reqParts = [];
             if (req.months > 0) reqParts.push(`${req.months} ${req.months === 1 ? 'mo' : 'mos'}`);
             if (req.weeks > 0) reqParts.push(`${req.weeks} ${req.weeks === 1 ? 'wk' : 'wks'}`);
@@ -2334,6 +2422,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
         // MODAL 1: INTERN PROFILE & RESET ALL DATA
         // =====================================================================
         function openProfileModal() {
+            renderProfileManager();
             document.getElementById('prof-last-name').value = internProfile.lastName || '';
             document.getElementById('prof-first-name').value = internProfile.firstName || '';
             document.getElementById('prof-middle-initial').value = internProfile.middleInitial || '';
@@ -2382,7 +2471,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
             attendanceLogs = {};
             productivity = {plans:[],exceptions:{},audit:[],lastBackup:''};
             addAuditEvent('System','Reset application data');
-            internProfile = { ...DEFAULT_PROFILE };
+            internProfile = initialInternProfile();
             localStorage.removeItem(STORAGE_PROFILE_KEY);
             localStorage.removeItem(STORAGE_LOGS_KEY);
             saveState();
@@ -3142,7 +3231,7 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
         }
 
         function createRecoverySnapshot(reason) {
-            const key = 'eclockin-recovery-history';
+            const key = profileStorageKey('eclockin-recovery-history',ACTIVE_PROFILE_ID);
             const history = JSON.parse(localStorage.getItem(key) || '[]');
             if (!Array.isArray(history)) throw new Error('Invalid recovery history');
             history.unshift({ version: 2, exportedAt: new Date().toISOString(), reason, profile: internProfile, logs: attendanceLogs, productivity });
@@ -3163,8 +3252,8 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
 
         function downloadRecoverySnapshot() {
             try {
-                const history = JSON.parse(localStorage.getItem('eclockin-recovery-history') || '[]');
-                const legacy = JSON.parse(localStorage.getItem('eclockin-pre-import-backup') || 'null');
+                const history = JSON.parse(localStorage.getItem(profileStorageKey('eclockin-recovery-history',ACTIVE_PROFILE_ID)) || '[]');
+                const legacy = JSON.parse(localStorage.getItem(profileStorageKey('eclockin-pre-import-backup',ACTIVE_PROFILE_ID)) || 'null');
                 if (legacy) history.push(legacy);
                 if (!history.length) { showToast('No recovery snapshots available.', 'info'); return; }
                 const options = history.map((item, i) => (i + 1) + '. ' + item.exportedAt + ' — ' + (item.reason || 'Before import')).join('\n');
@@ -3260,6 +3349,7 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
         function exportFullBackupJSON() {
             const payload = {
                 version: 2,
+                workspaceLabel: profileRegistry.profiles.find(p=>p.id===ACTIVE_PROFILE_ID)?.label||'Original profile',
                 exportedAt: new Date().toISOString(),
                 profile: internProfile,
                 logs: attendanceLogs,
@@ -3316,7 +3406,7 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
                         if (typeof log.gpsDistance === 'number' && Number.isFinite(log.gpsDistance)) staged[date].gpsDistance = log.gpsDistance;
                     }
                     const conflicts = Object.keys(staged).filter(date => Object.hasOwn(attendanceLogs, date));
-                    if (!(await confirmInApp('Restore backup?', 'Your profile will be updated and attendance merged. '+conflicts.length+' existing record(s) will be replaced.', 'Restore backup'))) return;
+                    if (!(await confirmInApp('Restore backup?', 'The active profile will be updated and attendance merged. '+conflicts.length+' existing record(s) will be replaced.', 'Restore backup'))) return;
                     savePreImportSnapshot();
                     const restoredProductivity = data.productivity ? validateProductivity(data.productivity) : productivity;
                     productivity = restoredProductivity;

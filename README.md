@@ -112,7 +112,7 @@ In-app reminders flag incomplete existing records after scheduled session end an
 
 Use the header Reports icon to view weekly (Monday–Sunday) or monthly credited-hour charts and accomplishment notes. Reports can be downloaded as printable HTML. My Info includes a persistent light, dark or system appearance setting. DTR options can be remembered on this device; standalone print HTML requests the selected A4 or Letter page size. Browser and printer settings can override paper size. Audit Logs has a separate header icon and category filters.
 
-Multiple intern profiles are not yet supported; existing data continues using the original single-profile storage keys. Dark mode and printing require browser visual verification.
+My Info → Intern profiles supports creating and switching local workspaces. The original profile keeps its existing keys; new profiles have separate attendance, profile, calendar, audit and recovery storage. Switching reloads the page, flushes pending task-note edits, and discards unsaved My Info edits after confirmation. Export each profile separately; JSON/CSV imports merge into the currently active workspace. Profiles are local convenience workspaces, not security boundaries or authenticated accounts. Appearance and DTR preferences are shared per browser. Dashboard totals show exact credited hours/minutes, days credited in the selected month and a schedule-aware estimated finish. The old 8-hour duration estimate is separately labeled. Dark mode, profile switching and printing require browser verification.
 
 ## Automated tests
 
