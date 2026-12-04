@@ -479,10 +479,10 @@ html[data-theme=dark] .help-lead{color:#cbd5e1}
 .notification-controls{display:flex;flex-wrap:wrap;gap:8px}.notification-controls button{flex:1;min-height:44px}.notice-row{position:relative;padding:14px 26px 14px 12px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:8px;background:#f8fafc;color:#0f172a}.notice-row strong{font-size:14px}.notice-row p{font-size:12px;margin:5px 0 0;color:#475569}.notice-unread{position:absolute;right:12px;top:17px;width:8px;height:8px;background:#2563eb;border-radius:50%}html[data-theme=dark] .notice-row{background:#1e293b;color:#f1f5f9;border-color:#475569}html[data-theme=dark] .notice-row p{color:#cbd5e1}
 button.notice-action{display:block;width:100%;text-align:left;min-height:44px;cursor:pointer;touch-action:manipulation}
 .notice-description,.notice-destination{display:block;font-size:12px;margin-top:5px;line-height:1.5}
-.notice-description{color:#475569}.notice-destination{color:#1d4ed8;font-weight:700}
+.notice-description{color:#475569}.notice-destination{color:#64748b;font-weight:500}
 .notice-action:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 @media(hover:hover){.notice-action:hover{border-color:#2563eb;background:#eff6ff}}
-html[data-theme=dark] .notice-description{color:#cbd5e1}html[data-theme=dark] .notice-destination{color:#93c5fd}
+html[data-theme=dark] .notice-description{color:#cbd5e1}html[data-theme=dark] .notice-destination{color:#94a3b8}
 @media(hover:hover){html[data-theme=dark] .notice-action:hover{background:#334155;border-color:#93c5fd}}
 @media(min-width:1024px){.dashboard-step{scroll-margin-top:calc(var(--app-header-height,88px) + 12px)}}
 </style>
@@ -1649,7 +1649,7 @@ html[data-theme=dark] .notice-description{color:#cbd5e1}html[data-theme=dark] .n
                 const row=document.createElement('button');row.type='button';row.className='notice-row notice-action';row.dataset.noticeId=n.id;
                 const title=document.createElement('strong');title.textContent=n.title;
                 const body=document.createElement('span');body.className='notice-description';body.textContent=n.body;
-                const action=document.createElement('span');action.className='notice-destination';action.textContent=({dtr:'Open DTR preview',backup:'Open backup settings',logbook:'Open logbook',punch:'Open time punch'})[n.destination]+' →';
+                const action=document.createElement('span');action.className='notice-destination';action.textContent=({dtr:'Open DTR preview',backup:'Open backup settings',logbook:'Open logbook',punch:'Open time punch'})[n.destination];
                 row.append(title,body,action);
                 if(!noticeState.read.includes(n.id)){const dot=document.createElement('span');dot.className='notice-unread';dot.setAttribute('aria-label','Unread');row.append(dot);}
                 row.addEventListener('click',event=>selectNotification(n,event));list.append(row);
