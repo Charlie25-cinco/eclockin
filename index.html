@@ -485,6 +485,7 @@ button.notice-action{display:block;width:100%;text-align:left;min-height:44px;cu
 html[data-theme=dark] .notice-description{color:#cbd5e1}html[data-theme=dark] .notice-destination{color:#facc15}
 @media(hover:hover){html[data-theme=dark] .notice-action:hover{background:#334155;border-color:#93c5fd}}
 @media(min-width:1024px){.dashboard-step{scroll-margin-top:calc(var(--app-header-height,88px) + 12px)}}
+.notice-manage{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.notice-manage[hidden]{display:none!important}.notice-manage button{flex:1;min-height:44px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;font-weight:700;color:#334155;background:#fff;cursor:pointer}.notice-manage button.notice-danger{color:#b91c1c;background:#fef2f2;border-color:#fecaca}.notice-manage button:disabled{opacity:.5;cursor:default}.notice-selecting{padding-left:48px!important}.notice-check{position:absolute;left:14px;top:16px;width:20px;height:20px;display:grid;place-items:center;border:1px solid #64748b;border-radius:5px;font-weight:800}.notice-selecting[aria-pressed=true]{border-color:#2563eb}.notice-selecting[aria-pressed=true] .notice-check{background:#2563eb;color:white;border-color:#2563eb}html[data-theme=dark] .notice-manage button{background:#1e293b;color:#e2e8f0;border-color:#64748b}html[data-theme=dark] .notice-manage button.notice-danger{background:#47232e;color:#fda4af;border-color:#915164}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -852,7 +853,7 @@ html[data-theme=dark] .notice-description{color:#cbd5e1}html[data-theme=dark] .n
 <details class="help-section"><summary>8. Profiles, backup and recovery</summary><p>Profile lets you create and switch local intern workspaces. Export a separate JSON backup for each workspace. Imports affect the active workspace and may overwrite matching dates after confirmation. Recovery snapshots are local and can be downloaded. Reset All Data clears active-profile data; keep an external backup first.</p></details>
 <details class="help-section"><summary>9. Offline use and privacy</summary><p>Open online first and verify offline operation. The browser may offer Install App. The Online / Offline badge reports browser connectivity. Data is stored locally, not synced to a server. Clearing site data or changing browsers can make records unavailable. GPS is optional, device-dependent and not independent proof of attendance.</p></details>
 <details class="help-section"><summary>10. Troubleshooting</summary><p>If a recent update is missing, reopen or refresh while online. Do not clear site data before exporting a backup. If a print dialog is blocked, try the HTML export and open it in a browser. For problems with school-specific hours or documents, confirm the requirements with your supervisor or school.</p></details></div></div></div>
-    <div id="notification-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 no-print" role="dialog" aria-modal="true" aria-labelledby="notification-title"><div class="audit-shell modal-animate-in"><div class="audit-header"><div><h3 id="notification-title">Notifications</h3><p>Attendance, progress and backup reminders</p></div><button type="button" class="audit-close" onclick="closeNotifications()" aria-label="Close notifications"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div><div class="audit-body notification-body"><div class="notification-controls"><button type="button" class="p2-action" onclick="enableDeviceNotifications()">Enable device alerts</button><button type="button" class="p2-action" onclick="markNotificationsRead()">Mark all as read</button></div><p id="notification-status" class="audit-caption"></p><div id="notification-list" aria-live="polite"></div><p class="audit-caption">Reminders are checked while eClockIn is running. Background tabs may be suspended. Scheduled alerts after closing the app require a separate push service.</p></div></div></div>
+    <div id="notification-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 no-print" role="dialog" aria-modal="true" aria-labelledby="notification-title"><div class="audit-shell modal-animate-in"><div class="audit-header"><div><h3 id="notification-title">Notifications</h3><p>Attendance, progress and backup reminders</p></div><button type="button" class="audit-close" onclick="closeNotifications()" aria-label="Close notifications"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div><div class="audit-body notification-body"><div class="notification-controls"><button type="button" class="p2-action" onclick="enableDeviceNotifications()">Enable device alerts</button><button type="button" class="p2-action" onclick="markNotificationsRead()">Mark all as read</button></div><p id="notification-status" class="audit-caption"></p><div class="notice-manage"><button type="button" id="notice-select-toggle" onclick="toggleNoticeSelection()" aria-pressed="false">Select</button><button type="button" id="notice-delete-all" class="notice-danger" onclick="deleteNotices(true)">Delete all</button></div><div id="notice-selection-bar" class="notice-manage" hidden><button type="button" id="notice-select-all" onclick="selectAllNotices()">Select all</button><button type="button" id="notice-delete-selected" class="notice-danger" onclick="deleteNotices(false)" disabled>Delete selected (0)</button></div><div id="notification-list" aria-live="polite"></div><p class="audit-caption">Reminders are checked while eClockIn is running. Background tabs may be suspended. Scheduled alerts after closing the app require a separate push service.</p></div></div></div>
 <div id="audit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="audit-title">
         <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden audit-shell">
             <div class="audit-header"><div><h3 id="audit-title">Audit Logs</h3><p>Application activity on this device</p></div><button type="button" class="audit-close" onclick="closeAuditHistory()" aria-label="Close audit logs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
@@ -1596,9 +1597,9 @@ html[data-theme=dark] .notice-description{color:#cbd5e1}html[data-theme=dark] .n
             requestAnimationFrame(check);
         }
         const notificationKey=profileStorageKey('eclockin-notices-v1',ACTIVE_PROFILE_ID);
-        let noticeState={read:[],sent:[]},currentNotices=[],notificationKeyboard=false;
-        try{const n=JSON.parse(localStorage.getItem(notificationKey)||'null');if(n&&Array.isArray(n.read)&&Array.isArray(n.sent))noticeState={read:n.read.filter(x=>typeof x==='string').slice(-500),sent:n.sent.filter(x=>typeof x==='string').slice(-500)};}catch(e){}
-        function saveNoticeState(){try{localStorage.setItem(notificationKey,JSON.stringify(noticeState));}catch(e){}}
+        let noticeState={read:[],sent:[],dismissed:[]},currentNotices=[],notificationKeyboard=false,noticeSelecting=false,noticeSelection=new Set(),noticeDeleting=false;
+        try{const n=JSON.parse(localStorage.getItem(notificationKey)||'null');if(n&&Array.isArray(n.read)&&Array.isArray(n.sent))noticeState={read:n.read.filter(x=>typeof x==='string').slice(-500),sent:n.sent.filter(x=>typeof x==='string').slice(-500),dismissed:Array.isArray(n.dismissed)?n.dismissed.filter(x=>typeof x==='string'):[]};}catch(e){}
+        function saveNoticeState(){try{localStorage.setItem(notificationKey,JSON.stringify(noticeState));return true;}catch(e){return false;}}
         function collectNotices(){
             const now=new Date(),today=getTodayISO(),minute=now.getHours()*60+now.getMinutes(),items=[];
             const total=Object.values(attendanceLogs).reduce((sum,l)=>sum+calculateDailyStats(l).renderedMinutes,0);
@@ -1621,7 +1622,33 @@ html[data-theme=dark] .notice-description{color:#cbd5e1}html[data-theme=dark] .n
             if(!Number.isFinite(age)||age>=7*86400000)items.push({id:'backup-'+(productivity.lastBackup||'never'),destination:'backup',title:'Backup reminder',body:'Keep a separate JSON backup of your active workspace.'});
             return items;
         }
+        function toggleNoticeSelection(){
+            noticeSelecting=!noticeSelecting;noticeSelection.clear();renderNotifications();
+        }
+        function selectAllNotices(){
+            if(!noticeSelecting)return;
+            const allSelected=currentNotices.length>0&&currentNotices.every(n=>noticeSelection.has(n.id));
+            noticeSelection=new Set(allSelected?[]:currentNotices.map(n=>n.id));renderNotifications();
+        }
+        async function deleteNotices(all){
+            if(noticeDeleting)return;
+            const ids=currentNotices.filter(n=>all||noticeSelection.has(n.id)).map(n=>n.id);
+            if(!ids.length)return;
+            noticeDeleting=true;
+            try{
+                const ok=await confirmInApp(all?'Delete all notifications?':'Delete selected notifications?', 'Remove '+ids.length+' current notification(s)? Attendance records and settings will not be changed.',all?'Delete all':'Delete selected');
+                if(!ok)return;
+                const previous=noticeState;
+                noticeState={...noticeState,dismissed:[...new Set([...noticeState.dismissed,...ids])]};
+                if(!saveNoticeState()){noticeState=previous;showToast('Unable to save notification changes.','error');return;}
+                noticeSelecting=false;noticeSelection.clear();checkNotifications();
+                document.getElementById('notice-select-toggle').focus({preventScroll:true});
+                try{const registration=await navigator.serviceWorker?.getRegistration();if(registration){const notifications=await registration.getNotifications();for(const n of notifications)if(ids.some(id=>n.tag===ACTIVE_PROFILE_ID+'-'+id))n.close();}}catch(e){}
+                showToast('Notifications deleted.','success');
+            }finally{noticeDeleting=false;}
+        }
         function selectNotification(notice,event){
+            if(noticeSelecting){if(noticeSelection.has(notice.id))noticeSelection.delete(notice.id);else noticeSelection.add(notice.id);renderNotifications();return;}
             noticeState.read=[...new Set([...noticeState.read,notice.id])].slice(-500);
             saveNoticeState();renderNotifications();closeNotifications();
             if(notice.destination==='dtr'){openDTRModal();return;}
@@ -1638,6 +1665,15 @@ html[data-theme=dark] .notice-description{color:#cbd5e1}html[data-theme=dark] .n
         }
         function renderNotifications(){
             const list=document.getElementById('notification-list'),badge=document.getElementById('notification-count');
+            noticeSelection=new Set([...noticeSelection].filter(id=>currentNotices.some(n=>n.id===id)));
+            document.getElementById('notice-select-toggle').textContent=noticeSelecting?'Cancel':'Select';
+            document.getElementById('notice-select-toggle').setAttribute('aria-pressed',String(noticeSelecting));
+            document.getElementById('notice-select-toggle').disabled=!noticeSelecting&&!currentNotices.length;
+            document.getElementById('notice-delete-all').disabled=!currentNotices.length;
+            document.getElementById('notice-selection-bar').hidden=!noticeSelecting;
+            document.getElementById('notice-select-all').textContent=currentNotices.length&&currentNotices.every(n=>noticeSelection.has(n.id))?'Deselect all':'Select all';
+            document.getElementById('notice-select-all').disabled=!currentNotices.length;
+            const del=document.getElementById('notice-delete-selected');del.textContent='Delete selected ('+noticeSelection.size+')';del.disabled=!noticeSelection.size;
             const unread=currentNotices.filter(n=>!noticeState.read.includes(n.id)).length;
             badge.hidden=!unread;badge.textContent=unread>9?'9+':String(unread);
             document.getElementById('notification-open').setAttribute('aria-label','Notifications'+(unread?' ('+unread+' unread)':''));
@@ -1651,6 +1687,11 @@ html[data-theme=dark] .notice-description{color:#cbd5e1}html[data-theme=dark] .n
                 const body=document.createElement('span');body.className='notice-description';body.textContent=n.body;
                 const action=document.createElement('span');action.className='notice-destination';action.textContent=({dtr:'Open DTR preview',backup:'Open backup settings',logbook:'Open logbook',punch:'Open time punch'})[n.destination];
                 row.append(title,body,action);
+                if(noticeSelecting){
+                    const selected=noticeSelection.has(n.id);
+                    row.classList.add('notice-selecting');row.setAttribute('aria-pressed',String(selected));
+                    const check=document.createElement('span');check.className='notice-check';check.setAttribute('aria-hidden','true');check.textContent=selected?'✓':'';row.prepend(check);
+                }
                 if(!noticeState.read.includes(n.id)){const dot=document.createElement('span');dot.className='notice-unread';dot.setAttribute('aria-label','Unread');row.append(dot);}
                 row.addEventListener('click',event=>selectNotification(n,event));list.append(row);
             }
@@ -1662,13 +1703,13 @@ html[data-theme=dark] .notice-description{color:#cbd5e1}html[data-theme=dark] .n
             sendingNotices.add(n.id);
             try{
                 const registration=await navigator.serviceWorker?.getRegistration();
-                if(!registration?.active)return;
+                if(!registration?.active||noticeState.dismissed.includes(n.id))return;
                 await registration.showNotification('eClockIn — '+n.title,{body:'Open eClockIn to review your reminder.',icon:'./icon.svg',tag:ACTIVE_PROFILE_ID+'-'+n.id,data:{url:'./?notifications=1'}});
                 noticeState.sent.push(n.id);noticeState.sent=noticeState.sent.slice(-500);saveNoticeState();
             }catch(e){}finally{sendingNotices.delete(n.id);}
         }
         function checkNotifications(){
-            currentNotices=collectNotices();renderNotifications();
+            currentNotices=collectNotices().filter(n=>!noticeState.dismissed.includes(n.id));renderNotifications();
             for(const n of currentNotices)sendDeviceNotice(n);
         }
         async function enableDeviceNotifications(){
@@ -1685,12 +1726,13 @@ html[data-theme=dark] .notice-description{color:#cbd5e1}html[data-theme=dark] .n
         function closeNotifications(){
             const modal=document.getElementById('notification-modal');if(modal.contains(document.activeElement))document.activeElement.blur();
             modal.classList.add('hidden');document.body.classList.remove('p2-modal-open');
+            noticeSelecting=false;noticeSelection.clear();
             if(notificationKeyboard)document.getElementById('notification-open').focus({preventScroll:true});else document.getElementById('notification-open').blur();
         }
         function initNotifications(){
             checkNotifications();setInterval(checkNotifications,30000);
             document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNotifications();});
-            document.addEventListener('keydown',e=>{const modal=document.getElementById('notification-modal');if(modal.classList.contains('hidden'))return;if(e.key==='Escape'){e.preventDefault();closeNotifications();}if(e.key==='Tab'){const buttons=[...modal.querySelectorAll('button')];if(e.shiftKey&&document.activeElement===buttons[0]){e.preventDefault();buttons.at(-1).focus();}else if(!e.shiftKey&&document.activeElement===buttons.at(-1)){e.preventDefault();buttons[0].focus();}}});
+            document.addEventListener('keydown',e=>{const modal=document.getElementById('notification-modal');if(modal.classList.contains('hidden')||!document.getElementById('transfer-confirm-modal').classList.contains('hidden'))return;if(e.key==='Escape'){e.preventDefault();closeNotifications();}if(e.key==='Tab'){const buttons=[...modal.querySelectorAll('button')].filter(b=>!b.disabled&&b.getClientRects().length);if(e.shiftKey&&document.activeElement===buttons[0]){e.preventDefault();buttons.at(-1).focus();}else if(!e.shiftKey&&document.activeElement===buttons.at(-1)){e.preventDefault();buttons[0].focus();}}});
             if(new URLSearchParams(location.search).get('notifications')==='1')openNotifications();
             navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='OPEN_NOTIFICATIONS')openNotifications();});
         }
@@ -3370,7 +3412,8 @@ html[data-theme=dark] .notice-description{color:#cbd5e1}html[data-theme=dark] .n
             const modal = document.getElementById('transfer-confirm-modal');
             if (modal.contains(document.activeElement)) document.activeElement.blur();
             modal.classList.add('hidden');
-            if(activePlannerPage) document.getElementById(activePlannerPage+'-dialog').querySelector('.p2-close').focus({preventScroll:true});
+            if(!document.getElementById('notification-modal').classList.contains('hidden'))document.getElementById('notice-select-toggle').focus({preventScroll:true});
+            else if(activePlannerPage) document.getElementById(activePlannerPage+'-dialog').querySelector('.p2-close').focus({preventScroll:true});
             else if(!document.getElementById('reports-modal').classList.contains('hidden'))document.getElementById('reports-modal').querySelector('.report-export').focus({preventScroll:true});
         }
 
