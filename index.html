@@ -2368,7 +2368,11 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             productivity.exceptions={...old,[date]:{kind:document.getElementById('p2-kind').value,note:document.getElementById('p2-note').value}};
             if(!saveProductivity()){productivity.exceptions=old;return;}
             logAppEvent('Calendar',old[date]?'Updated exception':'Added exception',date);
+            const note=document.getElementById('p2-note');
+            note.value='';
+            syncClearTextFields();
             refreshUI();
+            showToast('Calendar exception saved.','success');
         }
 
         function renderProductivity() {
