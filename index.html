@@ -477,6 +477,14 @@ html[data-theme=dark] .help-section a{color:#93c5fd}
 html[data-theme=dark] .help-lead{color:#cbd5e1}
 .header-menu-wrap{display:flex;align-items:center;gap:6px}.notification-trigger{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;border:1px solid #ffffff33;border-radius:10px;background:#ffffff1a;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}.notification-trigger:focus-visible{outline:2px solid #93c5fd;outline-offset:2px}#notification-count{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 3px;border-radius:12px;background:#dc2626;color:white;font-size:10px;font-weight:800;line-height:17px;text-align:center}#notification-count[hidden]{display:none!important}@media(min-width:1024px){.notification-trigger:is(:hover,:focus-visible)::after{content:attr(data-tooltip);position:absolute;top:calc(100% + 8px);right:0;background:#1e293b;color:white;border:1px solid #64748b;border-radius:6px;white-space:nowrap;padding:7px 10px;font-size:12px;z-index:50;pointer-events:none}}
 .notification-controls{display:flex;flex-wrap:wrap;gap:8px}.notification-controls button{flex:1;min-height:44px}.notice-row{position:relative;padding:14px 26px 14px 12px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:8px;background:#f8fafc;color:#0f172a}.notice-row strong{font-size:14px}.notice-row p{font-size:12px;margin:5px 0 0;color:#475569}.notice-unread{position:absolute;right:12px;top:17px;width:8px;height:8px;background:#2563eb;border-radius:50%}html[data-theme=dark] .notice-row{background:#1e293b;color:#f1f5f9;border-color:#475569}html[data-theme=dark] .notice-row p{color:#cbd5e1}
+button.notice-action{display:block;width:100%;text-align:left;min-height:44px;cursor:pointer;touch-action:manipulation}
+.notice-description,.notice-destination{display:block;font-size:12px;margin-top:5px;line-height:1.5}
+.notice-description{color:#475569}.notice-destination{color:#1d4ed8;font-weight:700}
+.notice-action:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+@media(hover:hover){.notice-action:hover{border-color:#2563eb;background:#eff6ff}}
+html[data-theme=dark] .notice-description{color:#cbd5e1}html[data-theme=dark] .notice-destination{color:#93c5fd}
+@media(hover:hover){html[data-theme=dark] .notice-action:hover{background:#334155;border-color:#93c5fd}}
+@media(min-width:1024px){.dashboard-step{scroll-margin-top:calc(var(--app-header-height,88px) + 12px)}}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -949,7 +957,7 @@ html[data-theme=dark] .help-lead{color:#cbd5e1}
                 <label class="p2-field">Appearance<select id="app-theme" onchange="setAppTheme(this.value)"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System default</option></select></label>
                 <div class="sound-setting"><div><strong>Sound effects</strong><p>Play a chime when a time punch is recorded.</p></div><button type="button" id="sound-toggle-btn" class="sound-switch" role="switch" aria-label="Time punch sound effects" aria-checked="true" onclick="toggleSoundEffects()"><span class="sound-track" aria-hidden="true"></span><span id="sound-toggle-label" aria-hidden="true">On</span></button></div>
                 <!-- Transfer / Sync Data Across Devices -->
-                <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-4 space-y-3">
+                <div id="settings-backup-section" class="bg-slate-50 border-2 border-slate-200 rounded-xl p-4 space-y-3">
                     <div>
                         <div class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Backup &amp; Transfer to Another Device</div>
                         <p class="text-[11px] text-slate-600 mt-0.5">Save a backup file to send via Messenger/Drive/Email, or load a backup file from your phone or PC.</p>
@@ -1595,12 +1603,12 @@ html[data-theme=dark] .help-lead{color:#cbd5e1}
             const now=new Date(),today=getTodayISO(),minute=now.getHours()*60+now.getMinutes(),items=[];
             const total=Object.values(attendanceLogs).reduce((sum,l)=>sum+calculateDailyStats(l).renderedMinutes,0);
             const target=(Number(internProfile.targetHours)||486)*60;
-            if(total>=target)items.push({id:'complete-'+target,title:'OJT hours completed',body:'Your required credited hours have been reached. Review your final DTR.'});
+            if(total>=target)items.push({id:'complete-'+target,destination:'dtr',title:'OJT hours completed',body:'Your required credited hours have been reached. Review your final DTR.'});
             const plan=scheduleForDate(today,true),log=attendanceLogs[today]||{};
             if(total<target&&plan&&!productivity.exceptions[today]){
                 for(const [key,label] of [['amIn','Morning In'],['amOut','Lunch Out'],['pmIn','Afternoon In'],['pmOut','Afternoon Out']]){
                     const due=timeToMinutes(plan[key]);
-                    if(due!==null&&minute>=due&&minute<due+30&&!log[key])items.push({id:today+'-'+key,title:label+' reminder',body:'Your scheduled time has arrived. Record your actual attendance when appropriate.'});
+                    if(due!==null&&minute>=due&&minute<due+30&&!log[key])items.push({id:today+'-'+key,destination:'punch',title:label+' reminder',body:'Your scheduled time has arrived. Record your actual attendance when appropriate.'});
                 }
             }
             const incomplete=Object.values(attendanceLogs).filter(l=>{
@@ -1608,10 +1616,25 @@ html[data-theme=dark] .help-lead{color:#cbd5e1}
                 const p=scheduleForDate(l.date,true);
                 return p&&[['amIn','amOut'],['pmIn','pmOut']].some(([a,b])=>p[a]&&p[b]&&(!l[a]||!l[b])&&(l.date<today||minute>=timeToMinutes(p[b])));
             }).length;
-            if(incomplete)items.push({id:'review-'+today+'-'+incomplete,title:'Attendance review',body:incomplete+' record(s) need review. Open Logbook to check them.'});
+            if(incomplete)items.push({id:'review-'+today+'-'+incomplete,destination:'logbook',title:'Attendance review',body:incomplete+' record(s) need review. Open Logbook to check them.'});
             const age=Date.now()-Date.parse(productivity.lastBackup);
-            if(!Number.isFinite(age)||age>=7*86400000)items.push({id:'backup-'+(productivity.lastBackup||'never'),title:'Backup reminder',body:'Keep a separate JSON backup of your active workspace.'});
+            if(!Number.isFinite(age)||age>=7*86400000)items.push({id:'backup-'+(productivity.lastBackup||'never'),destination:'backup',title:'Backup reminder',body:'Keep a separate JSON backup of your active workspace.'});
             return items;
+        }
+        function selectNotification(notice,event){
+            noticeState.read=[...new Set([...noticeState.read,notice.id])].slice(-500);
+            saveNoticeState();renderNotifications();closeNotifications();
+            if(notice.destination==='dtr'){openDTRModal();return;}
+            if(notice.destination==='backup'){
+                openSettingsModal();
+                const section=document.getElementById('settings-backup-section');
+                requestAnimationFrame(()=>{section.scrollIntoView({block:'start'});section.querySelector('button')?.focus({preventScroll:true});});
+                return;
+            }
+            const step=notice.destination==='logbook'?3:1;
+            switchDashboardStep(step,false);
+            const section=document.getElementById('dashboard-step-'+step);
+            requestAnimationFrame(()=>{section.scrollIntoView({block:'start',behavior:'auto'});if(event?.detail===0){section.setAttribute('tabindex','-1');section.focus({preventScroll:true});}});
         }
         function renderNotifications(){
             const list=document.getElementById('notification-list'),badge=document.getElementById('notification-count');
@@ -1619,9 +1642,19 @@ html[data-theme=dark] .help-lead{color:#cbd5e1}
             badge.hidden=!unread;badge.textContent=unread>9?'9+':String(unread);
             document.getElementById('notification-open').setAttribute('aria-label','Notifications'+(unread?' ('+unread+' unread)':''));
             document.getElementById('notification-status').textContent=typeof Notification==='undefined'?'Device alerts are not supported in this browser.':Notification.permission==='granted'?'Device alerts enabled while the app is running.':Notification.permission==='denied'?'Device alerts blocked. Allow notifications in browser settings.':'Device alerts are optional. Enable them to receive system notifications.';
+            const focusedId=list.contains(document.activeElement)?document.activeElement.dataset.noticeId:null;
             list.replaceChildren();
             if(!currentNotices.length){const p=document.createElement('p');p.className='audit-caption';p.textContent='No current reminders.';list.append(p);}
-            for(const n of currentNotices){const row=document.createElement('div');row.className='notice-row';const title=document.createElement('strong');title.textContent=n.title;const body=document.createElement('p');body.textContent=n.body;row.append(title,body);if(!noticeState.read.includes(n.id)){const dot=document.createElement('span');dot.className='notice-unread';dot.setAttribute('aria-label','Unread');row.append(dot);}list.append(row);}
+            for(const n of currentNotices){
+                const row=document.createElement('button');row.type='button';row.className='notice-row notice-action';row.dataset.noticeId=n.id;
+                const title=document.createElement('strong');title.textContent=n.title;
+                const body=document.createElement('span');body.className='notice-description';body.textContent=n.body;
+                const action=document.createElement('span');action.className='notice-destination';action.textContent=({dtr:'Open DTR preview',backup:'Open backup settings',logbook:'Open logbook',punch:'Open time punch'})[n.destination]+' →';
+                row.append(title,body,action);
+                if(!noticeState.read.includes(n.id)){const dot=document.createElement('span');dot.className='notice-unread';dot.setAttribute('aria-label','Unread');row.append(dot);}
+                row.addEventListener('click',event=>selectNotification(n,event));list.append(row);
+            }
+            if(focusedId){const next=[...list.querySelectorAll('button')].find(b=>b.dataset.noticeId===focusedId);if(next)next.focus({preventScroll:true});}
         }
         let sendingNotices=new Set();
         async function sendDeviceNotice(n){
