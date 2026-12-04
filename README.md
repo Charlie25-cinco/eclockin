@@ -132,6 +132,10 @@ The DTR preview uses a compact options panel, fit-width/actual-size viewing, scr
 
 The About and User Manual buttons open independent, offline-capable modals. About credits Charlie Cinco as developer and lists cincocharlie25@gmail.com as the contact for feedback, suggestions and bug reports. The manual covers setup, attendance, scheduling, reporting, DTR exports, settings, backups and troubleshooting. Sound is now a persistent switch in Settings.
 
+## Notifications
+
+The bell opens current reminders for the active profile. Optional device alerts require browser permission and an active service worker. Reminders are evaluated while the page is running; background tabs can be throttled or suspended. Closing the app stops local scheduling. Reliable closed-app delivery requires Web Push infrastructure, which is not included. Clicking an existing system notification opens the notification center. No attendance content is included in the system notification body. Notification read and delivery markers are local to each workspace.
+
 ## Automated tests
 
 Run `node --test tests/regression.test.cjs` with Node.js 22. GitHub Actions runs regression checks on pushes and pull requests; the Pages workflow also runs them before deploying. These tests do not replace browser testing of offline behavior, GPS, installation and printing.

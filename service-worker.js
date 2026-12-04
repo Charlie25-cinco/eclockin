@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ojt-dtr-pwa-v5';
+const CACHE_NAME = 'ojt-dtr-pwa-v6';
 const APP_SHELL = new URL('./', self.registration.scope).href;
 const INDEX = new URL('index.html', self.registration.scope).href;
 
@@ -45,3 +45,5 @@ self.addEventListener('fetch', event => {
         return response;
     })());
 });
+
+self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil((async()=>{const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});const existing=windows.find(c=>c.url.startsWith(self.registration.scope));if(existing){await existing.focus();existing.postMessage({type:'OPEN_NOTIFICATIONS'});return;}await self.clients.openWindow(new URL('./?notifications=1',self.registration.scope).href);})());});
