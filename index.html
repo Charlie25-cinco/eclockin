@@ -277,6 +277,8 @@ body.p2-modal-open{overflow:hidden}
 #transfer-confirm-modal{z-index:70} #transfer-confirm-modal.hidden{display:none!important}
 .p2-list-row .p2-remove-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;padding:0;color:#b91c1c;background:#fff;border:1px solid #fecaca;border-radius:8px}.p2-list-row .p2-remove-icon:hover{background:#fef2f2}.p2-list-row .p2-remove-icon svg{flex-shrink:0}
 .clear-text-wrap{position:relative;display:block;min-width:0;width:100%}.clear-text-wrap.clear-flex{flex:1;width:auto}.clear-text-wrap>input,.clear-text-wrap>textarea{width:100%;padding-right:42px!important}.clear-text-btn{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:#64748b;cursor:pointer}.clear-text-wrap:has(textarea) .clear-text-btn{top:6px;transform:none}.clear-text-btn[hidden]{display:none!important}.clear-text-btn:focus-visible{outline:2px solid #2563eb;outline-offset:1px}@media(hover:hover){.clear-text-btn:hover{background:#e2e8f0;color:#0f172a}}
+#audit-open{background:rgba(255,255,255,.1);-webkit-tap-highlight-color:transparent}#audit-open:focus:not(:focus-visible){outline:none;box-shadow:none}@media(hover:hover) and (pointer:fine){#audit-open:hover{background:rgba(255,255,255,.2)}}
+.audit-shell{display:flex;flex-direction:column;width:100%;max-width:42rem;max-height:92vh;max-height:92dvh;background:white;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px #0b1f3a55}.audit-header{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0b1f3a;color:white;padding:16px 20px;flex-shrink:0}.audit-header h3{margin:0;font-size:16px;font-weight:800}.audit-header p{margin:4px 0 0;color:#cbd5e1;font-size:12px}.audit-close{background:transparent;color:#cbd5e1;border:0;padding:8px;border-radius:8px;min-width:40px;min-height:40px}.audit-body{padding:16px;overflow-y:auto;min-height:0}.audit-caption{font-size:12px;color:#64748b;margin:12px 0}.audit-event{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border:1px solid #e2e8f0;border-radius:10px;padding:12px}.audit-event strong{display:block;font-size:13px;color:#0f172a}.audit-event small{display:block;color:#64748b;font-size:11px;margin-top:3px}.audit-category{font-size:11px;font-weight:700;color:#334155;background:#f1f5f9;padding:4px 7px;border-radius:6px;flex-shrink:0}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -324,6 +326,7 @@ body.p2-modal-open{overflow:hidden}
                     <span>Install App</span>
                 </button>
                 <button id="p2-open" type="button" onclick="openPlanner(event)" aria-haspopup="dialog" aria-label="Open planner" title="OJT Calendar &amp; Productivity" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-white/10 text-white border border-white/15 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2m4 0h2m-8 4h2"/></svg></button>
+                <button id="audit-open" type="button" onclick="openAuditHistory(event)" aria-haspopup="dialog" aria-label="Open audit history" title="Audit history" class="min-h-[40px] inline-flex items-center justify-center bg-white/10 text-white border border-white/15 px-3 py-2 rounded-xl cursor-pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 9 9M3 12V5m0 7h7M12 7v5l3 2"/></svg></button>
                 <button onclick="openProfileModal()" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer">
                     <i data-lucide="user-cog" class="w-4 h-4 text-amber-300"></i>
                     <span>My Info</span>
@@ -607,7 +610,6 @@ body.p2-modal-open{overflow:hidden}
     <nav class="p2-tabs" aria-label="Productivity management">
       <button type="button" data-p2-tab="schedule" aria-pressed="true" aria-controls="p2-panel-schedule" onclick="switchProductivityTab('schedule')">Work schedule</button>
       <button type="button" data-p2-tab="exceptions" aria-pressed="false" aria-controls="p2-panel-exceptions" onclick="switchProductivityTab('exceptions')">Calendar exceptions</button>
-      <button type="button" data-p2-tab="audit" aria-pressed="false" aria-controls="p2-panel-audit" onclick="switchProductivityTab('audit')">Audit history</button>
     </nav>
     <div id="p2-panel-schedule" class="p2-panel">
       <div class="p2-panel-heading"><div><h3>Weekly work schedule</h3><p>Set your usual morning and afternoon hours. Leave both times blank for a session you do not work.</p></div><label class="p2-field">Effective from<input id="p2-effective" type="date"></label></div>
@@ -619,7 +621,6 @@ body.p2-modal-open{overflow:hidden}
       <div class="p2-exception-form"><label class="p2-field">Date<input id="p2-date" type="date"></label><label class="p2-field">Reason<select id="p2-kind"><option>Holiday</option><option>Absence</option><option>Approved leave</option><option>Suspension</option></select></label><label class="p2-field">Note (optional)<input id="p2-note" maxlength="120" placeholder="e.g. Office closed"></label><button type="button" class="p2-action" onclick="saveCalendarException()">Save date</button></div>
       <h4>Saved exceptions</h4><div id="p2-exceptions" class="p2-list"></div>
     </div>
-    <div id="p2-panel-audit" class="p2-panel" hidden><h3>Attendance activity</h3><p>Recent changes to your attendance records. Stored locally; not a tamper-proof record.</p><div id="p2-audit" class="p2-list p2-audit"></div></div>
   </div>
 </div></div>
 
@@ -627,6 +628,12 @@ body.p2-modal-open{overflow:hidden}
     <!-- =========================================================================
          MODAL 1: MY INTERN & LGU OFFICE INFO
          ========================================================================= -->
+    <div id="audit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="audit-title">
+        <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden audit-shell">
+            <div class="audit-header"><div><h3 id="audit-title">Audit History</h3><p>Application activity on this device</p></div><button type="button" class="audit-close" onclick="closeAuditHistory()" aria-label="Close audit history"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
+            <div class="audit-body"><label class="p2-field">Filter activity<select id="audit-filter" onchange="renderAuditHistory()"><option value="All">All activity</option><option>Attendance</option><option>Profile</option><option>Calendar</option><option>Schedule</option><option>Backup</option><option>System</option></select></label><p id="audit-count" class="audit-caption"></p><div id="p2-audit" class="p2-list"></div><p class="audit-caption">Latest 200 events. Stored locally; not tamper-proof.</p></div>
+        </div>
+    </div>
     <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print">
         <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
             <div class="px-5 sm:px-6 py-4 bg-[#0B1F3A] text-white flex items-center justify-between shrink-0">
@@ -1343,7 +1350,54 @@ body.p2-modal-open{overflow:hidden}
                 if(!validImportDate(date)||!item||!['Holiday','Absence','Approved leave','Suspension'].includes(item.kind)||typeof item.note!=='string') throw Error('Invalid exception');
                 exceptions[date]={kind:item.kind,note:item.note.slice(0,120)};
             }
-            return {plans,exceptions,audit:Array.isArray(value.audit)?value.audit.filter(x=>x&&validImportDate(x.date)&&typeof x.at==='string'&&['Created','Modified','Deleted'].includes(x.action)).slice(0,200).map(x=>({date:x.date,at:x.at,action:x.action})):[],lastBackup:typeof value.lastBackup==='string'?value.lastBackup:''};
+            return {plans,exceptions,audit:normalizeAudit(value.audit),lastBackup:typeof value.lastBackup==='string'?value.lastBackup:''};
+        }
+
+        const auditCategories=['Attendance','Profile','Calendar','Schedule','Backup','System'];
+        function normalizeAudit(entries) {
+            if(!Array.isArray(entries))return [];
+            return entries.filter(x=>x&&validImportDate(x.date)&&typeof x.at==='string'&&Number.isFinite(Date.parse(x.at))&&typeof x.action==='string')
+                .map(x=>({date:x.date,at:x.at,action:x.action.slice(0,80),category:auditCategories.includes(x.category)?x.category:'Attendance'}))
+                .sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,200);
+        }
+        function addAuditEvent(category,action,date=getTodayISO()) {
+            productivity.audit.unshift({category,action,date,at:new Date().toISOString()});
+            productivity.audit=productivity.audit.slice(0,200);
+        }
+        function logAppEvent(category,action,date) {
+            addAuditEvent(category,action,date);
+            saveProductivity();
+        }
+        let profileAuditBaseline='';
+        let auditKeyboardOpen=false;
+        function openAuditHistory(event) {
+            auditKeyboardOpen=!!event&&event.detail===0;
+            renderAuditHistory();
+            document.getElementById('audit-modal').classList.remove('hidden');
+            document.body.classList.add('p2-modal-open');
+            document.querySelector('#audit-modal .audit-close').focus({preventScroll:true});
+        }
+        function closeAuditHistory() {
+            const modal=document.getElementById('audit-modal');
+            if(modal.contains(document.activeElement))document.activeElement.blur();
+            modal.classList.add('hidden');document.body.classList.remove('p2-modal-open');
+            const trigger=document.getElementById('audit-open');
+            if(auditKeyboardOpen)trigger.focus({preventScroll:true});else trigger.blur();
+        }
+        function renderAuditHistory() {
+            const list=document.getElementById('p2-audit');
+            const filter=document.getElementById('audit-filter').value;
+            const items=productivity.audit.filter(x=>filter==='All'||(x.category||'Attendance')===filter);
+            document.getElementById('audit-count').textContent=items.length+' event(s)';
+            list.replaceChildren();
+            if(!items.length){const empty=document.createElement('div');empty.className='p2-empty';empty.textContent='No activity recorded in this category.';list.append(empty);}
+            for(const item of items){
+                const row=document.createElement('div');row.className='audit-event';
+                const info=document.createElement('div');const title=document.createElement('strong');title.textContent=item.action+' · '+item.date;
+                const time=document.createElement('small');time.textContent=new Date(item.at).toLocaleString('en-PH');
+                const category=document.createElement('span');category.className='audit-category';category.textContent=item.category||'Attendance';
+                info.append(title,time);row.append(info,category);list.append(row);
+            }
         }
 
         function saveProductivity() {
@@ -1355,10 +1409,11 @@ body.p2-modal-open{overflow:hidden}
             for(const date of new Set([...Object.keys(auditBaseline),...Object.keys(attendanceLogs)])){
                 const before=auditBaseline[date],after=attendanceLogs[date];
                 if(JSON.stringify(before)===JSON.stringify(after)) continue;
-                productivity.audit.unshift({date,at:new Date().toISOString(),action:!before?'Created':!after?'Deleted':'Modified'});
+                addAuditEvent('Attendance',!before?'Created':!after?'Deleted':'Modified',date);
             }
             productivity.audit=productivity.audit.slice(0,200);
-            if(saveProductivity()) auditBaseline=JSON.parse(JSON.stringify(attendanceLogs));
+            if(profileAuditBaseline!==JSON.stringify(internProfile))addAuditEvent('Profile','Updated profile');
+            if(saveProductivity()){auditBaseline=JSON.parse(JSON.stringify(attendanceLogs));profileAuditBaseline=JSON.stringify(internProfile);}
         }
 
         let plannerKeyboardOpen = false;
@@ -1413,6 +1468,8 @@ body.p2-modal-open{overflow:hidden}
             });
             try {const raw=localStorage.getItem(P2_KEY);if(raw) productivity=validateProductivity(JSON.parse(raw));}catch(e){showToast('Calendar settings could not be loaded.','error');}
             auditBaseline=JSON.parse(JSON.stringify(attendanceLogs));
+            profileAuditBaseline=JSON.stringify(internProfile);
+            document.addEventListener('keydown',event=>{const modal=document.getElementById('audit-modal');if(modal.classList.contains('hidden'))return;if(event.key==='Escape'){event.preventDefault();closeAuditHistory();}if(event.key==='Tab'){const controls=[...modal.querySelectorAll('button,select')];const first=controls[0],last=controls[controls.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
             document.getElementById('p2-effective').value=getTodayISO();
             document.getElementById('p2-date').value=getTodayISO();
             const week=document.getElementById('p2-week');
@@ -1437,7 +1494,7 @@ body.p2-modal-open{overflow:hidden}
                 const next=validateProductivity({...productivity,plans:[...productivity.plans.filter(p=>p.effective!==effective),{effective,days}]});
                 if(!days.some(planMinutes)) throw Error('Set at least one working day');
                 if(!(await confirmInApp('Apply weekly schedule?', 'Existing attendance on or after '+effective+' may be recalculated.', 'Apply schedule')))return;
-                const old=productivity;productivity=next;if(!saveProductivity()){productivity=old;return;}refreshUI();showToast('Weekly schedule saved.','success');
+                const old=productivity;productivity=next;if(!saveProductivity()){productivity=old;return;}logAppEvent('Schedule','Saved weekly schedule',effective);refreshUI();showToast('Weekly schedule saved.','success');
             }catch(e){showToast('Invalid weekly schedule. Complete each time pair in order.','error');}
         }
 
@@ -1446,7 +1503,8 @@ body.p2-modal-open{overflow:hidden}
             if(!validImportDate(date)){showToast('Select a valid date.','error');return;}
             const old=productivity.exceptions;
             productivity.exceptions={...old,[date]:{kind:document.getElementById('p2-kind').value,note:document.getElementById('p2-note').value}};
-            if(!saveProductivity())productivity.exceptions=old;
+            if(!saveProductivity()){productivity.exceptions=old;return;}
+            logAppEvent('Calendar',old[date]?'Updated exception':'Added exception',date);
             refreshUI();
         }
 
@@ -1470,10 +1528,9 @@ body.p2-modal-open{overflow:hidden}
             const backup=document.getElementById('p2-backup-status');const due=!Number.isFinite(age)||age>=7*86400000;backup.textContent=due?'Backup due':'Recently requested';backup.className=due?'p2-status-warn':'p2-status-ok';
             const list=document.getElementById('p2-exceptions');list.replaceChildren();if(!Object.keys(productivity.exceptions).length){const empty=document.createElement('div');empty.className='p2-empty';empty.textContent='No calendar exceptions saved.';list.append(empty);}
             for(const [date,item] of Object.entries(productivity.exceptions).sort()){
-                const row=document.createElement('div');row.className='p2-list-row';const label=document.createElement('span');label.textContent=date+' — '+item.kind+' '+item.note;const button=document.createElement('button');button.type='button';button.setAttribute('aria-label','Remove calendar exception for '+date);button.title='Remove calendar exception';button.className='p2-remove-icon';button.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 10v6M14 10v6"/></svg>';button.onclick=async()=>{const confirmed=await confirmInApp('Remove calendar exception?', 'Remove '+item.kind+' for '+date+'? This date will follow your regular work schedule again. Existing attendance records will not be deleted.', 'Remove exception');if(!confirmed)return;const old=productivity.exceptions;productivity.exceptions={...old};delete productivity.exceptions[date];if(!saveProductivity()){productivity.exceptions=old;return;}refreshUI();showToast('Calendar exception removed.','success');};row.append(label,button);list.append(row);
+                const row=document.createElement('div');row.className='p2-list-row';const label=document.createElement('span');label.textContent=date+' — '+item.kind+' '+item.note;const button=document.createElement('button');button.type='button';button.setAttribute('aria-label','Remove calendar exception for '+date);button.title='Remove calendar exception';button.className='p2-remove-icon';button.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 10v6M14 10v6"/></svg>';button.onclick=async()=>{const confirmed=await confirmInApp('Remove calendar exception?', 'Remove '+item.kind+' for '+date+'? This date will follow your regular work schedule again. Existing attendance records will not be deleted.', 'Remove exception');if(!confirmed)return;const old=productivity.exceptions;productivity.exceptions={...old};delete productivity.exceptions[date];if(!saveProductivity()){productivity.exceptions=old;return;}logAppEvent('Calendar','Removed exception',date);refreshUI();showToast('Calendar exception removed.','success');};row.append(label,button);list.append(row);
             }
-            const audit=document.getElementById('p2-audit');audit.replaceChildren();if(!productivity.audit.length){const empty=document.createElement('div');empty.className='p2-empty';empty.textContent='No attendance changes recorded yet.';audit.append(empty);}
-            for(const item of productivity.audit){const row=document.createElement('div');row.className='p2-list-row';row.textContent=item.action+' · '+item.date+' — '+new Date(item.at).toLocaleString('en-PH');audit.append(row);}
+
         }
 
         function loadState() {
@@ -2224,6 +2281,7 @@ body.p2-modal-open{overflow:hidden}
             if (!protectBeforeChange('Before reset')) return;
             attendanceLogs = {};
             productivity = {plans:[],exceptions:{},audit:[],lastBackup:''};
+            addAuditEvent('System','Reset application data');
             internProfile = { ...DEFAULT_PROFILE };
             localStorage.removeItem(STORAGE_PROFILE_KEY);
             localStorage.removeItem(STORAGE_LOGS_KEY);
@@ -3083,6 +3141,7 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
                         document.getElementById('month-filter').value = latestYM;
                     }
                     refreshUI();
+                    logAppEvent('Backup','Imported CSV attendance');
                     showToast(`Imported ${importedCount} daily log(s) from CSV; skipped ${skipped}.`, 'success');
                 } catch (err) {
                     showToast('Failed to read CSV file. Please make sure it is a valid OJT Logbook CSV.', 'error');
@@ -3112,6 +3171,7 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
             productivity.lastBackup = new Date().toISOString();
             saveProductivity();
             renderProductivity();
+            logAppEvent('Backup','Requested JSON download');
             showToast('Full JSON backup download requested!', 'success');
         }
 
@@ -3161,6 +3221,7 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
                     saveState();
                     refreshUI();
                     closeProfileModal();
+                    logAppEvent('Backup','Restored JSON backup');
                     showToast('Backup restored successfully!', 'success');
                 } catch (err) {
                     showToast('Invalid JSON backup file. Please select a valid backup.', 'error');
