@@ -275,6 +275,7 @@
 @media(hover:none),(pointer:coarse){#p2-open:hover,#p2-open:active,#p2-open:focus{background-color:rgba(255,255,255,.1);box-shadow:none}}
 body.p2-modal-open{overflow:hidden}
 #transfer-confirm-modal{z-index:70} #transfer-confirm-modal.hidden{display:none!important}
+.p2-list-row .p2-remove-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;padding:0;color:#b91c1c;background:#fff;border:1px solid #fecaca;border-radius:8px}.p2-list-row .p2-remove-icon:hover{background:#fef2f2}.p2-list-row .p2-remove-icon svg{flex-shrink:0}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1432,7 +1433,7 @@ body.p2-modal-open{overflow:hidden}
             const backup=document.getElementById('p2-backup-status');const due=!Number.isFinite(age)||age>=7*86400000;backup.textContent=due?'Backup due':'Recently requested';backup.className=due?'p2-status-warn':'p2-status-ok';
             const list=document.getElementById('p2-exceptions');list.replaceChildren();if(!Object.keys(productivity.exceptions).length){const empty=document.createElement('div');empty.className='p2-empty';empty.textContent='No calendar exceptions saved.';list.append(empty);}
             for(const [date,item] of Object.entries(productivity.exceptions).sort()){
-                const row=document.createElement('div');row.className='p2-list-row';const label=document.createElement('span');label.textContent=date+' — '+item.kind+' '+item.note;const button=document.createElement('button');button.type='button';button.textContent='Remove';button.className='border rounded px-2';button.onclick=()=>{const old=productivity.exceptions;productivity.exceptions={...old};delete productivity.exceptions[date];if(!saveProductivity())productivity.exceptions=old;refreshUI();};row.append(label,button);list.append(row);
+                const row=document.createElement('div');row.className='p2-list-row';const label=document.createElement('span');label.textContent=date+' — '+item.kind+' '+item.note;const button=document.createElement('button');button.type='button';button.setAttribute('aria-label','Remove calendar exception for '+date);button.title='Remove calendar exception';button.className='p2-remove-icon';button.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 10v6M14 10v6"/></svg>';button.onclick=()=>{const old=productivity.exceptions;productivity.exceptions={...old};delete productivity.exceptions[date];if(!saveProductivity())productivity.exceptions=old;refreshUI();};row.append(label,button);list.append(row);
             }
             const audit=document.getElementById('p2-audit');audit.replaceChildren();if(!productivity.audit.length){const empty=document.createElement('div');empty.className='p2-empty';empty.textContent='No attendance changes recorded yet.';audit.append(empty);}
             for(const item of productivity.audit){const row=document.createElement('div');row.className='p2-list-row';row.textContent=item.action+' · '+item.date+' — '+new Date(item.at).toLocaleString('en-PH');audit.append(row);}
