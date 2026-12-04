@@ -1,6 +1,6 @@
 # eClockIn
 
-**Version 1.4.0 — Local edition**
+**Version 1.4.0 Beta — Local edition**
 
 A browser-based OJT timekeeping and attendance logbook. Designed for interns across academic programs and placement organizations, eClockIn helps student interns record daily time punches, track rendered hours, write task notes, and prepare a monthly Daily Time Record (DTR) using the Philippine Civil Service Form No. 48 layout.
 
@@ -136,7 +136,7 @@ The About and User Manual buttons open independent, offline-capable modals. Abou
 
 ## Notifications
 
-The bell opens current reminders for the active profile and displays an unread count. Scheduled missing-punch reminders appear within 30 minutes of the configured punch time, respecting work schedules and calendar exceptions. Attendance review, backup and OJT completion reminders are also available.
+The header displays v1.4.0 Beta beside the connectivity status. The bell opens current reminders and version-specific app update announcements for the active profile and displays an unread count. Tapping a release announcement marks it as read without leaving Notifications; it can also be dismissed using the deletion controls. Scheduled missing-punch reminders appear within 30 minutes of the configured punch time, respecting work schedules and calendar exceptions. Attendance review, backup and OJT completion reminders are also available.
 
 - Tap a notification to mark it as read and navigate to the appropriate section.
 - Mark all as read clears the unread count without deleting messages.
@@ -145,9 +145,9 @@ The bell opens current reminders for the active profile and displays an unread c
 
  Optional device alerts require browser permission and an active service worker. Reminders are evaluated while the page is running; background tabs can be throttled or suspended. Closing the app stops local scheduling. Reliable closed-app delivery requires Web Push infrastructure, which is not included. Clicking an existing system notification opens the notification center. No attendance content is included in the system notification body. Notification read, delivery and dismissal markers are local to each workspace.
 
-## Release notes — 1.4.0
+## Release notes — 1.4.0 Beta
 
-This local-edition update includes responsive dashboard navigation, separate Profile, Settings, Work Schedule and Calendar Exceptions, compact DTR preview controls, About, the offline User Manual and notification management. Phase 4 cloud integration remains deferred. The app version is separate from the service-worker cache version.
+This beta is not a final production release. Its release announcement appears in Notifications rather than About. This local-edition update includes responsive dashboard navigation, separate Profile, Settings, Work Schedule and Calendar Exceptions, compact DTR preview controls, About, the offline User Manual and notification management. Phase 4 cloud integration remains deferred. The app version is separate from the service-worker cache version.
 
 ## Feedback and support
 
