@@ -203,4 +203,4 @@ No license has been specified for this repository. Contact the repository owner 
 
 ### Time format
 
-Settings, Work Schedule and daily log editing use explicit 12-hour hour/minute/AM/PM controls regardless of device locale. Stored attendance and schedules retain HH:mm (24-hour) values for calculations, imports and backups. DTR columns retain their existing AM/PM-based form layout.
+Settings, Work Schedule and daily log editing use native browser time pickers with an English (US) language hint. The displayed input format depends on browser and device locale; attendance summaries use 12-hour AM/PM. Stored attendance and schedules retain HH:mm (24-hour) values for calculations, imports and backups. DTR columns retain their existing AM/PM-based form layout.
