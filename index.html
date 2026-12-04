@@ -629,6 +629,7 @@ input[data-clock12][hidden]{display:none!important}
 html[data-theme=dark] .clock12-picker{background:#1e293b;color:#f1f5f9}
 html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
 @media(max-width:480px){.clock12-editor{font-size:12px!important}.clock12-toggle{width:24px}.clock12-editor{padding-right:27px!important}}
+.saved-task-list{display:grid;gap:7px}.saved-task-row{border:1px solid #cbd5e1;border-radius:10px;padding:9px;display:grid;gap:6px;min-width:0}.saved-task-row p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.5;margin:0}.saved-task-actions{display:flex;justify-content:flex-end;gap:8px}.saved-task-action{font-size:12px;font-weight:700;padding:7px 10px;border:1px solid #cbd5e1;border-radius:7px}.saved-task-actions button:last-child{color:#b91c1c}html[data-theme=dark] .saved-task-row,html[data-theme=dark] .saved-task-action{border-color:#64748b}html[data-theme=dark] .saved-task-actions button:last-child{color:#fca5a5}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -803,6 +804,8 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
                         <textarea id="quick-today-task" rows="3" maxlength="2000" aria-label="Today’s Accomplishment Note" aria-describedby="quick-today-task-count" oninput="debouncedSaveTodayTask()" placeholder="Type what you worked on today..." class="note-autogrow w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#0B1F3A]"></textarea>
                         <div class="note-editor-footer"><p id="quick-today-task-count" class="note-count">0 words · 0 / 2,000 characters</p>
                         <button type="button" onclick="saveTodayTaskNow()" class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#0B1F3A] hover:bg-[#16335B] text-white text-xs font-bold transition cursor-pointer active:scale-95 shrink-0">Save</button></div>
+                        <p class="note-count">Draft auto-saves locally while typing. Press Save to add it to today’s accomplishments.</p>
+                        <h4 class="text-xs font-bold">Saved accomplishments</h4><div id="saved-today-tasks" class="saved-task-list"></div>
                     </div>
                 </div>
             </section>
@@ -980,7 +983,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
     <div id="about-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 no-print help-modal" role="dialog" aria-modal="true" aria-labelledby="about-title"><div class="audit-shell modal-animate-in"><div class="audit-header"><div><h3 id="about-title">About</h3><p>Application information</p></div><button type="button" class="audit-close" onclick="closeHelpModal()" aria-label="Close About"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div><div class="audit-body help-body"><div class="help-intro"><h3>eClockIn</h3><p>Work Immersion, OJT &amp; Internship Timekeeping</p><p id="about-app-version"><strong>Version 1.5.0 Beta</strong> · Local edition</p><p>A browser-based attendance and productivity tool for Work Immersion students, interns and trainees across academic programs and placement organizations. Track time punches, credited hours, work schedules and accomplishments, and prepare CSC Form No. 48-style DTRs.</p></div><div class="help-section"><h4>Developer</h4><p><strong>Charlie Cinco</strong></p><p>Developer of eClockIn</p><h4 style="margin-top:14px">Feedback &amp; Support</h4><p>For feedback, suggestions or bug reports, contact the developer by email: <a href="mailto:cincocharlie25@gmail.com">cincocharlie25@gmail.com</a>.</p><p>When reporting a problem, describe the issue and your browser or device. Do not include private attendance records, passwords or backup files.</p></div><div class="help-section"><h4>Privacy and offline use</h4><p>Records remain in browser storage on this device. No server-side account or automatic cloud synchronization is provided. Export backups regularly. Optional GPS verification depends on the device and browser.</p></div><div class="help-section"><h4>Technology and acknowledgments</h4><p>Built with HTML, CSS, JavaScript, Tailwind CSS, Lucide icons and browser APIs for storage, audio, location, downloads and offline caching.</p><p>The DTR layout is a preparation aid, not an official certification or a guarantee of acceptance by every institution. Review and obtain approval as required.</p><p>No repository license has been specified.</p></div><button type="button" class="p2-action" onclick="closeHelpModal();openHelpModal('manual')">Read User Manual</button></div></div></div>
 <div id="whats-new-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 no-print help-modal" role="dialog" aria-modal="true" aria-labelledby="whats-new-title"><div class="audit-shell modal-animate-in"><div class="audit-header"><div><h3 id="whats-new-title">What's New</h3><p>Application updates and release notes</p></div><button type="button" class="audit-close" onclick="closeHelpModal()" aria-label="Close What's New"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div><div class="audit-body help-body"><div class="help-intro"><h3>v1.5.0 Beta</h3><p>Current release · Local edition</p></div><div class="help-section"><h4>New: Seasonal themes</h4><p>Choose Default, Automatic, Christmas, Halloween, Dry season or Rainy season in Settings, preview the changes live, then click Save Settings to keep the selection. The selected theme changes the app colors, mixed repeating background decorations, left-corner header and modal ornaments, decorative bottom borders, logo, browser favicon, installation manifest icon, notification icon and optional click/tap particle effects. Light/Dark/System and printed DTR formatting are unchanged. Automatic mode uses Philippine calendar dates; seasonal installation icons are offered, but existing launcher icons may remain unchanged.</p></div><div class="help-section"><h4>Notifications</h4><p>Scheduled attendance, incomplete-record, backup and completion reminders; unread counts; direct navigation; mark-as-read; and confirmed deletion of selected or all current messages.</p></div><div class="help-section"><h4>Interface and navigation</h4><p>Responsive dashboard steps, dedicated Profile, Settings, Work Schedule and Calendar Exceptions dialogs, separate About and User Manual, and a visible beta version beside connectivity status.</p></div><div class="help-section"><h4>Daily Time Record</h4><p>Compact preview options, fit-width and actual-size views, persistent export controls, and HTML, Word-compatible and print/PDF output.</p></div><div class="help-section"><h4>Beta limitations</h4><p>Device alerts require browser permission and an active service worker. Reliable scheduled notifications when the app is closed and cloud synchronization are not yet available. Keep independent backups.</p></div></div></div></div>
 <div id="manual-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 no-print help-modal" role="dialog" aria-modal="true" aria-labelledby="manual-title"><div class="audit-shell modal-animate-in"><div class="audit-header"><div><h3 id="manual-title">User Manual</h3><p>Learn how to use eClockIn</p></div><button type="button" class="audit-close" onclick="closeHelpModal()" aria-label="Close User Manual"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div><div class="audit-body help-body"><p class="help-lead">Version 1.5.0 Beta · Select a topic to expand its instructions. This guide is available offline once the app is cached. On desktop, hover over header icons to see their names. On mobile and tablet, open the hamburger menu; the notification bell remains beside it.</p><details class="help-section" open><summary>1. Getting started</summary><p>Open Profile, select or create an intern workspace, enter your name, school, course, host organization, department, supervisor and required hours. Supervisor titles are optional. Save Profile. In Settings, configure regular work hours using your device's native time picker and optional workplace verification.</p></details>
-<details class="help-section"><summary>2. Daily Time Punch</summary><p>Confirm Morning In, Lunch Out, Afternoon In and Afternoon Out as they occur. Choose SHS Work Immersion, College OJT / Internship / Practicum, or Other Practical Training in Profile. Enter the applicable grade/year level, program, partner organization and school-approved target hours. Existing College OJT and Internship profiles and legacy backups use the combined college category without changing their target, grade/year level, attendance or other records. Enter accomplishments in the expanding daily notes field (up to 2,000 characters for new notes). The word and character counters update as you type. Longer existing notes are retained and can be shortened; quick task chips respect the limit. The Add/Edit Log field uses the same limit. Notes auto-save after typing or can be saved manually. Time punches use your device clock. Review incomplete or incorrect entries in the Logbook.</p></details>
+<details class="help-section"><summary>2. Daily Time Punch</summary><p>Confirm Morning In, Lunch Out, Afternoon In and Afternoon Out as they occur. Choose SHS Work Immersion, College OJT / Internship / Practicum, or Other Practical Training in Profile. Enter the applicable grade/year level, program, partner organization and school-approved target hours. Existing College OJT and Internship profiles and legacy backups use the combined college category without changing their target, grade/year level, attendance or other records. Enter accomplishments in the expanding daily notes field (up to 2,000 characters for new notes). The word and character counters update as you type. Longer existing notes are retained and can be shortened; quick task chips respect the limit. The Add/Edit Log field uses the same limit. The composer draft auto-saves locally after typing. Press Save to append the accomplishment and clear the composer. Saved entries below can be edited or deleted individually. The 2,000-character limit applies to the combined daily text. Time punches use your device clock. Review incomplete or incorrect entries in the Logbook.</p></details>
 <details class="help-section"><summary>3. Progress and Logbook</summary><p>Step 2 shows credited hours, remaining hours and estimated completion. Step 3 lets you filter records by month, add or edit entries, delete records and batch-fill workdays. Only retain entries that match actual attendance. On mobile and tablet, use the sticky step selector to switch sections.</p></details>
 <details class="help-section"><summary>4. Work Schedule and Calendar Exceptions</summary><p>Open Work Schedule to set your weekly sessions and effective date using your device's native time picker. Leave both times blank for a session you do not work. In Calendar Exceptions, add holidays, absences, approved leave or suspensions. Exceptions affect forecasts and batch fill, not the existence of saved punches. The credited time calculation has an eight-hour daily cap.</p></details>
 <details class="help-section"><summary>5. Reports and Audit Logs</summary><p>Reports & Analytics shows weekly or monthly credited time and accomplishment notes, with printable HTML export. Audit Logs records recent application activity in categories. It retains up to 200 events per workspace and is not tamper-proof.</p></details>
@@ -1777,7 +1780,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             select.value=ACTIVE_PROFILE_ID;document.getElementById('new-profile-name').value='';
         }
         function flushProfileBeforeSwitch(){
-            if(quickTaskTimer!==null){clearTimeout(quickTaskTimer);quickTaskTimer=null;if(saveTodayTaskNow(true)===false)return false;}
+            if(!persistQuickDraft())return false;
             return saveState();
         }
         function activateProfile(id,registry){
@@ -2769,6 +2772,8 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
         }
 
         const NOTE_CHARACTER_LIMIT=2000;
+        let quickEditIndex=null,quickDraftDate=null;
+        const quickDraftKey=STORAGE_LOGS_KEY+'-note-draft';
         function noteLimitForSaved(saved){
             return Math.max(NOTE_CHARACTER_LIMIT,String(saved||'').length);
         }
@@ -2782,9 +2787,11 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             if(!field)return;
             const counter=document.getElementById(field.id+'-count');
             const length=field.value.length;
+            const isQuick=field.id==='quick-today-task';
+            if(isQuick){const entries=todayTaskEntries();const used=entries.join('\n').length;const combined=composeTaskEntries(entries,field.value,quickEditIndex).join('\n').length;const remaining=Math.max(0,NOTE_CHARACTER_LIMIT-used);if(counter){counter.textContent=noteWordCount(field.value)+' words · '+combined.toLocaleString('en-US')+' / 2,000 daily characters'+(combined>NOTE_CHARACTER_LIMIT?' · Existing long note: shorten to add more':combined===NOTE_CHARACTER_LIMIT?' · Limit reached':combined>=1800?' · Near limit':'');counter.dataset.limit=combined>NOTE_CHARACTER_LIMIT?'legacy':combined===NOTE_CHARACTER_LIMIT?'full':combined>=1800?'near':'normal';}field.maxLength=Math.max(field.value.length,quickEditIndex===null?Math.max(0,remaining-(entries.length?1:0)):Math.max(0,noteLimitForSaved(entries.join('\n'))-composeTaskEntries(entries,'',quickEditIndex).join('\n').length-(entries.length>1?1:0)));}
             // Older long notes are preserved, but further growth is not permitted.
-            if(field.maxLength>NOTE_CHARACTER_LIMIT)field.maxLength=Math.max(NOTE_CHARACTER_LIMIT,Math.min(field.maxLength,length));
-            if(counter){
+            if(!isQuick&&field.maxLength>NOTE_CHARACTER_LIMIT)field.maxLength=Math.max(NOTE_CHARACTER_LIMIT,Math.min(field.maxLength,length));
+            if(counter&&!isQuick){
                 const words=noteWordCount(field.value);
                 counter.textContent=words+' '+(words===1?'word':'words')+' · '+length.toLocaleString('en-US')+' / 2,000 characters'+(length>NOTE_CHARACTER_LIMIT?' · Existing long note: shorten to add more':length===NOTE_CHARACTER_LIMIT?' · Limit reached':length>=1800?' · Near limit':'');
                 counter.dataset.limit=length>NOTE_CHARACTER_LIMIT?'legacy':length>=NOTE_CHARACTER_LIMIT?'full':length>=1800?'near':'normal';
@@ -2805,67 +2812,104 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             const fields=['quick-today-task','entry-tasks'].map(id=>document.getElementById(id));
             for(const field of fields)field.addEventListener('input',()=>updateNoteEditor(field));
             window.addEventListener('resize',()=>fields.forEach(updateNoteEditor));
+            window.addEventListener('pagehide',()=>{if(quickDraftDate)persistQuickDraft();});
+            document.addEventListener('visibilitychange',()=>{if(document.hidden&&quickDraftDate)persistQuickDraft();});
         }
-        function syncTodayQuickTaskInput() {
-            const input = document.getElementById('quick-today-task');
-            if (!input) return;
-            const todayLog = attendanceLogs[getTodayISO()];
-            if (document.activeElement !== input) {
-                loadNoteEditor(input,(todayLog && todayLog.tasks) || '');
-            } else {
-                updateNoteEditor(input);
+        // Store the structured entries alongside the existing combined tasks string.
+        // Older notes and imported plain text are kept as one entry, without splitting their content.
+        function taskEntries(log){
+            if(!log?.tasks)return [];
+            if(Array.isArray(log.taskEntries)&&log.taskEntries.every(x=>typeof x==='string'&&x.trim())&&log.taskEntries.join('\n')===log.tasks)return log.taskEntries.slice();
+            return [log.tasks];
+        }
+        function composeTaskEntries(entries,draft,index=null){
+            const next=entries.slice(),value=String(draft||'').trim();
+            if(index===null){if(value)next.push(value);}
+            else if(index>=0&&index<next.length&&value)next[index]=value;
+            return next;
+        }
+        function todayTaskEntries(){return taskEntries(attendanceLogs[getTodayISO()]);}
+        function persistQuickDraft(){
+            clearTimeout(quickTaskTimer);quickTaskTimer=null;
+            const input=document.getElementById('quick-today-task');
+            try{
+                if(input.value||quickEditIndex!==null)localStorage.setItem(quickDraftKey,JSON.stringify({date:quickDraftDate||getTodayISO(),text:input.value,index:quickEditIndex,original:quickEditIndex===null?null:todayTaskEntries()[quickEditIndex]}));
+                else localStorage.removeItem(quickDraftKey);
+                return true;
+            }catch(e){showToast('Unable to save note draft locally.','error');return false;}
+        }
+        function resetQuickComposer(){
+            clearTimeout(quickTaskTimer);quickTaskTimer=null;quickEditIndex=null;
+            const input=document.getElementById('quick-today-task');
+            input.value='';quickDraftDate=getTodayISO();persistQuickDraft();updateNoteEditor(input);
+        }
+        function renderSavedTodayTasks(){
+            const list=document.getElementById('saved-today-tasks'),entries=todayTaskEntries();
+            list.replaceChildren();
+            const save=document.querySelector('.note-editor-footer button');
+            save.textContent=quickEditIndex===null?'Save':'Save edit';
+            if(quickEditIndex!==null){const cancel=document.createElement('button');cancel.type='button';cancel.className='saved-task-action';cancel.textContent='Cancel edit';cancel.onclick=()=>{resetQuickComposer();renderSavedTodayTasks();};list.append(cancel);}
+            if(!entries.length){const empty=document.createElement('p');empty.className='note-count';empty.textContent='No accomplishments saved today.';list.append(empty);return;}
+            entries.forEach((value,index)=>{
+                const row=document.createElement('div');row.className='saved-task-row';
+                const text=document.createElement('p');text.textContent=value;
+                const actions=document.createElement('div');actions.className='saved-task-actions';
+                for(const [label,fn] of [['Edit',()=>editTodayTask(index)],['Delete',()=>deleteTodayTask(index)]]){
+                    const button=document.createElement('button');button.type='button';button.className='saved-task-action';button.textContent=label;button.setAttribute('aria-label',label+' accomplishment '+(index+1));button.onclick=fn;actions.append(button);
+                }
+                row.append(text,actions);list.append(row);
+            });
+        }
+        function syncTodayQuickTaskInput(){
+            const input=document.getElementById('quick-today-task'),today=getTodayISO();
+            if(quickDraftDate!==today){
+                quickDraftDate=today;quickEditIndex=null;input.value='';
+                try{const draft=JSON.parse(localStorage.getItem(quickDraftKey)||'null');if(draft?.date===today&&typeof draft.text==='string'){input.value=draft.text;if(Number.isInteger(draft.index)&&todayTaskEntries()[draft.index]===draft.original)quickEditIndex=draft.index;}}catch(e){}
             }
+            updateNoteEditor(input);renderSavedTodayTasks();
         }
-
-        function appendQuickTaskChip(text) {
-            const input = document.getElementById('quick-today-task');
-            if (!input) return;
-            const cur = input.value.trim();
+        function appendQuickTaskChip(text){
+            const input=document.getElementById('quick-today-task'),cur=input.value.trim();
             if(cur.toLowerCase().includes(text.toLowerCase()))return;
             const next=cur?cur+'; '+text:text;
-            if(next.length>NOTE_CHARACTER_LIMIT){showToast('This task would exceed the 2,000-character note limit.','info');return;}
-            input.value=next;
-            updateNoteEditor(input);
-            saveTodayTaskNow();
+            const combined=composeTaskEntries(todayTaskEntries(),next,quickEditIndex).join('\n');
+            if(combined.length>NOTE_CHARACTER_LIMIT){showToast('This task would exceed the 2,000-character note limit.','info');return;}
+            input.value=next;updateNoteEditor(input);debouncedSaveTodayTask();
         }
-
-        function debouncedSaveTodayTask() {
-            clearTimeout(quickTaskTimer);
-            quickTaskTimer = setTimeout(() => {quickTaskTimer=null;saveTodayTaskNow(true);}, 500);
+        function debouncedSaveTodayTask(){
+            clearTimeout(quickTaskTimer);quickTaskTimer=setTimeout(persistQuickDraft,500);
         }
-
-        function saveTodayTaskNow(silent = false) {
-            const input = document.getElementById('quick-today-task');
-            if (!input) return;
-            const today = getTodayISO();
-            if(!noteAllowed(input.value,attendanceLogs[today]?.tasks)){if(!silent)showToast('Accomplishment note exceeds the allowed length.','error');return false;}
-            clearTimeout(quickTaskTimer);quickTaskTimer=null;
-            updateNoteEditor(input);
-            if (!attendanceLogs[today]) {
-                attendanceLogs[today] = {
-                    date: today,
-                    amIn: '',
-                    amOut: '',
-                    pmIn: '',
-                    pmOut: '',
-                    tasks: '',
-                    gpsVerified: false
-                };
-            }
-            const previous=attendanceLogs[today].tasks;
-            attendanceLogs[today].tasks = input.value.trim();
-            if(!saveState()){attendanceLogs[today].tasks=previous;return false;}
-            renderLogTable();
-
-            const badge = document.getElementById('quick-task-saved-badge');
-            if (badge) {
-                badge.style.opacity = '1';
-                setTimeout(() => { badge.style.opacity = '0'; }, 1800);
-            }
-            if (!silent) {
-                showToast("Today's accomplishment note saved!", 'success');
-            }
-            return true;
+        function storeTodayTaskEntries(entries){
+            const today=getTodayISO(),previous=attendanceLogs[today],combined=entries.join('\n');
+            if(!noteAllowed(combined,previous?.tasks)){showToast('Accomplishments exceed the daily character limit.','error');return false;}
+            attendanceLogs[today]={...(previous||{date:today,amIn:'',amOut:'',pmIn:'',pmOut:'',gpsVerified:false}),tasks:combined,taskEntries:entries};
+            if(!saveState()){if(previous)attendanceLogs[today]=previous;else delete attendanceLogs[today];return false;}
+            renderLogTable();return true;
+        }
+        function saveTodayTaskNow(silent=false){
+            const input=document.getElementById('quick-today-task');
+            if(!input.value.trim())return true;
+            const entries=todayTaskEntries();
+            if(quickEditIndex!==null&&!entries[quickEditIndex]){showToast('This accomplishment has changed. Cancel the edit and try again.','error');return false;}
+            const next=composeTaskEntries(entries,input.value,quickEditIndex);
+            if(!storeTodayTaskEntries(next))return false;
+            resetQuickComposer();renderSavedTodayTasks();
+            const badge=document.getElementById('quick-task-saved-badge');if(badge){badge.style.opacity='1';setTimeout(()=>{badge.style.opacity='0';},1800);}
+            if(!silent)showToast('Accomplishment saved!','success');return true;
+        }
+        async function editTodayTask(index){
+            const input=document.getElementById('quick-today-task');
+            if(input.value.trim()&&!(await confirmInApp('Replace current draft?','Your unsaved draft will be replaced by the selected accomplishment.','Edit accomplishment')))return;
+            const value=todayTaskEntries()[index];if(value===undefined)return;
+            quickEditIndex=index;input.value=value;updateNoteEditor(input);persistQuickDraft();renderSavedTodayTasks();input.focus({preventScroll:true});
+        }
+        async function deleteTodayTask(index){
+            const entries=todayTaskEntries(),value=entries[index];
+            if(value===undefined||!(await confirmInApp('Delete accomplishment?','Only this saved accomplishment will be removed.','Delete')))return;
+            const current=todayTaskEntries();if(current[index]!==value)return;
+            current.splice(index,1);if(!storeTodayTaskEntries(current))return;
+            if(quickEditIndex===index)resetQuickComposer();else if(quickEditIndex!==null&&quickEditIndex>index)quickEditIndex--;
+            persistQuickDraft();syncTodayQuickTaskInput();showToast('Accomplishment deleted.','success');
         }
 
         function pinCurrentOfficeLocation() {
@@ -3406,6 +3450,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
                 pmIn: document.getElementById('entry-pm-in').value,
                 pmOut: document.getElementById('entry-pm-out').value,
                 tasks: document.getElementById('entry-tasks').value.trim(),
+                taskEntries: document.getElementById('entry-tasks').value.trim()===(existing.tasks||'')?taskEntries(existing):undefined,
                 gpsVerified: existing.gpsVerified || false,
                 gpsDistance: existing.gpsDistance
             };
@@ -4270,6 +4315,7 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
                     for (const [date, log] of Object.entries(data.logs)) {
                         if (!validImportDate(date) || !isRecord(log) || log.date !== date || validateAttendanceTimes(log) || (log.tasks != null && typeof log.tasks !== 'string')) throw new Error('Invalid attendance record');
                         staged[date] = { date, amIn: log.amIn || '', amOut: log.amOut || '', pmIn: log.pmIn || '', pmOut: log.pmOut || '', tasks: log.tasks || '', gpsVerified: log.gpsVerified === true };
+                        if(Array.isArray(log.taskEntries)&&log.taskEntries.every(x=>typeof x==='string'&&x.trim())&&log.taskEntries.join('\n')===staged[date].tasks)staged[date].taskEntries=log.taskEntries.slice();
                         if (typeof log.gpsDistance === 'number' && Number.isFinite(log.gpsDistance)) staged[date].gpsDistance = log.gpsDistance;
                     }
                     const conflicts = Object.keys(staged).filter(date => Object.hasOwn(attendanceLogs, date));

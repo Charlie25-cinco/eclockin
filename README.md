@@ -207,7 +207,7 @@ Settings, Work Schedule and daily log editing use a single editable 12-hour AM/P
 
 ### Accomplishment notes
 
-Today's Accomplishment Note and Add/Edit Log use multiline, auto-expanding fields with a 2,000-character limit for new notes and a live word/character counter. A warning appears at 1,800 characters. Fields scroll vertically after reaching 260px. Quick task chips cannot exceed the limit; existing longer notes remain intact and may be shortened without truncation. Today's note retains its 500ms debounced auto-save and manual Save button.
+Today's Accomplishment Note and Add/Edit Log use multiline, auto-expanding fields with a 2,000-character limit for new notes and a live word/character counter. A warning appears at 1,800 characters. Fields scroll vertically after reaching 260px. Quick task chips cannot exceed the limit; existing longer notes remain intact and may be shortened without truncation. Today's composer draft is saved locally after 500ms of inactivity. Save appends the accomplishment to the daily record and clears the composer only after successful storage. Saved accomplishments can be edited or deleted individually; the combined daily limit is 2,000 characters. Existing plain-text notes remain intact as a single entry. JSON backups retain structured entries, while the combined text continues to support reports, CSV and DTR.
 
 Modals reopen at the top of their own scrollable content on all screen sizes. The dashboard and any underlying open dialog retain their scroll positions.
 
