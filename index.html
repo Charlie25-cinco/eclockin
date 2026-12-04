@@ -11,7 +11,41 @@
     <meta name="apple-mobile-web-app-title" content="eClockIn">
     <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B1F3A'/%3E%3Crect x='17' y='11' width='30' height='42' rx='4' fill='%23FFFFFF'/%3E%3Crect x='17' y='11' width='30' height='10' rx='3' fill='%232563EB'/%3E%3Ccircle cx='32' cy='16' r='2' fill='%23FFFFFF'/%3E%3Cpath d='M23 28H41M23 34H36M23 40H33' stroke='%230B1F3A' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='43' cy='43' r='10' fill='%230B1F3A' stroke='%2338BDF8' stroke-width='2.5'/%3E%3Cpath d='M43 38.5V43L46 45' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <title>eClockIn — OJT Timekeeping &amp; CSC Form No. 48 DTR</title>
-    <script>try{var initialTheme=localStorage.getItem("eclockin-theme-v1")||"light";document.documentElement.dataset.theme=(initialTheme==="dark"||(initialTheme==="system"&&matchMedia("(prefers-color-scheme: dark)").matches))?"dark":"light";}catch(e){} document.documentElement.classList.add("app-loading"); window.addEventListener("load",function(){if(!window.eclockinInitStarted)document.documentElement.classList.remove("app-loading");},{once:true});</script>
+    <script>
+        function automaticPhilippineTheme(month,day){
+            if((month===10&&day>=25)||(month===11&&day<=2))return 'halloween';
+            if(month>=9||(month===1&&day<=6))return 'christmas';
+            if(month<=5)return 'dry';
+            return 'rainy';
+        }
+        function currentPhilippineTheme(date=new Date()){
+            const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Manila',month:'numeric',day:'numeric'}).formatToParts(date);
+            const part=type=>Number(parts.find(p=>p.type===type)?.value);
+            return automaticPhilippineTheme(part('month'),part('day'));
+        }
+        function resolveStartupSeason(mode,date=new Date()){
+            return mode==='auto'?currentPhilippineTheme(date):['christmas','halloween','dry','rainy'].includes(mode)?mode:'default';
+        }
+        (function bootstrapAppearance(){
+            const root=document.documentElement;
+            root.dataset.theme='light';root.dataset.season='default';
+            try{
+                const appearance=localStorage.getItem('eclockin-theme-v1')||'light';
+                root.dataset.theme=(appearance==='dark'||(appearance==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light';
+                const mode=localStorage.getItem('eclockin-season-mode-v1')||'default';
+                root.dataset.season=resolveStartupSeason(mode);
+            }catch(e){}
+            const season=root.dataset.season;
+            const colors={default:'#0B1F3A',christmas:'#14532d',halloween:'#431c57',dry:'#854d0e',rainy:'#164e63'};
+            const icon=season==='default'?'./icon.svg':'./icons/theme-'+season+'.svg';
+            document.getElementById('app-favicon').href=icon;
+            document.getElementById('app-touch-icon').href=icon;
+            document.getElementById('app-manifest').href=season==='default'?'./manifest.webmanifest':'./manifest-'+season+'.webmanifest';
+            document.querySelector('meta[name="theme-color"]').content=colors[season];
+            root.classList.add('app-loading');
+            window.addEventListener('load',function(){if(!window.eclockinInitStarted)root.classList.remove('app-loading');},{once:true});
+        })();
+    </script>
 
     <!-- Tailwind CSS (Loads when online; offline CSS fallback below guarantees layout when offline) -->
     <script src="https://cdn.tailwindcss.com" defer onerror="window.eclockinTailwindFailed=true"></script>
@@ -528,6 +562,24 @@ html[data-season]:not([data-season=default]) :is(#app-header,.audit-header,.p2-h
 #app-brand-shell{background:var(--season-header,#08172e);border:1px solid var(--season-edge,#38bdf8);box-sizing:border-box}
 #app-brand-logo{border-radius:inherit}
 #theme-save-hint{margin:6px 0;font-size:12px}
+@media screen{
+.skeleton-brand-icon{position:relative;flex-shrink:0;background:#ffffff25 url('./icon.svg') center/contain no-repeat}
+.skeleton-version{margin-left:auto;font-size:10px;font-weight:600;color:#e2e8f0}
+html[data-season=christmas]{--skeleton-icon:url('./icons/theme-christmas.svg');--skeleton-placeholder:#d1e7d7;--skeleton-placeholder-dark:#244c38;--skeleton-card:#ffffff;--skeleton-card-dark:#18382b}
+html[data-season=halloween]{--skeleton-icon:url('./icons/theme-halloween.svg');--skeleton-placeholder:#e7d8f0;--skeleton-placeholder-dark:#4b315b;--skeleton-card:#ffffff;--skeleton-card-dark:#382344}
+html[data-season=dry]{--skeleton-icon:url('./icons/theme-dry.svg');--skeleton-placeholder:#f4e1b5;--skeleton-placeholder-dark:#584326;--skeleton-card:#ffffff;--skeleton-card-dark:#41301a}
+html[data-season=rainy]{--skeleton-icon:url('./icons/theme-rainy.svg');--skeleton-placeholder:#c8e6ed;--skeleton-placeholder-dark:#285160;--skeleton-card:#ffffff;--skeleton-card-dark:#173b48}
+html[data-season]:not([data-season=default]).app-loading #startup-skeleton{background:var(--season-tint) var(--season-pattern) repeat 0 0/192px 170px}
+html[data-season]:not([data-season=default])[data-theme=dark].app-loading #startup-skeleton{background-color:var(--season-dark)}
+html[data-season]:not([data-season=default]) .skeleton-brand{position:relative;height:95px;padding-bottom:19px;background:var(--season-header);background-image:none}
+html[data-season]:not([data-season=default]) .skeleton-brand::after{content:'';position:absolute;left:0;right:0;bottom:0;height:22px;background:var(--season-trim) repeat-x left bottom/168px 22px;pointer-events:none}
+html[data-season]:not([data-season=default]) .skeleton-brand-icon{background:var(--season-header) var(--skeleton-icon) center/contain no-repeat;border:1px solid var(--season-edge)}
+html[data-season]:not([data-season=default]) .skeleton-brand-icon::after{content:'';position:absolute;left:-8px;top:-9px;width:26px;height:26px;background:var(--season-ornament) center/contain no-repeat;pointer-events:none}
+html[data-season]:not([data-season=default]) .skeleton-card{background:var(--skeleton-card);border-top:3px solid var(--season-accent)}
+html[data-season]:not([data-season=default])[data-theme=dark] .skeleton-card{background:var(--skeleton-card-dark)}
+html[data-season]:not([data-season=default]) :is(.skeleton-line,.skeleton-punches i,.skeleton-nav i){background:var(--skeleton-placeholder)}
+html[data-season]:not([data-season=default])[data-theme=dark] :is(.skeleton-line,.skeleton-punches i,.skeleton-nav i){background:var(--skeleton-placeholder-dark)}
+}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -587,7 +639,7 @@ html[data-season]:not([data-season=default]) :is(#app-header,.audit-header,.p2-h
     <!-- =========================================================================
          MAIN DASHBOARD CONTENT
          ========================================================================= -->
-    <div id="startup-skeleton" class="startup-skeleton no-print" role="status" aria-label="Loading eClockIn"><div class="skeleton-brand" aria-hidden="true"><span class="skeleton-brand-icon"></span><strong>eClockIn</strong></div><div class="skeleton-nav" aria-hidden="true"><i></i><i></i><i></i></div><div class="skeleton-layout" aria-hidden="true"><div class="skeleton-card"><i class="skeleton-line short"></i><i class="skeleton-line clock"></i><i class="skeleton-line"></i><div class="skeleton-punches"><i></i><i></i><i></i><i></i></div><i class="skeleton-line"></i></div><div class="skeleton-card skeleton-secondary"><i class="skeleton-line short"></i><i class="skeleton-line clock"></i><i class="skeleton-line"></i><div class="skeleton-punches"><i></i><i></i></div></div></div><span class="skeleton-status">Loading eClockIn…</span></div>
+    <div id="startup-skeleton" class="startup-skeleton no-print" role="status" aria-label="Loading eClockIn"><div class="skeleton-brand" aria-hidden="true"><span class="skeleton-brand-icon"></span><strong>eClockIn</strong><span class="skeleton-version">v1.5.0 Beta</span></div><div class="skeleton-nav" aria-hidden="true"><i></i><i></i><i></i></div><div class="skeleton-layout" aria-hidden="true"><div class="skeleton-card"><i class="skeleton-line short"></i><i class="skeleton-line clock"></i><i class="skeleton-line"></i><div class="skeleton-punches"><i></i><i></i><i></i><i></i></div><i class="skeleton-line"></i></div><div class="skeleton-card skeleton-secondary"><i class="skeleton-line short"></i><i class="skeleton-line clock"></i><i class="skeleton-line"></i><div class="skeleton-punches"><i></i><i></i></div></div></div><span class="skeleton-status">Loading eClockIn…</span></div>
     <div id="style-readiness-probe" class="grid gap-6" aria-hidden="true"></div>
     <main id="app-dashboard" data-active-step="1" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 no-print">
 
@@ -1444,19 +1496,8 @@ html[data-season]:not([data-season=default]) :is(#app-header,.audit-header,.p2-h
         const seasonalThemes={default:{name:'Default',header:'#0B1F3A',icon:'./icon.svg',mark:''},christmas:{name:"Christmas",header:'#14532d',icon:'./icons/theme-christmas.svg',mark:"✦"},halloween:{name:"Halloween",header:'#431c57',icon:'./icons/theme-halloween.svg',mark:"◆"},dry:{name:"Dry season",header:'#854d0e',icon:'./icons/theme-dry.svg',mark:"☀"},rainy:{name:"Rainy season",header:'#164e63',icon:'./icons/theme-rainy.svg',mark:"●"}};
         const seasonalModeKey='eclockin-season-mode-v1',seasonalEffectsKey='eclockin-season-effects-v1';
         let seasonMode='default',seasonEffects=true,activeSeason='';
-        function automaticPhilippineTheme(month,day){
-            if((month===10&&day>=25)||(month===11&&day<=2))return 'halloween';
-            if(month>=9||(month===1&&day<=6))return 'christmas';
-            if(month<=5)return 'dry';
-            return 'rainy';
-        }
-        function currentPhilippineTheme(date=new Date()){
-            const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Manila',month:'numeric',day:'numeric'}).formatToParts(date);
-            const part=type=>Number(parts.find(p=>p.type===type)?.value);
-            return automaticPhilippineTheme(part('month'),part('day'));
-        }
         function refreshSeasonTheme(){
-            const next=seasonMode==='auto'?currentPhilippineTheme():seasonMode;
+            const next=resolveStartupSeason(seasonMode);
             const theme=seasonalThemes[next]||seasonalThemes.default;
             document.documentElement.dataset.season=next;
             document.documentElement.dataset.seasonEffects=seasonEffects?'on':'off';
