@@ -1,6 +1,8 @@
 # eClockIn
 
-A browser-based OJT timekeeping and attendance logbook. eClockIn helps student interns record daily time punches, track rendered hours, write task notes, and prepare a monthly Daily Time Record (DTR) using the Philippine Civil Service Form No. 48 layout.
+A browser-based OJT timekeeping and attendance logbook. Designed for interns across academic programs and placement organizations, eClockIn helps student interns record daily time punches, track rendered hours, write task notes, and prepare a monthly Daily Time Record (DTR) using the Philippine Civil Service Form No. 48 layout.
+
+The course and host organization fields are free text; the app does not require an IT course or government placement. The CSC Form No. 48-style DTR is an available report format, not a guarantee that every school or host accepts it. Confirm required hours, schedule and reporting format with your institution.
 
 ## Features
 
@@ -25,7 +27,7 @@ The application runs directly in a modern browser without a backend or build ste
 - Track progress toward a configurable required-hours target.
 - Count completed morning and afternoon intervals within the configured regular shift, excluding lunch and time outside scheduled intervals. Credited time is capped at eight hours per day.
 - Calculate undertime against an eight-hour daily reference for days with positive credited time.
-- Set intern, school, course, LGU, office, and supervisor information.
+- Set intern, school, course, host organization, assigned unit, and supervisor information.
 - Configure regular weekday hours and optional Saturday schedule details for the DTR header. The current credited-hours calculation uses the regular shift settings.
 - Enable optional GPS office geofencing with office coordinates and an allowed radius.
 - See whether a recorded punch was GPS-verified when geofencing is enabled.
@@ -42,7 +44,7 @@ The application runs directly in a modern browser without a backend or build ste
 ### Backup and restore
 - Export attendance logs as an Excel-compatible CSV file.
 - Import attendance logs from a CSV file.
-- Export a full JSON backup containing the intern profile, LGU settings, and attendance logs.
+- Export a full JSON backup containing the intern profile, workplace settings, and attendance logs.
 - Restore data from a JSON backup.
 - Confirm import and export actions before proceeding.
 - Reset attendance records and profile settings through a confirmation dialog. Export a backup before resetting.
@@ -56,9 +58,9 @@ The application runs directly in a modern browser without a backend or build ste
 ## Getting started
 
 1. Open the published website, or serve/open index.html in a modern browser.
-2. Open **My Info**.
-3. Replace the sample profile and supervisor details with the correct information.
-4. Set your work schedule, required OJT hours, and office details.
+2. Open **Profile**.
+3. Enter your actual profile and supervisor details; new profiles start with blank identity fields.
+4. Set your required OJT hours and placement details in Profile, then configure your work schedule in Settings.
 5. If your office requires location checking, enable GPS geofencing, set the office coordinates, and choose the allowed radius.
 6. Record your daily time punches or add/edit entries manually.
 7. Add your daily tasks and accomplishments.
