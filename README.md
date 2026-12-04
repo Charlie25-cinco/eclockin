@@ -210,3 +210,7 @@ Settings, Work Schedule and daily log editing use a single editable 12-hour AM/P
 Today's Accomplishment Note and Add/Edit Log use multiline, auto-expanding fields with a 2,000-character limit for new notes and a live word/character counter. A warning appears at 1,800 characters. Fields scroll vertically after reaching 260px. Quick task chips cannot exceed the limit; existing longer notes remain intact and may be shortened without truncation. Today's note retains its 500ms debounced auto-save and manual Save button.
 
 Modals reopen at the top of their own scrollable content on all screen sizes. The dashboard and any underlying open dialog retain their scroll positions.
+
+### Training types
+
+Profiles support SHS Work Immersion, College OJT, Internship and Other Practical Training. Select the training type in Profile, enter grade level (Grade 11 or 12) or optional year/training level, program or specialization, partner organization, supervisor and the approved required hours. Labels, progress, completion notifications and accomplishment reports adapt to the saved type. Existing profiles and legacy backups default to College OJT; targets and attendance remain unchanged. New fields are included in JSON backups. Required hours are configurable, not prescribed by the app. CSC Form No. 48-style output remains a preparation aid; consult the school for required Work Immersion documentation.
