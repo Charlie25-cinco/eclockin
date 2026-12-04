@@ -19,3 +19,5 @@ test('calendar dates',()=>{assert.equal(context.validImportDate('2024-02-29'),tr
 test('manifest assets exist',()=>{const m=JSON.parse(fs.readFileSync('manifest.webmanifest'));for(const icon of m.icons) assert.ok(fs.existsSync(icon.src));assert.ok(html.includes('href="./manifest.webmanifest"'));});
 
 test('forecast skips exceptions and nonworking days',()=>{const p={amIn:'08:00',amOut:'12:00',pmIn:'',pmOut:''};const result=context.forecastCompletion('2026-12-04',480,d=>[0,6].includes(new Date(d+'T00:00:00Z').getUTCDay())?null:p,{'2026-12-04':{kind:'Holiday'}});assert.equal(result.date,'2026-12-08');assert.equal(result.days,2);});
+
+test('report date ranges use Monday through Sunday and calendar month',()=>{const start=html.indexOf('        function reportBounds(');const end=html.indexOf('\n        }',start);vm.runInContext(html.slice(start,end+10),context);const week=context.reportBounds('2026-12-04','week');assert.equal(week.start,'2026-11-30');assert.equal(week.end,'2026-12-06');const month=context.reportBounds('2024-02-15','month');assert.equal(month.end,'2024-02-29');});

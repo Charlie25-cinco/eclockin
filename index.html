@@ -279,6 +279,23 @@ body.p2-modal-open{overflow:hidden}
 .clear-text-wrap{position:relative;display:block;min-width:0;width:100%}.clear-text-wrap.clear-flex{flex:1;width:auto}.clear-text-wrap>input,.clear-text-wrap>textarea{width:100%;padding-right:42px!important}.clear-text-btn{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:#64748b;cursor:pointer}.clear-text-wrap:has(textarea) .clear-text-btn{top:6px;transform:none}.clear-text-btn[hidden]{display:none!important}.clear-text-btn:focus-visible{outline:2px solid #2563eb;outline-offset:1px}@media(hover:hover){.clear-text-btn:hover{background:#e2e8f0;color:#0f172a}}
 #audit-open{background:rgba(255,255,255,.1);-webkit-tap-highlight-color:transparent}#audit-open:focus:not(:focus-visible){outline:none;box-shadow:none}@media(hover:hover) and (pointer:fine){#audit-open:hover{background:rgba(255,255,255,.2)}}
 .audit-shell{display:flex;flex-direction:column;width:100%;max-width:42rem;max-height:92vh;max-height:92dvh;background:white;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px #0b1f3a55}.audit-header{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0b1f3a;color:white;padding:16px 20px;flex-shrink:0}.audit-header h3{margin:0;font-size:16px;font-weight:800}.audit-header p{margin:4px 0 0;color:#cbd5e1;font-size:12px}.audit-close{background:transparent;color:#cbd5e1;border:0;padding:8px;border-radius:8px;min-width:40px;min-height:40px}.audit-body{padding:16px;overflow-y:auto;min-height:0}.audit-caption{font-size:12px;color:#64748b;margin:12px 0}.audit-event{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border:1px solid #e2e8f0;border-radius:10px;padding:12px}.audit-event strong{display:block;font-size:13px;color:#0f172a}.audit-event small{display:block;color:#64748b;font-size:11px;margin-top:3px}.audit-category{font-size:11px;font-weight:700;color:#334155;background:#f1f5f9;padding:4px 7px;border-radius:6px;flex-shrink:0}
+
+.report-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.report-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.report-metrics>div{background:#f1f5f9;border:1px solid #dbe3ed;border-radius:10px;padding:10px}.report-metrics small{display:block;font-size:11px;color:#475569}.report-metrics strong{display:block;font-size:16px;margin-top:6px}.report-heading{font-size:14px;font-weight:800;margin:18px 0 8px}.report-chart{display:grid;gap:6px}.report-bar-row{display:grid;grid-template-columns:42px 1fr 58px;gap:8px;align-items:center;font-size:11px}.report-track{height:8px;border-radius:9px;background:#e2e8f0;overflow:hidden}.report-track>div{height:100%;background:#2563eb;border-radius:9px}.report-note{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0}.report-export{margin-top:16px;width:100%}#reports-open{-webkit-tap-highlight-color:transparent;background:rgba(255,255,255,.1)}
+@media(hover:hover) and (pointer:fine){#reports-open:hover{background:rgba(255,255,255,.2)}}
+@media(max-width:380px){.report-metrics{grid-template-columns:1fr}.report-controls{grid-template-columns:1fr}}
+@media screen{
+html[data-theme=dark]{color-scheme:dark}html[data-theme=dark] body{background:#0f172a;color:#e2e8f0}
+html[data-theme=dark] :is(main section,.p2-card,.audit-shell,.audit-event,.p2-metric,.p2-day,.p2-list-row,.report-metrics>div,.bg-white,.bg-slate-50,.bg-slate-100){background-color:#1e293b!important;color:#e2e8f0;border-color:#475569!important}
+html[data-theme=dark] .lgu-grid-bg{background-image:none}
+html[data-theme=dark] :is(.text-slate-900,.text-slate-800,.text-slate-700,.text-slate-600,.text-slate-500,[class~="text-[#0B1F3A]"],.p2-field,.p2-panel p,.p2-metric span,.p2-metric small,.audit-event strong,.audit-caption,.audit-event small,.report-metrics small,.p2-footer small,.p2-day small){color:#cbd5e1!important}
+html[data-theme=dark] :is(input,textarea,select){background:#0f172a!important;color:#f1f5f9!important;border-color:#64748b!important}
+html[data-theme=dark] :is(.p2-status-ok,.text-emerald-700){color:#86efac!important}html[data-theme=dark] :is(.p2-status-warn,.text-amber-700){color:#fcd34d!important}
+html[data-theme=dark] .p2-metric .p2-download span{color:#fff!important}
+html[data-theme=dark] .audit-category{background:#334155;color:#e2e8f0}
+html[data-theme=dark] .dtr-sheet,html[data-theme=dark] .dtr-sheet *{color:#000!important;background-color:transparent}
+html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
+}
+
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -327,6 +344,7 @@ body.p2-modal-open{overflow:hidden}
                 </button>
                 <button id="p2-open" type="button" onclick="openPlanner(event)" aria-haspopup="dialog" aria-label="Open planner" title="OJT Calendar &amp; Productivity" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-white/10 text-white border border-white/15 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2m4 0h2m-8 4h2"/></svg></button>
                 <button id="audit-open" type="button" onclick="openAuditHistory(event)" aria-haspopup="dialog" aria-label="Open audit logs" title="Audit Logs" class="min-h-[40px] inline-flex items-center justify-center bg-white/10 text-white border border-white/15 px-3 py-2 rounded-xl cursor-pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="#0B1F3A"/><path d="M9 10h6M9 14h6M9 18h4"/></svg></button>
+                <button id="reports-open" type="button" onclick="openReports(event)" aria-haspopup="dialog" aria-label="Open reports" title="Reports and analytics" class="min-h-[40px] inline-flex items-center justify-center bg-white/10 text-white border border-white/15 px-3 py-2 rounded-xl cursor-pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M8 16v-4m5 4V7m5 9v-6"/></svg></button>
                 <button onclick="openProfileModal()" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer">
                     <i data-lucide="user-cog" class="w-4 h-4 text-amber-300"></i>
                     <span>My Info</span>
@@ -634,6 +652,10 @@ body.p2-modal-open{overflow:hidden}
             <div class="audit-body"><label class="p2-field">Filter activity<select id="audit-filter" onchange="renderAuditHistory()"><option value="All">All activity</option><option>Attendance</option><option>Profile</option><option>Calendar</option><option>Schedule</option><option>Backup</option><option>System</option></select></label><p id="audit-count" class="audit-caption"></p><div id="p2-audit" class="p2-list"></div><p class="audit-caption">Latest 200 events. Stored locally; not tamper-proof.</p></div>
         </div>
     </div>
+    <div id="reports-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="reports-title">
+      <div class="modal-animate-in audit-shell"><div class="audit-header"><div><h3 id="reports-title">Reports &amp; Analytics</h3><p>Attendance and accomplishment summaries</p></div><button type="button" class="audit-close" onclick="closeReports()" aria-label="Close reports"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
+      <div class="audit-body"><div class="report-controls"><label class="p2-field">Period<select id="report-period" onchange="renderReports()"><option value="month">Month</option><option value="week">Week (Monday–Sunday)</option></select></label><label class="p2-field">Date within period<input type="date" id="report-date" onchange="renderReports()"></label></div><p id="report-range" class="audit-caption"></p><div class="report-metrics"><div><small>Credited hours</small><strong id="report-hours"></strong></div><div><small>Days with credit</small><strong id="report-days"></strong></div><div><small>Notes recorded</small><strong id="report-notes"></strong></div></div><h4 class="report-heading">Daily credited hours</h4><div id="report-chart" class="report-chart"></div><h4 class="report-heading">Accomplishments</h4><div id="report-tasks" class="p2-list"></div><button type="button" class="p2-action report-export" onclick="confirmReportExport()">Download report (.HTML)</button></div></div>
+    </div>
     <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print">
         <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
             <div class="px-5 sm:px-6 py-4 bg-[#0B1F3A] text-white flex items-center justify-between shrink-0">
@@ -647,6 +669,7 @@ body.p2-modal-open{overflow:hidden}
             </div>
 
             <form id="profile-form" onsubmit="saveProfile(event)" class="p-5 sm:p-6 overflow-y-auto space-y-5">
+                <label class="p2-field">Appearance<select id="app-theme" onchange="setAppTheme(this.value)"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System default</option></select></label>
                 <!-- Student Name Split Fields -->
                 <div>
                     <label class="block text-xs font-extrabold text-slate-800 uppercase tracking-wide mb-2">Student Intern Full Name *</label>
@@ -1078,6 +1101,7 @@ body.p2-modal-open{overflow:hidden}
                 </select>
             </div>
 
+            <label class="text-xs text-white font-bold"><input type="checkbox" id="dtr-remember" onchange="saveDtrPreferences()"> Remember DTR options</label>
             <!-- Export Actions -->
             <div class="flex flex-wrap items-center gap-2">
                 <button onclick="scrollToBackPage()" id="btn-scroll-back" class="min-h-[38px] inline-flex items-center space-x-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer">
@@ -1193,11 +1217,87 @@ body.p2-modal-open{overflow:hidden}
             document.querySelectorAll('.clear-text-wrap > input,.clear-text-wrap > textarea').forEach(field=>field._syncClearText?.());
         }
 
+        const reportThemeKey='eclockin-theme-v1';
+        function setAppTheme(value) {
+            if(!['light','dark','system'].includes(value))value='light';
+            const dark=value==='dark'||(value==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.dataset.theme=dark?'dark':'light';
+            document.getElementById('app-theme').value=value;
+            try{localStorage.setItem(reportThemeKey,value);}catch(e){showToast('Appearance preference could not be saved.','error');}
+        }
+        function initAppearance(){
+            let value='light';try{value=localStorage.getItem(reportThemeKey)||'light';}catch(e){}
+            setAppTheme(value);
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(document.getElementById('app-theme').value==='system')setAppTheme('system');});
+        }
+        function saveDtrPreferences(){
+            try{const enabled=document.getElementById('dtr-remember').checked;if(!enabled){localStorage.removeItem('eclockin-dtr-options');return;}localStorage.setItem('eclockin-dtr-options',JSON.stringify({copies:document.getElementById('dtr-copies-select').value,paper:document.getElementById('dtr-paper-select').value,back:document.getElementById('dtr-back-select').value}));}catch(e){}
+        }
+        function loadDtrPreferences(){
+            try{const p=JSON.parse(localStorage.getItem('eclockin-dtr-options')||'null');if(!p)return;document.getElementById('dtr-remember').checked=true;for(const [id,key,allowed] of [['dtr-copies-select','copies',['1','2']],['dtr-paper-select','paper',['a4','letter']],['dtr-back-select','back',['instructions','tasks','both','none']]])if(allowed.includes(p[key]))document.getElementById(id).value=p[key];}catch(e){}
+        }
+        function reportBounds(date,period){
+            const d=new Date(date+'T00:00:00Z');
+            if(!Number.isFinite(d.getTime()))return null;
+            const start=new Date(d),end=new Date(d);
+            if(period==='week'){start.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);end.setTime(start.getTime());end.setUTCDate(start.getUTCDate()+6);}
+            else{start.setUTCDate(1);end.setUTCMonth(end.getUTCMonth()+1,0);}
+            return {start:start.toISOString().slice(0,10),end:end.toISOString().slice(0,10)};
+        }
+        function reportData(){
+            const bounds=reportBounds(document.getElementById('report-date').value||getTodayISO(),document.getElementById('report-period').value);
+            const rows=Object.values(attendanceLogs).filter(l=>l.date>=bounds.start&&l.date<=bounds.end).sort((a,b)=>a.date.localeCompare(b.date)).map(l=>({date:l.date,minutes:calculateDailyStats(l).renderedMinutes,tasks:l.tasks||''}));
+            return {bounds,rows,total:rows.reduce((sum,l)=>sum+l.minutes,0)};
+        }
+        function reportDuration(minutes){return Math.floor(minutes/60)+'h '+minutes%60+'m';}
+        function renderReports(){
+            const {bounds,rows,total}=reportData();
+            document.getElementById('report-range').textContent=bounds.start+' – '+bounds.end;
+            document.getElementById('report-hours').textContent=reportDuration(total);
+            document.getElementById('report-days').textContent=rows.filter(l=>l.minutes>0).length;
+            document.getElementById('report-notes').textContent=rows.filter(l=>l.tasks.trim()).length;
+            const chart=document.getElementById('report-chart'),tasks=document.getElementById('report-tasks');chart.replaceChildren();tasks.replaceChildren();
+            const byDate=new Map(rows.map(r=>[r.date,r]));
+            const cursor=new Date(bounds.start+'T00:00:00Z');
+            while(cursor.toISOString().slice(0,10)<=bounds.end){
+                const date=cursor.toISOString().slice(0,10),mins=byDate.get(date)?.minutes||0;
+                const row=document.createElement('div');row.className='report-bar-row';
+                const label=document.createElement('span');label.textContent=date.slice(5);
+                const track=document.createElement('div');track.className='report-track';const fill=document.createElement('div');fill.style.width=Math.min(100,mins/480*100)+'%';track.append(fill);
+                const amount=document.createElement('span');amount.textContent=reportDuration(mins);row.append(label,track,amount);chart.append(row);cursor.setUTCDate(cursor.getUTCDate()+1);
+            }
+            for(const r of rows.filter(l=>l.tasks.trim())){const row=document.createElement('div');row.className='audit-event';const info=document.createElement('div');const title=document.createElement('strong');title.textContent=r.date;const note=document.createElement('p');note.textContent=r.tasks;note.className='report-note';info.append(title,note);row.append(info);tasks.append(row);}
+            if(!tasks.children.length){const empty=document.createElement('div');empty.className='p2-empty';empty.textContent='No accomplishment notes in this period.';tasks.append(empty);}
+        }
+        let reportsKeyboardOpen=false;
+        function openReports(event){
+            reportsKeyboardOpen=!!event&&event.detail===0;
+            document.getElementById('report-date').value=getTodayISO();
+            renderReports();document.getElementById('reports-modal').classList.remove('hidden');document.body.classList.add('p2-modal-open');document.querySelector('#reports-modal .audit-close').focus({preventScroll:true});
+        }
+        function closeReports(){
+            const modal=document.getElementById('reports-modal');if(modal.contains(document.activeElement))document.activeElement.blur();
+            modal.classList.add('hidden');document.body.classList.remove('p2-modal-open');
+            if(reportsKeyboardOpen)document.getElementById('reports-open').focus({preventScroll:true});else document.getElementById('reports-open').blur();
+        }
+        async function confirmReportExport(){
+            const data=reportData();
+            if(!(await confirmInApp('Download accomplishment report?', 'Export the selected period with credited hours and accomplishment notes.', 'Download report')))return;
+            const rows=data.rows.map(r=>'<tr><td>'+escapeHTML(r.date)+'</td><td>'+reportDuration(r.minutes)+'</td><td>'+escapeHTML(r.tasks)+'</td></tr>').join('');
+            const html='<!doctype html><html lang="en"><meta charset="utf-8"><title>OJT accomplishment report</title><style>body{font:14px system-ui;margin:32px;color:#111}table{width:100%;border-collapse:collapse}td,th{border:1px solid #aaa;padding:8px;text-align:left;white-space:pre-wrap}@media print{body{margin:0}}</style><h1>OJT accomplishment report</h1><p>'+escapeHTML(formatInternFullName())+'</p><p>'+data.bounds.start+' – '+data.bounds.end+' | Credited: '+reportDuration(data.total)+'</p><table><thead><tr><th>Date</th><th>Credited time</th><th>Accomplishments</th></tr></thead><tbody>'+rows+'</tbody></table></html>';
+            const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));const link=document.createElement('a');link.href=url;link.download='eClockIn_Report_'+data.bounds.start+'_'+data.bounds.end+'.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);logAppEvent('Backup','Requested accomplishment report');
+        }
+        function initReportsKeyboard(){
+            document.addEventListener('keydown',event=>{const modal=document.getElementById('reports-modal');if(modal.classList.contains('hidden')||!document.getElementById('transfer-confirm-modal').classList.contains('hidden'))return;if(event.key==='Escape'){event.preventDefault();closeReports();}if(event.key==='Tab'){const controls=[...modal.querySelectorAll('button,select,input')];const first=controls[0],last=controls[controls.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
+        }
+
         function initApp() {
             try {
                 loadState();
                 initProductivity();
                 initClearTextFields();
+                initAppearance();
+                initReportsKeyboard();
                 setInterval(renderProductivity, 60000);
                 const today = getTodayISO();
                 const currentYM = today.slice(0, 7);
@@ -2493,6 +2593,7 @@ body.p2-modal-open{overflow:hidden}
         // MODAL 5: CSC FORM NO. 48 DTR GENERATOR (EXACT PHILIPPINE LGU FORMAT)
         // =====================================================================
         function openDTRModal() {
+            loadDtrPreferences();
             const currentFilter = document.getElementById('month-filter').value;
             if (currentFilter) {
                 document.getElementById('dtr-month-picker').value = currentFilter;
@@ -2728,6 +2829,7 @@ body.p2-modal-open{overflow:hidden}
             const copies = document.getElementById('dtr-copies-select').value;
             const paper = document.getElementById('dtr-paper-select').value;
             const backMode = document.getElementById('dtr-back-select').value;
+            saveDtrPreferences();
             const container = document.getElementById('print-area');
 
             const sheetWidthClass = paper === 'a4' ? 'max-w-[210mm]' : 'max-w-[216mm]';
@@ -2797,6 +2899,7 @@ body.p2-modal-open{overflow:hidden}
             if (modal.contains(document.activeElement)) document.activeElement.blur();
             modal.classList.add('hidden');
             if (!document.getElementById('p2-dialog').classList.contains('hidden')) document.getElementById('p2-dialog').querySelector('.p2-close').focus({preventScroll:true});
+            else if(!document.getElementById('reports-modal').classList.contains('hidden'))document.getElementById('reports-modal').querySelector('.report-export').focus({preventScroll:true});
         }
 
         function executePendingTransfer() {
@@ -2862,6 +2965,7 @@ body.p2-modal-open{overflow:hidden}
 <meta charset="UTF-8">
 <title>CSC Form No. 48 DTR - ${ym}</title>
 <style>
+    @page { size: ${document.getElementById("dtr-paper-select").value === "letter" ? "letter" : "A4"}; margin: 8mm; }
     body { font-family: "Times New Roman", Times, serif; margin: 0; padding: 8mm; background: #fff; color: #000; }
     .dtr-sheet { width: 100%; margin-bottom: 12mm; }
     .dtr-print-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }

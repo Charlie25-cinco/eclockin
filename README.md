@@ -108,6 +108,12 @@ The dashboard includes a weekly schedule editor with effective dates, manually m
 
 In-app reminders flag incomplete existing records after scheduled session end and recommend a JSON backup every seven days. They do not run when the app is closed. Audit history retains up to 200 attendance creation, modification and deletion events locally; it is not tamper-proof. Full JSON exports and recovery snapshots include productivity settings; older backups remain supported. A backup reminder records a download request, not verified file delivery. Holidays are entered manually, not automatically synchronized.
 
+## Phase 3: reporting and appearance (incremental)
+
+Use the header Reports icon to view weekly (Monday–Sunday) or monthly credited-hour charts and accomplishment notes. Reports can be downloaded as printable HTML. My Info includes a persistent light, dark or system appearance setting. DTR options can be remembered on this device; standalone print HTML requests the selected A4 or Letter page size. Browser and printer settings can override paper size. Audit Logs has a separate header icon and category filters.
+
+Multiple intern profiles are not yet supported; existing data continues using the original single-profile storage keys. Dark mode and printing require browser visual verification.
+
 ## Automated tests
 
 Run `node --test tests/regression.test.cjs` with Node.js 22. GitHub Actions runs regression checks on pushes and pull requests; the Pages workflow also runs them before deploying. These tests do not replace browser testing of offline behavior, GPS, installation and printing.
