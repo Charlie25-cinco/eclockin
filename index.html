@@ -462,6 +462,7 @@ padding:10px 12px;line-height:1.35;justify-content:flex-start;
 #print-area{transform:none!important;width:100%!important;height:auto!important;display:block!important}
 }
 
+.sound-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.sound-setting strong{font-size:13px}.sound-setting p{font-size:12px;color:#475569;margin:4px 0 0}.sound-switch{display:inline-flex;align-items:center;gap:8px;min-height:44px;background:transparent;border:0;color:#334155;font-size:12px;font-weight:700;padding:4px;flex-shrink:0}.sound-track{display:block;width:44px;height:26px;border-radius:99px;background:#64748b;position:relative}.sound-track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:white;transition:transform .15s}.sound-switch[aria-checked=true] .sound-track{background:#047857}.sound-switch[aria-checked=true] .sound-track::after{transform:translateX(18px)}.sound-switch:focus-visible{outline:2px solid #2563eb;outline-offset:3px}html[data-theme=dark] .sound-setting{background:#1e293b;border-color:#475569;color:#f1f5f9}html[data-theme=dark] .sound-setting p,html[data-theme=dark] .sound-switch{color:#cbd5e1}@media(prefers-reduced-motion:reduce){.sound-track::after{transition:none}}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -502,10 +503,7 @@ padding:10px 12px;line-height:1.35;justify-content:flex-start;
             <div class="header-menu-wrap">
                 <button id="header-menu-toggle" type="button" aria-expanded="false" aria-controls="header-actions" aria-label="Open actions menu" onclick="toggleHeaderMenu()" class="header-menu-toggle"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
                 <div id="header-actions" class="header-actions" hidden>
-                <button id="sound-toggle-btn" onclick="toggleSoundEffects()" data-tooltip="Sound On" aria-label="Sound On" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer">
-                    <i id="sound-toggle-icon" data-lucide="volume-2" class="w-4 h-4 text-sky-300"></i>
-                    <span id="sound-toggle-label">Sound On</span>
-                </button>
+
                 <button id="install-pwa-btn" data-tooltip="Install App" aria-label="Install App" onclick="installPWA()" class="hidden min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] text-xs font-extrabold px-3.5 py-2 rounded-xl transition cursor-pointer">
                     <i data-lucide="download" class="w-4 h-4"></i>
                     <span>Install App</span>
@@ -921,6 +919,7 @@ padding:10px 12px;line-height:1.35;justify-content:flex-start;
                 </div><div class="pt-3 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5"><button type="button" onclick="closeProfileModal()" class="min-h-[44px] px-5 py-2.5 rounded-xl border-2 border-slate-300 text-slate-700 text-xs font-bold">Cancel</button><button type="submit" class="p2-action">Save Profile</button></div></form></div></div>
 <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="settings-title"><div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden audit-shell"><div class="audit-header"><div><h3 id="settings-title">Settings</h3><p>Manage appearance, backups and work preferences</p></div><button type="button" class="audit-close" onclick="closeSettingsModal()" aria-label="Close Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div><form id="settings-form" class="audit-body space-y-5" onsubmit="saveSettings(event)"><div class="my-info-panel">
                 <label class="p2-field">Appearance<select id="app-theme" onchange="setAppTheme(this.value)"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System default</option></select></label>
+                <div class="sound-setting"><div><strong>Sound effects</strong><p>Play a chime when a time punch is recorded.</p></div><button type="button" id="sound-toggle-btn" class="sound-switch" role="switch" aria-label="Time punch sound effects" aria-checked="true" onclick="toggleSoundEffects()"><span class="sound-track" aria-hidden="true"></span><span id="sound-toggle-label" aria-hidden="true">On</span></button></div>
                 <!-- Transfer / Sync Data Across Devices -->
                 <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-4 space-y-3">
                     <div>
@@ -1322,6 +1321,7 @@ padding:10px 12px;line-height:1.35;justify-content:flex-start;
         let pendingPunchField = null;
         let deferredInstallPrompt = null;
         let soundEffectsEnabled = true;
+        try {soundEffectsEnabled=localStorage.getItem('eclockin-sound-enabled')!=='false';}catch(e){}
         let quickTaskTimer = null;
 
         // =====================================================================
@@ -1540,6 +1540,7 @@ padding:10px 12px;line-height:1.35;justify-content:flex-start;
                 initProductivity();
                 initClearTextFields();
                 initAppearance();
+                renderSoundPreference();
                 initReportsKeyboard();
                 initNavigation();
                 setInterval(renderProductivity, 60000);
@@ -2170,20 +2171,17 @@ padding:10px 12px;line-height:1.35;justify-content:flex-start;
             }
         }
 
-        function toggleSoundEffects() {
-            soundEffectsEnabled = !soundEffectsEnabled;
-            const iconEl = document.getElementById('sound-toggle-icon');
-            const labelEl = document.getElementById('sound-toggle-label');
-            if (iconEl) {
-                iconEl.setAttribute('data-lucide', soundEffectsEnabled ? 'volume-2' : 'volume-x');
-            }
-            if (labelEl) {
-                labelEl.textContent = soundEffectsEnabled ? 'Sound On' : 'Muted';
-                const soundButton=document.getElementById('sound-toggle-btn');if(soundButton){const label=soundEffectsEnabled?'Sound On':'Sound Off';soundButton.dataset.tooltip=label;soundButton.setAttribute('aria-label',label);}
-            }
-            renderAllIcons();
-            if (soundEffectsEnabled) playPunchChime();
-            showToast(soundEffectsEnabled ? 'Bundy clock sound enabled' : 'Bundy clock sound muted', 'info');
+        function renderSoundPreference(){
+            const button=document.getElementById('sound-toggle-btn');
+            button.setAttribute('aria-checked',String(soundEffectsEnabled));
+            document.getElementById('sound-toggle-label').textContent=soundEffectsEnabled?'On':'Off';
+        }
+        function toggleSoundEffects(){
+            soundEffectsEnabled=!soundEffectsEnabled;
+            renderSoundPreference();
+            try{localStorage.setItem('eclockin-sound-enabled',String(soundEffectsEnabled));}catch(e){showToast('Sound changed for this session only.','info');return;}
+            if(soundEffectsEnabled)playPunchChime();
+            showToast(soundEffectsEnabled?'Sound effects enabled':'Sound effects muted','info');
         }
 
         function syncTodayQuickTaskInput() {
@@ -2668,6 +2666,7 @@ padding:10px 12px;line-height:1.35;justify-content:flex-start;
             refreshUI();closeProfileModal();showToast('Profile saved!','success');
         }
         function openSettingsModal(){
+            renderSoundPreference();
             document.getElementById('prof-reg-am-in').value = internProfile.regAmIn || '08:00';
             document.getElementById('prof-reg-am-out').value = internProfile.regAmOut || '12:00';
             document.getElementById('prof-reg-pm-in').value = internProfile.regPmIn || '13:00';
