@@ -1267,9 +1267,26 @@
         }
 
         function timeToMinutes(time24) {
-            if (!time24 || !time24.includes(':')) return null;
+            if (typeof time24 !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time24)) return null;
             const [h, m] = time24.split(':').map(Number);
             return h * 60 + m;
+        }
+
+        function validateAttendanceTimes(log) {
+            const fields = [['amIn', 'Morning In'], ['amOut', 'Lunch Out'], ['pmIn', 'Afternoon In'], ['pmOut', 'Afternoon Out']];
+            let previous = null;
+            for (const [key, label] of fields) {
+                const value = log[key];
+                if (value === '' || value == null) continue;
+                const minutes = timeToMinutes(value);
+                if (minutes === null) return label + ' must be a valid time.';
+                if (previous && (minutes < previous.minutes ||
+                    (minutes === previous.minutes && ((previous.key === 'amIn' && key === 'amOut') || (previous.key === 'pmIn' && key === 'pmOut'))))) {
+                    return label + ' must follow ' + previous.label + ' in chronological order.';
+                }
+                previous = {key, label, minutes};
+            }
+            return null;
         }
 
         function formatScheduleFromInputs(amIn, amOut, pmIn, pmOut) {
@@ -1599,6 +1616,9 @@
             const hh = String(now.getHours()).padStart(2, '0');
             const min = String(now.getMinutes()).padStart(2, '0');
             const time24 = `${hh}:${min}`;
+
+            const validationError = validateAttendanceTimes({ ...attendanceLogs[today], [field]: time24 });
+            if (validationError) { showToast(validationError, 'error'); return; }
 
             if (!attendanceLogs[today]) {
                 attendanceLogs[today] = {
@@ -2010,7 +2030,7 @@
             }
 
             const existing = attendanceLogs[dateVal] || {};
-            attendanceLogs[dateVal] = {
+            const candidate = {
                 date: dateVal,
                 amIn: document.getElementById('entry-am-in').value,
                 amOut: document.getElementById('entry-am-out').value,
@@ -2021,6 +2041,9 @@
                 gpsDistance: existing.gpsDistance
             };
 
+            const validationError = validateAttendanceTimes(candidate);
+            if (validationError) { showToast(validationError, 'error'); return; }
+            attendanceLogs[dateVal] = candidate;
             saveState();
             document.getElementById('month-filter').value = dateVal.slice(0, 7);
             refreshUI();
