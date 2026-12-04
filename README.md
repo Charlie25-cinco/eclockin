@@ -130,7 +130,7 @@ The DTR preview uses a compact options panel, fit-width/actual-size viewing, scr
 
 ## In-app help
 
-The About and User Manual buttons open independent, offline-capable modals. About identifies the project repository owner and links to the source. The manual covers setup, attendance, scheduling, reporting, DTR exports, settings, backups and troubleshooting. Sound is now a persistent switch in Settings.
+The About and User Manual buttons open independent, offline-capable modals. About credits Charlie Cinco as developer and lists cincocharlie25@gmail.com as the contact for feedback, suggestions and bug reports. The manual covers setup, attendance, scheduling, reporting, DTR exports, settings, backups and troubleshooting. Sound is now a persistent switch in Settings.
 
 ## Automated tests
 
