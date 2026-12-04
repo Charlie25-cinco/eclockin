@@ -118,6 +118,10 @@ Profile → Intern profiles supports creating and switching local workspaces. Th
 
 On screens up to 1023 CSS pixels wide, use the three dashboard step buttons to switch between Time Punch, Progress and Logbook. Larger screens retain the complete dashboard. The header menu is shown only on mobile/tablet (up to 1023 CSS pixels); desktop displays direct action buttons. Profile and Settings open independent modals with separate save actions. Appearance changes still apply immediately.
 
+## Appearance and startup
+
+Dark mode includes semantic status colors, modal and form contrast, planner tabs, reports, and dynamically rendered attendance rows. DTR sheets remain white for preview and printing. On mobile/tablet, the step selector sticks below the header and adjusts to header height changes. A theme-aware skeleton appears during startup and is removed after initialization (no artificial delay); reduced-motion preferences disable shimmer.
+
 ## Automated tests
 
 Run `node --test tests/regression.test.cjs` with Node.js 22. GitHub Actions runs regression checks on pushes and pull requests; the Pages workflow also runs them before deploying. These tests do not replace browser testing of offline behavior, GPS, installation and printing.
