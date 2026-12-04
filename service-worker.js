@@ -1,10 +1,10 @@
-const CACHE_NAME = 'ojt-dtr-pwa-v2';
+const CACHE_NAME = 'ojt-dtr-pwa-v3';
 const APP_SHELL = new URL('./', self.registration.scope).href;
 const INDEX = new URL('index.html', self.registration.scope).href;
 
 self.addEventListener('install', event => {
     event.waitUntil(caches.open(CACHE_NAME)
-        .then(cache => cache.addAll([APP_SHELL, INDEX]))
+        .then(cache => cache.addAll([APP_SHELL, INDEX, new URL('manifest.webmanifest', APP_SHELL).href, new URL('icon.svg', APP_SHELL).href]))
         .then(() => self.skipWaiting()));
 });
 
