@@ -403,6 +403,7 @@ html[data-theme=dark] .skeleton-status{color:#cbd5e1}
 @media(prefers-reduced-motion:reduce){.skeleton-line::after,.skeleton-punches i::after,.skeleton-nav i::after{animation:none}}
 
 .app-subtitle{font-size:12px;line-height:1.4;color:#cbd5e1;margin:2px 0 0;white-space:normal;overflow-wrap:normal}#app-header .app-header-inner>div:first-child{min-width:0;flex:1}#app-header .app-header-inner>div:first-child>div:last-child{min-width:0}#app-header .app-header-inner>div:first-child>div:last-child>div:first-child{flex-wrap:wrap;gap:4px 6px}#app-header #offline-badge{margin-left:0;white-space:normal}@media(max-width:1023px){.app-subtitle{font-size:12px}#app-header .app-header-inner{gap:8px}#app-header .app-header-inner>div:first-child{gap:8px}}
+.live-greeting{font-size:clamp(18px,3vw,23px);line-height:1.3;font-weight:800;margin:8px 0 0;color:#0b1f3a}html[data-theme=dark] .live-greeting{color:#f1f5f9}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -431,8 +432,8 @@ html[data-theme=dark] .skeleton-status{color:#cbd5e1}
                 <div class="min-w-0">
                     <div class="flex items-center space-x-2">
                         <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">eClockIn</h1>
-                        <span id="offline-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                            Offline Ready
+                        <span id="offline-badge" role="status" aria-live="polite" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                            Checking…
                         </span>
                     </div>
                     <p class="app-subtitle">OJT &amp; Internship Timekeeping</p>
@@ -493,7 +494,8 @@ html[data-theme=dark] .skeleton-status{color:#cbd5e1}
                                 <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-[11px] font-extrabold flex items-center justify-center">1</span>
                                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-200">Step 1 • Daily Time Punch</span>
                             </div>
-                            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2" id="live-date-display">Loading Date...</h2>
+                            <h2 id="live-greeting" class="live-greeting">Welcome!</h2>
+                            <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-1" id="live-date-display">Loading Date...</p>
                         </div>
                         <div class="bg-[#0B1F3A] text-white px-4 py-2.5 rounded-xl border border-slate-700 text-left sm:text-right shrink-0">
                             <div class="flex items-center sm:justify-end space-x-1.5 text-[10px] uppercase tracking-wider text-amber-300 font-bold">
@@ -832,8 +834,8 @@ html[data-theme=dark] .skeleton-status{color:#cbd5e1}
                     <label class="block text-xs font-extrabold text-slate-800 uppercase tracking-wide mb-2">Immediate Supervisor / Training Coordinator</label>
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                         <div class="sm:col-span-3">
-                            <label for="prof-sup-title" class="block text-[11px] font-semibold text-slate-600 mb-1">Title</label>
-                            <input type="text" id="prof-sup-title" placeholder="Engr. / Atty." class="w-full min-h-[46px] border-2 border-slate-300 rounded-xl px-3 py-2.5 text-base font-semibold capitalize focus:outline-none focus:border-[#0B1F3A]">
+                            <label for="prof-sup-title" class="block text-[11px] font-semibold text-slate-600 mb-1">Title (Optional)</label>
+                            <input type="text" id="prof-sup-title" placeholder="Leave blank if none" class="w-full min-h-[46px] border-2 border-slate-300 rounded-xl px-3 py-2.5 text-base font-semibold capitalize focus:outline-none focus:border-[#0B1F3A]">
                         </div>
                         <div class="sm:col-span-4">
                             <label for="prof-sup-first" class="block text-[11px] font-semibold text-slate-600 mb-1">First Name</label>
@@ -1555,10 +1557,10 @@ html[data-theme=dark] .skeleton-status{color:#cbd5e1}
             const badge = document.getElementById('offline-badge');
             if (!badge) return;
             if (navigator.onLine) {
-                badge.textContent = 'Offline Ready';
+                badge.textContent = 'Online';
                 badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
             } else {
-                badge.textContent = 'Offline Mode Active';
+                badge.textContent = 'Offline';
                 badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/40';
             }
         }
@@ -1900,6 +1902,12 @@ html[data-theme=dark] .skeleton-status{color:#cbd5e1}
             return `${y}-${m}-${d}`;
         }
 
+        function greetingForHour(hour) {
+            if(hour<12)return "Good morning!";
+            if(hour<18)return "Good afternoon!";
+            return "Good evening!";
+        }
+
         function updateLiveClock() {
             const now = new Date();
             const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -1914,6 +1922,8 @@ html[data-theme=dark] .skeleton-status{color:#cbd5e1}
             const ss = String(now.getSeconds()).padStart(2, '0');
             const timeStr = `${hh}:${mm}:${ss} ${ampm}`;
 
+            const greeting=document.getElementById('live-greeting');
+            if(greeting){const message=greetingForHour(now.getHours());if(greeting.textContent!==message)greeting.textContent=message;}
             const dateEl = document.getElementById('live-date-display');
             const clockEl = document.getElementById('live-clock-display');
             if (dateEl) dateEl.textContent = dateStr;
@@ -2312,7 +2322,7 @@ html[data-theme=dark] .skeleton-status{color:#cbd5e1}
                 attendanceLogs[today].gpsVerified = true;
                 attendanceLogs[today].gpsDistance = geoResult.distance;
             }
-            saveState();
+            if(!saveState())return;
             document.getElementById('month-filter').value = today.slice(0, 7);
             refreshUI();
 
@@ -2331,7 +2341,8 @@ html[data-theme=dark] .skeleton-status{color:#cbd5e1}
                 pmOut: 'Afternoon Out'
             };
             const gpsSuffix = geoResult.verified ? ` • GPS Verified (${geoResult.distance}m)` : '';
-            showToast(`${labels[field]} recorded at ${format12Hour(time24)}${gpsSuffix}`, 'success');
+            const greeting=field==='amOut'?'Enjoy your break!':field==='pmOut'?'Great work today!':greetingForHour(now.getHours());
+            showToast(`${greeting} ${labels[field]} recorded at ${format12Hour(time24)}${gpsSuffix}`, 'success');
         }
 
         function updateTodayBadges() {

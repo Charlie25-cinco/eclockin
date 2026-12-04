@@ -10,7 +10,7 @@ The application runs directly in a modern browser without a backend or build ste
 
 ### Daily timekeeping
 - Record four daily punches: Morning In, Lunch Out, Afternoon In, and Afternoon Out.
-- View the live date and clock.
+- View the live date, clock and time-based greeting; successful punches include a friendly message.
 - Add, edit, and delete attendance records for individual dates.
 - Add daily tasks and accomplishment notes.
 - Quickly save today's task notes from the dashboard, with task presets and automatic saving.
@@ -27,7 +27,7 @@ The application runs directly in a modern browser without a backend or build ste
 - Track progress toward a configurable required-hours target.
 - Count completed morning and afternoon intervals within the configured regular shift, excluding lunch and time outside scheduled intervals. Credited time is capped at eight hours per day.
 - Calculate undertime against an eight-hour daily reference for days with positive credited time.
-- Set intern, school, course, host organization, assigned unit, and supervisor information.
+- Set intern, school, course, host organization, assigned unit, and supervisor information. Supervisor titles are optional and omitted from printed names when blank.
 - Configure regular weekday hours and optional Saturday schedule details for the DTR header. The current credited-hours calculation uses the regular shift settings.
 - Enable optional GPS office geofencing with office coordinates and an allowed radius.
 - See whether a recorded punch was GPS-verified when geofencing is enabled.
@@ -53,7 +53,7 @@ The application runs directly in a modern browser without a backend or build ste
 - Responsive layout for desktop and mobile browsers.
 - Optional punch chime that can be turned on or muted.
 - Browser-supported Progressive Web App (PWA) installation prompt when available.
-- Online/offline status indicator, responsive attendance cards on phones, and table view on larger screens.
+- Online/offline status indicator based on browser connectivity, responsive attendance cards on phones, and table view on larger screens.
 
 ## Getting started
 
