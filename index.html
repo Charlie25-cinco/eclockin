@@ -615,6 +615,20 @@ html[data-theme=dark] .note-count[data-limit=near],html[data-theme=dark] .note-c
 html[data-theme=dark] .note-count[data-limit=full]{color:#fca5a5}
 html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:var(--season-accent)!important}
 @media(max-width:480px){.note-autogrow{font-size:16px}}
+input[data-clock12][hidden]{display:none!important}
+.clock12-wrap{position:relative;display:block;width:100%;min-width:0}
+.clock12-editor{width:100%;padding-right:32px!important;min-width:0;letter-spacing:0;font-variant-numeric:tabular-nums}
+.clock12-toggle{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:28px;height:30px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:#475569;padding:0}
+.clock12-editor[aria-invalid=true]{border-color:#dc2626!important}
+.clock12-picker{position:fixed;z-index:100;width:260px;max-width:calc(100vw - 16px);padding:12px;background:#fff;color:#0f172a;border:1px solid var(--season-accent,#94a3b8);border-radius:12px;box-shadow:0 8px 30px #0004}
+.clock12-picker-controls,.clock12-picker-actions{display:flex;gap:6px;align-items:center}
+.clock12-picker-controls select{flex:1;min-width:0;border:1px solid #94a3b8;border-radius:7px;padding:8px;font-size:16px}
+.clock12-picker-actions{justify-content:flex-end;margin-top:10px}
+.clock12-picker-actions button{padding:8px;font-size:12px;font-weight:700;border:1px solid #cbd5e1;border-radius:7px}
+.clock12-picker-actions button:last-child{background:var(--season-header,#0b1f3a);color:white;border-color:transparent}
+html[data-theme=dark] .clock12-picker{background:#1e293b;color:#f1f5f9}
+html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
+@media(max-width:480px){.clock12-editor{font-size:12px!important}.clock12-toggle{width:24px}.clock12-editor{padding-right:27px!important}}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1792,6 +1806,7 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
             }
         }
         function showModalAtTop(modal){
+            closeClockPicker();
             const wasHidden=modal.classList.contains('hidden');
             modal.classList.remove('hidden');
             if(wasHidden)resetModalScroll(modal);
@@ -1998,6 +2013,7 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
                 initProductivity();
                 initClearTextFields();
                 initNoteEditors();
+                initClockFields();
                 initAppearance();
                 initSeasonTheme();
                 renderSoundPreference();
@@ -2281,7 +2297,7 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
                 const plan=scheduleForDate(nextWeekday(getTodayISO(),i),true);
                 const updateHint=()=>{const values=Object.fromEntries(punchKeys.map(k=>[k,document.getElementById('p2-'+i+'-'+k).value]));const mins=planMinutes(values);hint.textContent=punchKeys.every(k=>!values[k])?'Rest day':mins?Math.floor(mins/60)+'h '+mins%60+'m planned':'Check time pairs';};
                 const labels={amIn:'Morning in',amOut:'Morning out',pmIn:'Afternoon in',pmOut:'Afternoon out'};
-                punchKeys.forEach(k=>{const field=document.createElement('label');field.className='p2-field';field.textContent=labels[k];const input=document.createElement('input');input.type='time';input.lang='en-US';input.id='p2-'+i+'-'+k;input.setAttribute('aria-label',name+' '+labels[k]);input.value=plan?.[k]||'';input.addEventListener('input',updateHint);field.append(input);row.append(field);});week.append(row);updateHint();
+                punchKeys.forEach(k=>{const field=document.createElement('label');field.className='p2-field';field.textContent=labels[k];const input=document.createElement('input');input.type='time';input.lang='en-US';input.id='p2-'+i+'-'+k;input.setAttribute('aria-label',name+' '+labels[k]);input.value=plan?.[k]||'';input.addEventListener('input',updateHint);field.append(input);row.append(field);enhanceClockField(input);});week.append(row);updateHint();
             });
         }
 
@@ -2402,6 +2418,71 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
             if (clockEl) clockEl.textContent = timeStr;
         }
 
+        // Keep the original HH:mm input as the canonical value; display an explicit AM/PM editor.
+        function parseClockText(text){
+            const match=String(text).trim().match(/^(0?[1-9]|1[0-2]):([0-5]\d)\s*(AM|PM)$/i);
+            if(!match)return '';
+            return String(Number(match[1])%12+(match[3].toUpperCase()==='PM'?12:0)).padStart(2,'0')+':'+match[2];
+        }
+        function displayClockText(value){
+            if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(value))return '';
+            const [hour,minute]=value.split(':');
+            return String(Number(hour)%12||12).padStart(2,'0')+':'+minute+' '+(Number(hour)>=12?'PM':'AM');
+        }
+        function enhanceClockField(input){
+            if(input.dataset.clock12)return;
+            input.dataset.clock12='on';
+            const native=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+            const wrap=document.createElement('span');wrap.className='clock12-wrap';
+            const editor=document.createElement('input');editor.type='text';editor.autocomplete='off';editor.spellcheck=false;editor.placeholder='hh:mm AM';editor.maxLength=8;
+            editor.className=input.className;editor.classList.add('clock12-editor');
+            const label=input.getAttribute('aria-label')||input.labels?.[0]?.textContent?.trim()||input.id;
+            editor.setAttribute('aria-label',label+' (12-hour time)');
+            const toggle=document.createElement('button');toggle.type='button';toggle.className='clock12-toggle';toggle.setAttribute('aria-label','Choose '+label);toggle.setAttribute('aria-expanded','false');
+            toggle.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>';
+            wrap.append(editor,toggle);input.after(wrap);
+            input.hidden=true;input.tabIndex=-1;input.setAttribute('aria-hidden','true');
+            function sync(){editor.value=displayClockText(native.get.call(input));editor.setCustomValidity('');editor.removeAttribute('aria-invalid');}
+            Object.defineProperty(input,'value',{configurable:true,get(){return native.get.call(this);},set(v){native.set.call(this,v);sync();}});
+            function notify(){input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));}
+            function commit(){const raw=editor.value.trim();const next=parseClockText(raw);if(raw&&!next){editor.setCustomValidity('Enter a time such as 05:00 PM.');editor.setAttribute('aria-invalid','true');return false;}input.value=next;notify();return true;}
+            editor.addEventListener('input',()=>{const raw=editor.value.trim(),next=parseClockText(raw);editor.setCustomValidity(raw&&!next?'Enter a time such as 05:00 PM.':'');editor.setAttribute('aria-invalid',String(!!raw&&!next));if(next||!raw){native.set.call(input,next);notify();}});
+            editor.addEventListener('blur',commit);
+            editor.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!commit())editor.reportValidity();}});
+            toggle.addEventListener('click',()=>openClockPicker(input,editor,toggle));
+            sync();
+        }
+        let activeClockPicker=null;
+        function closeClockPicker(){
+            if(!activeClockPicker)return;
+            const {panel,toggle}=activeClockPicker;panel.remove();toggle.setAttribute('aria-expanded','false');activeClockPicker=null;
+        }
+        function openClockPicker(input,editor,toggle){
+            if(activeClockPicker?.toggle===toggle){closeClockPicker();return;}
+            closeClockPicker();
+            const panel=document.createElement('div');panel.className='clock12-picker';panel.setAttribute('role','group');panel.setAttribute('aria-label','Choose time');
+            const current=input.value||'08:00',parts=displayClockText(current).match(/(\d\d):(\d\d) (AM|PM)/);
+            const make=(label,values,selected)=>{const select=document.createElement('select');select.setAttribute('aria-label',label);for(const v of values){const option=document.createElement('option');option.value=v;option.textContent=v;select.append(option);}select.value=selected;return select;};
+            const hour=make('Hour',Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')),parts[1]);
+            const minute=make('Minute',Array.from({length:60},(_,i)=>String(i).padStart(2,'0')),parts[2]);
+            const period=make('AM or PM',['AM','PM'],parts[3]);
+            const controls=document.createElement('div');controls.className='clock12-picker-controls';controls.append(hour,minute,period);
+            const actions=document.createElement('div');actions.className='clock12-picker-actions';
+            function apply(value){input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));closeClockPicker();toggle.focus({preventScroll:true});}
+            for(const [label,fn] of [['Clear',()=>apply('')],['Cancel',()=>{closeClockPicker();toggle.focus({preventScroll:true});}],['Set time',()=>apply(parseClockText(hour.value+':'+minute.value+' '+period.value))]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);actions.append(b);}
+            panel.append(controls,actions);document.body.append(panel);toggle.setAttribute('aria-expanded','true');activeClockPicker={panel,toggle};
+            const rect=toggle.getBoundingClientRect(),width=panel.offsetWidth,height=panel.offsetHeight;
+            panel.style.left=Math.max(8,Math.min(window.innerWidth-width-8,rect.right-width))+'px';
+            panel.style.top=Math.max(8,Math.min(window.innerHeight-height-8,rect.bottom+6+height<=window.innerHeight?rect.bottom+6:rect.top-height-6))+'px';
+            hour.focus({preventScroll:true});
+        }
+        function initClockFields(){
+            document.querySelectorAll('input[type="time"]').forEach(enhanceClockField);
+            document.addEventListener('pointerdown',e=>{if(activeClockPicker&&!activeClockPicker.panel.contains(e.target)&&!activeClockPicker.toggle.contains(e.target))closeClockPicker();});
+            document.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeClockPicker){e.stopImmediatePropagation();const toggle=activeClockPicker.toggle;closeClockPicker();toggle.focus({preventScroll:true});}},true);
+            window.addEventListener('resize',closeClockPicker);
+            document.addEventListener('scroll',e=>{if(activeClockPicker&&!activeClockPicker.panel.contains(e.target))closeClockPicker();},true);
+        }
         function format12Hour(time24) {
             if (!time24 || !time24.includes(':')) return '';
             const [hStr, mStr] = time24.split(':');
@@ -3254,6 +3335,7 @@ html[data-season]:not([data-season=default]) .note-autogrow:focus{border-color:v
 
         function saveLogEntry(e, advanceNextDay = false) {
             if (e) e.preventDefault();
+            if(!document.getElementById('entry-form').reportValidity())return;
             const dateVal = document.getElementById('entry-date').value;
             if (!dateVal) {
                 showToast('Please select a date first.', 'error');
