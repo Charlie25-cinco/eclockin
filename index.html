@@ -274,6 +274,7 @@
 @media(hover:hover) and (pointer:fine){#p2-open:hover{background-color:rgba(255,255,255,.2)}}
 @media(hover:none),(pointer:coarse){#p2-open:hover,#p2-open:active,#p2-open:focus{background-color:rgba(255,255,255,.1);box-shadow:none}}
 body.p2-modal-open{overflow:hidden}
+#transfer-confirm-modal{z-index:70} #transfer-confirm-modal.hidden{display:none!important}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -599,7 +600,7 @@ body.p2-modal-open{overflow:hidden}
     <div class="p2-overview">
       <div class="p2-metric p2-primary"><span>Estimated completion</span><strong id="p2-forecast" aria-live="polite">Calculating…</strong><small id="p2-workdays"></small></div>
       <div class="p2-metric"><span>Attendance review</span><strong id="p2-reminders" aria-live="polite">—</strong><small id="p2-punch-detail">Incomplete records</small></div>
-      <div class="p2-metric"><span>Backup status</span><strong id="p2-backup-status">—</strong><button type="button" class="p2-download" onclick="exportFullBackupJSON()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download JSON backup</span></button></div>
+      <div class="p2-metric"><span>Backup status</span><strong id="p2-backup-status">—</strong><button type="button" class="p2-download" onclick="confirmExportJSON()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download JSON backup</span></button></div>
     </div>
     <nav class="p2-tabs" aria-label="Productivity management">
       <button type="button" data-p2-tab="schedule" aria-pressed="true" aria-controls="p2-panel-schedule" onclick="switchProductivityTab('schedule')">Work schedule</button>
@@ -1013,7 +1014,7 @@ body.p2-modal-open{overflow:hidden}
     <!-- =========================================================================
          MODAL 4D: IMPORT / EXPORT CONFIRMATION
          ========================================================================= -->
-    <div id="transfer-confirm-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div id="transfer-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="transfer-confirm-title" aria-describedby="transfer-confirm-desc" class="hidden fixed inset-0 z-[60] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 no-print">
         <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-6 space-y-4">
             <div class="flex items-start space-x-3">
                 <div class="w-10 h-10 rounded-xl bg-blue-100 text-[#0B1F3A] flex items-center justify-center shrink-0">
@@ -1356,6 +1357,13 @@ body.p2-modal-open{overflow:hidden}
         function initProductivity() {
             const dialog=document.getElementById('p2-dialog');
             document.addEventListener('keydown',event=>{
+                const confirmModal=document.getElementById('transfer-confirm-modal');
+                if(confirmModal.classList.contains('hidden'))return;
+                if(event.key==='Escape'){event.preventDefault();closeTransferConfirmModal();}
+                if(event.key==='Tab'){const buttons=[...confirmModal.querySelectorAll('button')];event.preventDefault();const i=buttons.indexOf(document.activeElement);buttons[(i+(event.shiftKey?-1:1)+buttons.length)%buttons.length].focus();}
+            });
+            document.addEventListener('keydown',event=>{
+                if(!document.getElementById('transfer-confirm-modal').classList.contains('hidden'))return;
                 if(dialog.classList.contains('hidden'))return;
                 if(event.key==='Escape'){event.preventDefault();closePlanner();return;}
                 if(event.key!=='Tab')return;
@@ -1384,13 +1392,13 @@ body.p2-modal-open{overflow:hidden}
             const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+(day-d.getUTCDay()+7)%7);return d.toISOString().slice(0,10);
         }
 
-        function saveWeeklyPlan() {
+        async function saveWeeklyPlan() {
             const effective=document.getElementById('p2-effective').value;
             const days=Array.from({length:7},(_,i)=>Object.fromEntries(punchKeys.map(k=>[k,document.getElementById('p2-'+i+'-'+k).value])));
             try{
                 const next=validateProductivity({...productivity,plans:[...productivity.plans.filter(p=>p.effective!==effective),{effective,days}]});
                 if(!days.some(planMinutes)) throw Error('Set at least one working day');
-                if(!window.confirm('Apply schedule from '+effective+'? Existing attendance on or after this date may be recalculated.'))return;
+                if(!(await confirmInApp('Apply weekly schedule?', 'Existing attendance on or after '+effective+' may be recalculated.', 'Apply schedule')))return;
                 const old=productivity;productivity=next;if(!saveProductivity()){productivity=old;return;}refreshUI();showToast('Weekly schedule saved.','success');
             }catch(e){showToast('Invalid weekly schedule. Complete each time pair in order.','error');}
         }
@@ -2668,6 +2676,10 @@ body.p2-modal-open{overflow:hidden}
         // =====================================================================
         // PRINT & FILE EXPORTS (PRINT/PDF, HTML, WORD .DOC, CSV, JSON + CONFIRMATIONS)
         // =====================================================================
+        function confirmInApp(title, desc, btnText) {
+            return new Promise(resolve => openTransferConfirmModal(title, desc, resolve, btnText));
+        }
+
         function openTransferConfirmModal(title, desc, actionKey, btnText = 'Proceed') {
             pendingTransferAction = actionKey;
             document.getElementById('transfer-confirm-title').textContent = title;
@@ -2675,16 +2687,24 @@ body.p2-modal-open{overflow:hidden}
             document.getElementById('transfer-confirm-btn').textContent = btnText;
             document.getElementById('transfer-confirm-modal').classList.remove('hidden');
             renderAllIcons();
+            document.getElementById('transfer-confirm-btn').focus({preventScroll:true});
         }
 
         function closeTransferConfirmModal() {
+            const cancelled = pendingTransferAction;
             pendingTransferAction = null;
-            document.getElementById('transfer-confirm-modal').classList.add('hidden');
+            if (typeof cancelled === 'function') cancelled(false);
+            const modal = document.getElementById('transfer-confirm-modal');
+            if (modal.contains(document.activeElement)) document.activeElement.blur();
+            modal.classList.add('hidden');
+            if (!document.getElementById('p2-dialog').classList.contains('hidden')) document.getElementById('p2-dialog').querySelector('.p2-close').focus({preventScroll:true});
         }
 
         function executePendingTransfer() {
             const action = pendingTransferAction;
+            pendingTransferAction = null;
             closeTransferConfirmModal();
+            if (typeof action === 'function') { action(true); return; }
             if (action === 'export-csv') exportCSV();
             else if (action === 'import-csv') triggerImportCSV();
             else if (action === 'export-json') exportFullBackupJSON();
@@ -2717,7 +2737,7 @@ body.p2-modal-open{overflow:hidden}
         function confirmExportJSON() {
             openTransferConfirmModal(
                 'Download Full Backup (.JSON)?',
-                'Save a complete backup file of your profile info and all attendance logs so you can transfer or restore them anytime.',
+                'Save a complete backup of your profile, attendance logs, calendar settings and audit history for later restoration.',
                 'export-json',
                 'Download Backup'
             );
@@ -2964,7 +2984,7 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
             if (!file) return;
 
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = async function(e) {
                 try {
                     const text = (e.target.result || '').replace(/^\uFEFF/, '');
                     const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
@@ -3014,7 +3034,7 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
                     }
 
                     const conflicts = Object.keys(staged).filter(date => Object.hasOwn(attendanceLogs, date));
-                    if (conflicts.length && !window.confirm('Replace ' + conflicts.length + ' existing attendance record(s)?')) return;
+                    if (conflicts.length && !(await confirmInApp('Replace existing attendance?', conflicts.length+' existing attendance record(s) will be replaced.', 'Replace records'))) return;
                     savePreImportSnapshot();
                     attendanceLogs = { ...attendanceLogs, ...staged };
                     saveState();
@@ -3067,7 +3087,7 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
             if (!file) return;
 
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = async function(e) {
                 try {
                     const data = JSON.parse(e.target.result);
                     const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -3091,7 +3111,7 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
                         if (typeof log.gpsDistance === 'number' && Number.isFinite(log.gpsDistance)) staged[date].gpsDistance = log.gpsDistance;
                     }
                     const conflicts = Object.keys(staged).filter(date => Object.hasOwn(attendanceLogs, date));
-                    if (!window.confirm('Restore profile and merge attendance? ' + conflicts.length + ' existing record(s) will be replaced.')) return;
+                    if (!(await confirmInApp('Restore backup?', 'Your profile will be updated and attendance merged. '+conflicts.length+' existing record(s) will be replaced.', 'Restore backup'))) return;
                     savePreImportSnapshot();
                     const restoredProductivity = data.productivity ? validateProductivity(data.productivity) : productivity;
                     productivity = restoredProductivity;
