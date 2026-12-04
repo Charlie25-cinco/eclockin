@@ -114,6 +114,10 @@ Use the header Reports icon to view weekly (Monday–Sunday) or monthly credited
 
 My Info → Intern profiles supports creating and switching local workspaces. The original profile keeps its existing keys; new profiles have separate attendance, profile, calendar, audit and recovery storage. Switching reloads the page, flushes pending task-note edits, and discards unsaved My Info edits after confirmation. Export each profile separately; JSON/CSV imports merge into the currently active workspace. Profiles are local convenience workspaces, not security boundaries or authenticated accounts. Appearance and DTR preferences are shared per browser. Dashboard totals show exact credited hours/minutes, days credited in the selected month and a schedule-aware estimated finish. The old 8-hour duration estimate is separately labeled. Dark mode, profile switching and printing require browser verification.
 
+## Responsive navigation
+
+On screens up to 1023 CSS pixels wide, use the three dashboard step buttons to switch between Time Punch, Progress and Logbook. Larger screens retain the complete dashboard. The header menu groups Sound, Install App (when supported), Planner, Audit Logs, Reports, My Info and DTR export. My Info has Profile and Settings tabs; one Save My Info action validates both tabs and saves the existing profile form. Appearance changes still apply immediately.
+
 ## Automated tests
 
 Run `node --test tests/regression.test.cjs` with Node.js 22. GitHub Actions runs regression checks on pushes and pull requests; the Pages workflow also runs them before deploying. These tests do not replace browser testing of offline behavior, GPS, installation and printing.

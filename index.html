@@ -297,6 +297,34 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
 }
 
 .profile-manager{padding:12px;border:1px solid #cbd5e1;border-radius:12px;display:grid;gap:8px}.profile-manager h4{font-size:14px;font-weight:800;margin:0}.profile-manager p{font-size:12px;color:#64748b;margin:0}.profile-create{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.active-profile-label{display:inline-block;font-size:10px;color:#1d4ed8;background:#dbeafe;padding:2px 6px;border-radius:6px;margin-left:4px;max-width:100%;overflow-wrap:anywhere}.dashboard-completion{font-size:12px;font-weight:700;color:#1d4ed8;text-align:center;margin-top:8px}html[data-theme=dark] .profile-manager p{color:#cbd5e1}html[data-theme=dark] .dashboard-completion{color:#93c5fd}@media(max-width:380px){.profile-create{grid-template-columns:1fr}#stat-total-hours{font-size:1.5rem}}
+
+/* Responsive dashboard navigation and compact header. */
+#app-header .app-header-inner{display:flex;flex-direction:row;align-items:center;justify-content:space-between}
+.header-menu-wrap{position:relative;flex-shrink:0}
+.header-menu-toggle{display:flex;align-items:center;justify-content:center;width:44px;height:44px;background:#ffffff1a;color:#fff;border:1px solid #ffffff33;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.header-actions{position:absolute;right:0;top:calc(100% + 10px);width:min(265px,calc(100vw - 32px));max-height:calc(100dvh - 90px);overflow:auto;padding:8px;background:#0b1f3a;border:1px solid #475569;border-radius:12px;box-shadow:0 12px 30px #0005;z-index:45;display:grid;gap:5px}
+.header-actions[hidden]{display:none!important}
+.header-actions>button:not(.hidden){display:flex;justify-content:flex-start;align-items:center;gap:10px;width:100%;padding:10px 12px;text-align:left;min-height:42px;border-radius:8px;font-size:13px;color:#fff}
+.header-actions>button#install-pwa-btn:not(.hidden){color:#0b1f3a}
+.header-actions>button svg,.header-actions>button i{flex-shrink:0}
+.dashboard-switch{display:none}
+.my-info-tabs{margin:0;padding:0 16px;flex-shrink:0}
+.my-info-tabs button{flex:1;text-align:center}
+.my-info-panel{display:grid;gap:18px}
+.my-info-panel[hidden]{display:none!important}
+@media(max-width:1023px){
+#app-dashboard{padding-top:12px}
+.dashboard-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#e2e8f0;border:1px solid #cbd5e1;border-radius:12px;padding:4px;margin-bottom:12px}
+.dashboard-switch button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 3px;border:0;border-radius:8px;background:transparent;color:#475569;min-height:48px;font-size:12px;font-weight:800;cursor:pointer}
+.dashboard-switch small{font-size:9px;letter-spacing:.06em;font-weight:700}
+.dashboard-switch button[aria-pressed=true]{background:#0b1f3a;color:white;box-shadow:0 1px 4px #0002}
+#app-dashboard[data-active-step="1"] :is(#dashboard-step-2,#dashboard-step-3),#app-dashboard[data-active-step="2"] :is(#dashboard-step-1,#dashboard-step-3),#app-dashboard[data-active-step="3"] #dashboard-top-row{display:none!important}
+#app-dashboard[data-active-step="3"] #dashboard-step-3{margin-top:0}
+html[data-theme=dark] .dashboard-switch{background:#1e293b;border-color:#475569}
+html[data-theme=dark] .dashboard-switch button{color:#cbd5e1}
+html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#2563eb;color:white}
+}
+
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -304,8 +332,8 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
     <!-- =========================================================================
          TOP HEADER BAR
          ========================================================================= -->
-    <header class="bg-[#0B1F3A] text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm no-print">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <header id="app-header" class="bg-[#0B1F3A] text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm no-print">
+        <div class="app-header-inner max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
             <!-- Brand & Title -->
             <div class="flex items-center space-x-3 min-w-0">
                 <div class="w-11 h-11 rounded-xl bg-[#08172E] border border-sky-400/50 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
@@ -334,18 +362,20 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
             </div>
 
             <!-- Action Buttons -->
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+            <div class="header-menu-wrap">
+                <button id="header-menu-toggle" type="button" aria-expanded="false" aria-controls="header-actions" aria-label="Open actions menu" onclick="toggleHeaderMenu()" class="header-menu-toggle"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+                <div id="header-actions" class="header-actions" hidden>
                 <button id="sound-toggle-btn" onclick="toggleSoundEffects()" title="Toggle Bundy Clock Chime" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer">
                     <i id="sound-toggle-icon" data-lucide="volume-2" class="w-4 h-4 text-sky-300"></i>
-                    <span id="sound-toggle-label" class="hidden md:inline">Sound On</span>
+                    <span id="sound-toggle-label">Sound On</span>
                 </button>
                 <button id="install-pwa-btn" onclick="installPWA()" class="hidden min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-amber-400 hover:bg-amber-300 text-[#0B1F3A] text-xs font-extrabold px-3.5 py-2 rounded-xl transition cursor-pointer">
                     <i data-lucide="download" class="w-4 h-4"></i>
                     <span>Install App</span>
                 </button>
-                <button id="p2-open" type="button" onclick="openPlanner(event)" aria-haspopup="dialog" aria-label="Open planner" title="OJT Calendar &amp; Productivity" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-white/10 text-white border border-white/15 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2m4 0h2m-8 4h2"/></svg></button>
-                <button id="audit-open" type="button" onclick="openAuditHistory(event)" aria-haspopup="dialog" aria-label="Open audit logs" title="Audit Logs" class="min-h-[40px] inline-flex items-center justify-center bg-white/10 text-white border border-white/15 px-3 py-2 rounded-xl cursor-pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="#0B1F3A"/><path d="M9 10h6M9 14h6M9 18h4"/></svg></button>
-                <button id="reports-open" type="button" onclick="openReports(event)" aria-haspopup="dialog" aria-label="Open reports" title="Reports and analytics" class="min-h-[40px] inline-flex items-center justify-center bg-white/10 text-white border border-white/15 px-3 py-2 rounded-xl cursor-pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M8 16v-4m5 4V7m5 9v-6"/></svg></button>
+                <button id="p2-open" type="button" onclick="openPlanner(event)" aria-haspopup="dialog" aria-label="Open planner" title="OJT Calendar &amp; Productivity" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-white/10 text-white border border-white/15 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2m4 0h2m-8 4h2"/></svg><span>OJT Planner</span></button>
+                <button id="audit-open" type="button" onclick="openAuditHistory(event)" aria-haspopup="dialog" aria-label="Open audit logs" title="Audit Logs" class="min-h-[40px] inline-flex items-center justify-center bg-white/10 text-white border border-white/15 px-3 py-2 rounded-xl cursor-pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="#0B1F3A"/><path d="M9 10h6M9 14h6M9 18h4"/></svg><span>Audit Logs</span></button>
+                <button id="reports-open" type="button" onclick="openReports(event)" aria-haspopup="dialog" aria-label="Open reports" title="Reports and analytics" class="min-h-[40px] inline-flex items-center justify-center bg-white/10 text-white border border-white/15 px-3 py-2 rounded-xl cursor-pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M8 16v-4m5 4V7m5 9v-6"/></svg><span>Reports &amp; Analytics</span></button>
                 <button onclick="openProfileModal()" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer">
                     <i data-lucide="user-cog" class="w-4 h-4 text-amber-300"></i>
                     <span>My Info</span>
@@ -354,6 +384,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
                     <i data-lucide="printer" class="w-4 h-4"></i>
                     <span>Print / Export DTR</span>
                 </button>
+                </div>
             </div>
         </div>
     </header>
@@ -361,14 +392,19 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
     <!-- =========================================================================
          MAIN DASHBOARD CONTENT
          ========================================================================= -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 no-print">
+    <main id="app-dashboard" data-active-step="1" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 no-print">
 
 
+        <nav id="dashboard-switch" class="dashboard-switch" aria-label="Dashboard steps">
+            <button type="button" data-step="1" aria-controls="dashboard-step-1" aria-pressed="true" onclick="switchDashboardStep(1)"><small>STEP 1</small><span>Time Punch</span></button>
+            <button type="button" data-step="2" aria-controls="dashboard-step-2" aria-pressed="false" onclick="switchDashboardStep(2)"><small>STEP 2</small><span>Progress</span></button>
+            <button type="button" data-step="3" aria-controls="dashboard-step-3" aria-pressed="false" onclick="switchDashboardStep(3)"><small>STEP 3</small><span>Logbook</span></button>
+        </nav>
         <!-- TOP ROW: STEP 1 (BUNDY CLOCK) & STEP 2 (OJT PROGRESS) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div id="dashboard-top-row" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
             <!-- STEP 1: BUNDY TIME IN / TIME OUT TERMINAL (7 cols) -->
-            <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between lgu-grid-bg">
+            <section id="dashboard-step-1" class="dashboard-step lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between lgu-grid-bg">
                 <div>
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-200/80">
                         <div>
@@ -472,7 +508,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
             </section>
 
             <!-- STEP 2: OJT COMPLETION LEDGER SUMMARY (5 cols) -->
-            <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+            <section id="dashboard-step-2" class="dashboard-step lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between gap-2">
                         <div class="inline-flex items-center space-x-2 bg-[#0B1F3A] text-white pl-1.5 pr-3 py-1 rounded-full shadow-xs border border-slate-700">
@@ -563,7 +599,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
         <!-- =====================================================================
              STEP 3: DAILY LOGBOOK TABLE SECTION
              ===================================================================== -->
-        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <section id="dashboard-step-3" class="dashboard-step bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="p-5 sm:p-6 border-b border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
                     <div class="inline-flex items-center space-x-2 bg-[#0B1F3A] text-white pl-1.5 pr-3 py-1 rounded-full shadow-xs border border-slate-700 mb-2">
@@ -670,14 +706,20 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
                 </button>
             </div>
 
-            <form id="profile-form" onsubmit="saveProfile(event)" class="p-5 sm:p-6 overflow-y-auto space-y-5">
+            <nav class="p2-tabs my-info-tabs" aria-label="My Info sections">
+                <button type="button" data-info-tab="profile" aria-pressed="true" aria-controls="my-info-profile" onclick="switchInfoTab('profile')">Profile</button>
+                <button type="button" data-info-tab="settings" aria-pressed="false" aria-controls="my-info-settings" onclick="switchInfoTab('settings')">Settings</button>
+            </nav>
+            <form id="profile-form" novalidate onsubmit="submitMyInfo(event)" class="p-5 sm:p-6 overflow-y-auto space-y-5">
+                <div id="my-info-profile" class="my-info-panel">
+
                 <div class="profile-manager">
                     <h4>Intern profiles</h4><p>Each profile has independent attendance, calendar, audit and recovery records. Save My Info before switching.</p>
                     <label class="p2-field">Active profile<select id="profile-switch"></select></label>
                     <button type="button" class="p2-action" onclick="requestProfileSwitch()">Switch profile</button>
                     <div class="profile-create"><label class="p2-field">New profile name<input id="new-profile-name" type="text" maxlength="80" placeholder="e.g. Maria Santos"></label><button type="button" class="p2-action" onclick="requestCreateProfile()">Create profile</button></div>
                 </div>
-                <label class="p2-field">Appearance<select id="app-theme" onchange="setAppTheme(this.value)"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System default</option></select></label>
+
                 <!-- Student Name Split Fields -->
                 <div>
                     <label class="block text-xs font-extrabold text-slate-800 uppercase tracking-wide mb-2">Student Intern Full Name *</label>
@@ -758,6 +800,9 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
                     <p class="text-[11px] text-slate-500 mt-1">Total OJT hours required by your college/university</p>
                 </div>
 
+                </div>
+                <div id="my-info-settings" class="my-info-panel" hidden>
+                <label class="p2-field">Appearance<select id="app-theme" onchange="setAppTheme(this.value)"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System default</option></select></label>
                 <!-- Transfer / Sync Data Across Devices -->
                 <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-4 space-y-3">
                     <div>
@@ -870,6 +915,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
                     </button>
                 </div>
 
+                </div>
                 <!-- Footer Buttons -->
                 <div class="pt-3 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
                     <button type="button" onclick="closeProfileModal()" class="min-h-[44px] px-5 py-2.5 rounded-xl border-2 border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100 transition cursor-pointer">
@@ -1310,7 +1356,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
         function closeReports(){
             const modal=document.getElementById('reports-modal');if(modal.contains(document.activeElement))document.activeElement.blur();
             modal.classList.add('hidden');document.body.classList.remove('p2-modal-open');
-            if(reportsKeyboardOpen)document.getElementById('reports-open').focus({preventScroll:true});else document.getElementById('reports-open').blur();
+            if(reportsKeyboardOpen)document.getElementById('header-menu-toggle').focus({preventScroll:true});else document.getElementById('reports-open').blur();
         }
         async function confirmReportExport(){
             const data=reportData();
@@ -1369,6 +1415,48 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
             }catch(e){showToast('Unable to create profile. Check available browser storage.','error');}
         }
 
+        let headerMenuKeyboard=false;
+        function closeHeaderMenu(restore=false){
+            const menu=document.getElementById('header-actions'),toggle=document.getElementById('header-menu-toggle');
+            menu.hidden=true;toggle.setAttribute('aria-expanded','false');
+            if(restore)toggle.focus({preventScroll:true});
+        }
+        function toggleHeaderMenu(){
+            const menu=document.getElementById('header-actions'),toggle=document.getElementById('header-menu-toggle');
+            if(!menu.hidden){closeHeaderMenu();return;}
+            menu.hidden=false;toggle.setAttribute('aria-expanded','true');
+        }
+        function switchDashboardStep(step,scroll=true){
+            if(![1,2,3].includes(step))return;
+            document.getElementById('app-dashboard').dataset.activeStep=String(step);
+            document.querySelectorAll('[data-step]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.step)===step)));
+            if(scroll&&matchMedia('(max-width:1023px)').matches)window.scrollTo({top:0,behavior:'auto'});
+        }
+        function switchInfoTab(tab){
+            for(const name of ['profile','settings']){
+                document.getElementById('my-info-'+name).hidden=name!==tab;
+                document.querySelector('[data-info-tab="'+name+'"]').setAttribute('aria-pressed',String(name===tab));
+            }
+            document.getElementById('profile-form').scrollTop=0;
+        }
+        function submitMyInfo(event){
+            event.preventDefault();
+            const form=document.getElementById('profile-form');
+            const invalid=[...form.elements].find(field=>field.willValidate&&!field.validity.valid);
+            if(invalid){
+                const panel=invalid.closest('.my-info-panel');
+                if(panel)switchInfoTab(panel.id==='my-info-settings'?'settings':'profile');
+                const details=invalid.closest('details');if(details)details.open=true;
+                invalid.reportValidity();invalid.focus();return;
+            }
+            saveProfile(event);
+        }
+        function initNavigation(){
+            const menu=document.getElementById('header-actions');
+            menu.addEventListener('click',event=>{if(event.target.closest('button'))closeHeaderMenu();});
+            document.addEventListener('click',event=>{if(!event.target.closest('.header-menu-wrap'))closeHeaderMenu();});
+            document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!menu.hidden){event.preventDefault();closeHeaderMenu(true);}});
+        }
         function initApp() {
             try {
                 loadState();
@@ -1377,6 +1465,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
                 initClearTextFields();
                 initAppearance();
                 initReportsKeyboard();
+                initNavigation();
                 setInterval(renderProductivity, 60000);
                 const today = getTodayISO();
                 const currentYM = today.slice(0, 7);
@@ -1561,7 +1650,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
             if(modal.contains(document.activeElement))document.activeElement.blur();
             modal.classList.add('hidden');document.body.classList.remove('p2-modal-open');
             const trigger=document.getElementById('audit-open');
-            if(auditKeyboardOpen)trigger.focus({preventScroll:true});else trigger.blur();
+            if(auditKeyboardOpen)document.getElementById('header-menu-toggle').focus({preventScroll:true});else trigger.blur();
         }
         function renderAuditHistory() {
             const list=document.getElementById('p2-audit');
@@ -1614,7 +1703,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
             modal.classList.add('hidden');
             document.body.classList.remove('p2-modal-open');
             const trigger=document.getElementById('p2-open');
-            if(plannerKeyboardOpen) trigger.focus({preventScroll:true});
+            if(plannerKeyboardOpen) document.getElementById('header-menu-toggle').focus({preventScroll:true});
             else trigger.blur();
         }
 
@@ -2422,6 +2511,7 @@ html[data-theme=dark] .dtr-sheet{background:#fff!important;color-scheme:light}
         // MODAL 1: INTERN PROFILE & RESET ALL DATA
         // =====================================================================
         function openProfileModal() {
+            switchInfoTab("profile");
             renderProfileManager();
             document.getElementById('prof-last-name').value = internProfile.lastName || '';
             document.getElementById('prof-first-name').value = internProfile.firstName || '';
