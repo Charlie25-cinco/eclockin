@@ -325,6 +325,13 @@ html[data-theme=dark] .dashboard-switch button{color:#cbd5e1}
 html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#2563eb;color:white}
 }
 
+@media(min-width:1024px){
+.header-menu-toggle{display:none}
+.header-actions,.header-actions[hidden]{position:static;display:flex!important;flex-wrap:wrap;justify-content:flex-end;align-items:center;width:auto;max-height:none;overflow:visible;padding:0;background:transparent;border:0;box-shadow:none;gap:6px}
+.header-actions>button:not(.hidden){width:auto;justify-content:center;padding:8px 10px;font-size:12px}
+.header-actions>button:is(#p2-open,#audit-open,#reports-open,#sound-toggle-btn)>span{display:none}
+.header-menu-wrap{flex-shrink:1;min-width:0}
+}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -376,10 +383,11 @@ html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#25
                 <button id="p2-open" type="button" onclick="openPlanner(event)" aria-haspopup="dialog" aria-label="Open planner" title="OJT Calendar &amp; Productivity" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-white/10 text-white border border-white/15 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2m4 0h2m-8 4h2"/></svg><span>OJT Planner</span></button>
                 <button id="audit-open" type="button" onclick="openAuditHistory(event)" aria-haspopup="dialog" aria-label="Open audit logs" title="Audit Logs" class="min-h-[40px] inline-flex items-center justify-center bg-white/10 text-white border border-white/15 px-3 py-2 rounded-xl cursor-pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="#0B1F3A"/><path d="M9 10h6M9 14h6M9 18h4"/></svg><span>Audit Logs</span></button>
                 <button id="reports-open" type="button" onclick="openReports(event)" aria-haspopup="dialog" aria-label="Open reports" title="Reports and analytics" class="min-h-[40px] inline-flex items-center justify-center bg-white/10 text-white border border-white/15 px-3 py-2 rounded-xl cursor-pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M8 16v-4m5 4V7m5 9v-6"/></svg><span>Reports &amp; Analytics</span></button>
-                <button onclick="openProfileModal()" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer">
+                <button id="profile-open" title="Profile" aria-label="Open profile" onclick="openProfileModal()" class="min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer">
                     <i data-lucide="user-cog" class="w-4 h-4 text-amber-300"></i>
-                    <span>My Info</span>
+                    <span>Profile</span>
                 </button>
+                <button id="settings-open" type="button" title="Settings" aria-label="Open settings" onclick="openSettingsModal()" class="min-h-[40px] inline-flex items-center justify-center gap-2 bg-white/10 text-white border border-white/15 text-xs font-semibold px-3 py-2 rounded-xl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l1 3 3 1 3-1 2 4-2 3 1 3-2 4-3-1-3 1-1 3h-4l-1-3-3-1-3 1-2-4 2-3-1-3 2-4 3 1 3-1z" transform="translate(1 1) scale(.92)"/><circle cx="12" cy="12" r="3"/></svg><span>Settings</span></button>
                 <button onclick="openDTRModal()" class="col-span-2 sm:col-span-1 min-h-[40px] inline-flex items-center justify-center space-x-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition cursor-pointer">
                     <i data-lucide="printer" class="w-4 h-4"></i>
                     <span>Print / Export DTR</span>
@@ -438,7 +446,7 @@ html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#25
                                 <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
                                 <span id="geofence-status-text" class="text-slate-600 truncate">Office GPS Lock: Off (Any location allowed)</span>
                             </div>
-                            <button type="button" onclick="openProfileModal()" class="text-[#0B1F3A] font-bold hover:underline shrink-0 cursor-pointer">Configure</button>
+                            <button type="button" onclick="openSettingsModal()" class="text-[#0B1F3A] font-bold hover:underline shrink-0 cursor-pointer">Configure</button>
                         </div>
                     </div>
                 </div>
@@ -694,27 +702,10 @@ html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#25
       <div class="modal-animate-in audit-shell"><div class="audit-header"><div><h3 id="reports-title">Reports &amp; Analytics</h3><p>Attendance and accomplishment summaries</p></div><button type="button" class="audit-close" onclick="closeReports()" aria-label="Close reports"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
       <div class="audit-body"><div class="report-controls"><label class="p2-field">Period<select id="report-period" onchange="renderReports()"><option value="month">Month</option><option value="week">Week (Monday–Sunday)</option></select></label><label class="p2-field">Date within period<input type="date" id="report-date" onchange="renderReports()"></label></div><p id="report-range" class="audit-caption"></p><div class="report-metrics"><div><small>Credited hours</small><strong id="report-hours"></strong></div><div><small>Days with credit</small><strong id="report-days"></strong></div><div><small>Notes recorded</small><strong id="report-notes"></strong></div></div><h4 class="report-heading">Daily credited hours</h4><div id="report-chart" class="report-chart"></div><h4 class="report-heading">Accomplishments</h4><div id="report-tasks" class="p2-list"></div><button type="button" class="p2-action report-export" onclick="confirmReportExport()">Download report (.HTML)</button></div></div>
     </div>
-    <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print">
-        <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
-            <div class="px-5 sm:px-6 py-4 bg-[#0B1F3A] text-white flex items-center justify-between shrink-0">
-                <div>
-                    <h3 class="text-base font-extrabold">My Intern &amp; LGU Office Info</h3>
-                    <p class="text-xs text-slate-300">Automatically fills your official CSC Form No. 48 DTR header &amp; signatories</p>
-                </div>
-                <button onclick="closeProfileModal()" class="p-2 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white cursor-pointer">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <nav class="p2-tabs my-info-tabs" aria-label="My Info sections">
-                <button type="button" data-info-tab="profile" aria-pressed="true" aria-controls="my-info-profile" onclick="switchInfoTab('profile')">Profile</button>
-                <button type="button" data-info-tab="settings" aria-pressed="false" aria-controls="my-info-settings" onclick="switchInfoTab('settings')">Settings</button>
-            </nav>
-            <form id="profile-form" novalidate onsubmit="submitMyInfo(event)" class="p-5 sm:p-6 overflow-y-auto space-y-5">
-                <div id="my-info-profile" class="my-info-panel">
+    <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="profile-title"><div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden audit-shell"><div class="audit-header"><div><h3 id="profile-title">Profile</h3><p>Manage intern information and workspaces</p></div><button type="button" class="audit-close" onclick="closeProfileModal()" aria-label="Close Profile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div><form id="profile-form" class="audit-body space-y-5" onsubmit="saveProfile(event)"><div class="my-info-panel">
 
                 <div class="profile-manager">
-                    <h4>Intern profiles</h4><p>Each profile has independent attendance, calendar, audit and recovery records. Save My Info before switching.</p>
+                    <h4>Intern profiles</h4><p>Each profile has independent attendance, calendar, audit and recovery records. Save Profile before switching.</p>
                     <label class="p2-field">Active profile<select id="profile-switch"></select></label>
                     <button type="button" class="p2-action" onclick="requestProfileSwitch()">Switch profile</button>
                     <div class="profile-create"><label class="p2-field">New profile name<input id="new-profile-name" type="text" maxlength="80" placeholder="e.g. Maria Santos"></label><button type="button" class="p2-action" onclick="requestCreateProfile()">Create profile</button></div>
@@ -800,8 +791,8 @@ html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#25
                     <p class="text-[11px] text-slate-500 mt-1">Total OJT hours required by your college/university</p>
                 </div>
 
-                </div>
-                <div id="my-info-settings" class="my-info-panel" hidden>
+                </div><div class="pt-3 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5"><button type="button" onclick="closeProfileModal()" class="min-h-[44px] px-5 py-2.5 rounded-xl border-2 border-slate-300 text-slate-700 text-xs font-bold">Cancel</button><button type="submit" class="p2-action">Save Profile</button></div></form></div></div>
+<div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="settings-title"><div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden audit-shell"><div class="audit-header"><div><h3 id="settings-title">Settings</h3><p>Manage appearance, backups and work preferences</p></div><button type="button" class="audit-close" onclick="closeSettingsModal()" aria-label="Close Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div><form id="settings-form" class="audit-body space-y-5" onsubmit="saveSettings(event)"><div class="my-info-panel">
                 <label class="p2-field">Appearance<select id="app-theme" onchange="setAppTheme(this.value)"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System default</option></select></label>
                 <!-- Transfer / Sync Data Across Devices -->
                 <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-4 space-y-3">
@@ -915,20 +906,7 @@ html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#25
                     </button>
                 </div>
 
-                </div>
-                <!-- Footer Buttons -->
-                <div class="pt-3 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
-                    <button type="button" onclick="closeProfileModal()" class="min-h-[44px] px-5 py-2.5 rounded-xl border-2 border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100 transition cursor-pointer">
-                        Cancel
-                    </button>
-                    <button type="submit" class="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#0B1F3A] hover:bg-[#16335B] text-white text-xs font-extrabold transition cursor-pointer">
-                        Save My Info
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
+                </div><div class="pt-3 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5"><button type="button" onclick="closeSettingsModal()" class="min-h-[44px] px-5 py-2.5 rounded-xl border-2 border-slate-300 text-slate-700 text-xs font-bold">Cancel</button><button type="submit" class="p2-action">Save Settings</button></div></form></div></div>
     <!-- =========================================================================
          MODAL 2: ADD OR EDIT DAILY LOG ENTRY
          ========================================================================= -->
@@ -1356,7 +1334,7 @@ html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#25
         function closeReports(){
             const modal=document.getElementById('reports-modal');if(modal.contains(document.activeElement))document.activeElement.blur();
             modal.classList.add('hidden');document.body.classList.remove('p2-modal-open');
-            if(reportsKeyboardOpen)document.getElementById('header-menu-toggle').focus({preventScroll:true});else document.getElementById('reports-open').blur();
+            if(reportsKeyboardOpen)restoreHeaderFocus("reports-open");else document.getElementById('reports-open').blur();
         }
         async function confirmReportExport(){
             const data=reportData();
@@ -1397,14 +1375,14 @@ html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#25
             const id=document.getElementById('profile-switch').value;
             if(id===ACTIVE_PROFILE_ID)return;
             if(profileRegistryError){showToast('Profile registry could not be loaded. Export a backup before changing profiles.','error');return;}
-            if(!(await confirmInApp('Switch intern profile?','Unsaved My Info edits will be discarded. Attendance records and saved settings remain with their current profile.','Switch profile')))return;
+            if(!(await confirmInApp('Switch intern profile?','Unsaved profile edits will be discarded. Attendance records and saved settings remain with their current profile.','Switch profile')))return;
             try{activateProfile(id,readProfileRegistry());}catch(e){showToast('Unable to switch profiles.','error');}
         }
         async function requestCreateProfile(){
             const label=document.getElementById('new-profile-name').value.trim();
             if(!label){showToast('Enter a profile name.','error');return;}
             if(profileRegistryError){showToast('Profile registry could not be loaded.','error');return;}
-            if(!(await confirmInApp('Create intern profile?','Create a separate, empty attendance workspace for '+label+'? Unsaved My Info edits will be discarded.','Create profile')))return;
+            if(!(await confirmInApp('Create intern profile?','Create a separate, empty attendance workspace for '+label+'? Unsaved profile edits will be discarded.','Create profile')))return;
             try{
                 const registry=readProfileRegistry();
                 const id='p-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
@@ -1432,24 +1410,8 @@ html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#25
             document.querySelectorAll('[data-step]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.step)===step)));
             if(scroll&&matchMedia('(max-width:1023px)').matches)window.scrollTo({top:0,behavior:'auto'});
         }
-        function switchInfoTab(tab){
-            for(const name of ['profile','settings']){
-                document.getElementById('my-info-'+name).hidden=name!==tab;
-                document.querySelector('[data-info-tab="'+name+'"]').setAttribute('aria-pressed',String(name===tab));
-            }
-            document.getElementById('profile-form').scrollTop=0;
-        }
-        function submitMyInfo(event){
-            event.preventDefault();
-            const form=document.getElementById('profile-form');
-            const invalid=[...form.elements].find(field=>field.willValidate&&!field.validity.valid);
-            if(invalid){
-                const panel=invalid.closest('.my-info-panel');
-                if(panel)switchInfoTab(panel.id==='my-info-settings'?'settings':'profile');
-                const details=invalid.closest('details');if(details)details.open=true;
-                invalid.reportValidity();invalid.focus();return;
-            }
-            saveProfile(event);
+        function restoreHeaderFocus(id){
+            document.getElementById(matchMedia('(max-width:1023px)').matches?'header-menu-toggle':id).focus({preventScroll:true});
         }
         function initNavigation(){
             const menu=document.getElementById('header-actions');
@@ -1650,7 +1612,7 @@ html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#25
             if(modal.contains(document.activeElement))document.activeElement.blur();
             modal.classList.add('hidden');document.body.classList.remove('p2-modal-open');
             const trigger=document.getElementById('audit-open');
-            if(auditKeyboardOpen)document.getElementById('header-menu-toggle').focus({preventScroll:true});else trigger.blur();
+            if(auditKeyboardOpen)restoreHeaderFocus('audit-open');else trigger.blur();
         }
         function renderAuditHistory() {
             const list=document.getElementById('p2-audit');
@@ -1703,7 +1665,7 @@ html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#25
             modal.classList.add('hidden');
             document.body.classList.remove('p2-modal-open');
             const trigger=document.getElementById('p2-open');
-            if(plannerKeyboardOpen) document.getElementById('header-menu-toggle').focus({preventScroll:true});
+            if(plannerKeyboardOpen) restoreHeaderFocus('p2-open');
             else trigger.blur();
         }
 
@@ -2028,7 +1990,7 @@ html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#25
                 const maxRadius = parseFloat(internProfile.geoRadius) || 150;
 
                 if (isNaN(targetLat) || isNaN(targetLng)) {
-                    reject('Office GPS coordinates are not set yet. Open "My Info" and pin your LGU office location first.');
+                    reject('Office GPS coordinates are not set yet. Open "Settings" and pin your LGU office location first.');
                     return;
                 }
                 if (!('geolocation' in navigator)) {
@@ -2170,7 +2132,7 @@ html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#25
                 (pos) => {
                     document.getElementById('prof-geo-lat').value = pos.coords.latitude.toFixed(6);
                     document.getElementById('prof-geo-lng').value = pos.coords.longitude.toFixed(6);
-                    showToast('LGU Office GPS coordinates pinned! Click "Save My Info".', 'success');
+                    showToast('LGU Office GPS coordinates pinned! Click "Save Settings".', 'success');
                 },
                 () => {
                     showToast('Unable to get location. Please allow Location access in your browser.', 'error');
@@ -2511,7 +2473,6 @@ html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#25
         // MODAL 1: INTERN PROFILE & RESET ALL DATA
         // =====================================================================
         function openProfileModal() {
-            switchInfoTab("profile");
             renderProfileManager();
             document.getElementById('prof-last-name').value = internProfile.lastName || '';
             document.getElementById('prof-first-name').value = internProfile.firstName || '';
@@ -2525,19 +2486,7 @@ html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#25
             document.getElementById('prof-sup-mi').value = internProfile.supMI || '';
             document.getElementById('prof-sup-last').value = internProfile.supLast || '';
             document.getElementById('prof-designation').value = internProfile.designation || '';
-            document.getElementById('prof-reg-am-in').value = internProfile.regAmIn || '08:00';
-            document.getElementById('prof-reg-am-out').value = internProfile.regAmOut || '12:00';
-            document.getElementById('prof-reg-pm-in').value = internProfile.regPmIn || '13:00';
-            document.getElementById('prof-reg-pm-out').value = internProfile.regPmOut || '17:00';
-            document.getElementById('prof-sat-in').value = internProfile.satIn || '';
-            document.getElementById('prof-sat-out').value = internProfile.satOut || '';
             document.getElementById('prof-target-hours').value = internProfile.targetHours || 486;
-            document.getElementById('prof-geo-enabled').checked = !!internProfile.geoEnabled;
-            document.getElementById('prof-geo-lat').value = internProfile.geoLat || '';
-            document.getElementById('prof-geo-lng').value = internProfile.geoLng || '';
-            document.getElementById('prof-geo-radius').value = internProfile.geoRadius || 150;
-            toggleGeoFields();
-
             document.getElementById('profile-modal').classList.remove('hidden');
             syncClearTextFields();
             renderAllIcons();
@@ -2566,26 +2515,20 @@ html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#25
             localStorage.removeItem(STORAGE_LOGS_KEY);
             saveState();
             closeResetAllModal();
-            closeProfileModal();
+            closeProfileModal();closeSettingsModal();
             refreshUI();
             showToast('All attendance records and profile settings have been reset.', 'info');
         }
 
-        function saveProfile(e) {
+        function saveProfile(e){
             e.preventDefault();
-            const regAmIn = document.getElementById('prof-reg-am-in').value || '08:00';
-            const regAmOut = document.getElementById('prof-reg-am-out').value || '12:00';
-            const regPmIn = document.getElementById('prof-reg-pm-in').value || '13:00';
-            const regPmOut = document.getElementById('prof-reg-pm-out').value || '17:00';
-            const satIn = document.getElementById('prof-sat-in').value || '';
-            const satOut = document.getElementById('prof-sat-out').value || '';
-
             let supTitleClean = toTitleCase(document.getElementById('prof-sup-title').value);
             if (supTitleClean && !supTitleClean.endsWith('.') && /^(engr|atty|dr|mr|mrs|ms|hon|arch|prof)$/i.test(supTitleClean)) {
                 supTitleClean += '.';
             }
 
             internProfile = {
+                ...internProfile,
                 lastName: toTitleCase(document.getElementById('prof-last-name').value),
                 firstName: toTitleCase(document.getElementById('prof-first-name').value),
                 middleInitial: formatMiddleInitial(document.getElementById('prof-middle-initial').value),
@@ -2598,6 +2541,39 @@ html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#25
                 supMI: formatMiddleInitial(document.getElementById('prof-sup-mi').value),
                 supLast: toTitleCase(document.getElementById('prof-sup-last').value),
                 designation: document.getElementById('prof-designation').value.trim(),
+                targetHours: Math.round(Number(document.getElementById('prof-target-hours').value)) || 486
+            };
+            if(!saveState())return;
+            refreshUI();closeProfileModal();showToast('Profile saved!','success');
+        }
+        function openSettingsModal(){
+            document.getElementById('prof-reg-am-in').value = internProfile.regAmIn || '08:00';
+            document.getElementById('prof-reg-am-out').value = internProfile.regAmOut || '12:00';
+            document.getElementById('prof-reg-pm-in').value = internProfile.regPmIn || '13:00';
+            document.getElementById('prof-reg-pm-out').value = internProfile.regPmOut || '17:00';
+            document.getElementById('prof-sat-in').value = internProfile.satIn || '';
+            document.getElementById('prof-sat-out').value = internProfile.satOut || '';
+            document.getElementById('prof-geo-enabled').checked = !!internProfile.geoEnabled;
+            document.getElementById('prof-geo-lat').value = internProfile.geoLat || '';
+            document.getElementById('prof-geo-lng').value = internProfile.geoLng || '';
+            document.getElementById('prof-geo-radius').value = internProfile.geoRadius || 150;
+            toggleGeoFields();
+
+            document.getElementById('settings-modal').classList.remove('hidden');renderAllIcons();
+        }
+        function closeSettingsModal(){
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+        function saveSettings(e){
+            e.preventDefault();
+            const regAmIn = document.getElementById('prof-reg-am-in').value || '08:00';
+            const regAmOut = document.getElementById('prof-reg-am-out').value || '12:00';
+            const regPmIn = document.getElementById('prof-reg-pm-in').value || '13:00';
+            const regPmOut = document.getElementById('prof-reg-pm-out').value || '17:00';
+            const satIn = document.getElementById('prof-sat-in').value || '';
+            const satOut = document.getElementById('prof-sat-out').value || '';
+
+            internProfile={...internProfile,
                 regAmIn,
                 regAmOut,
                 regPmIn,
@@ -2606,16 +2582,13 @@ html[data-theme=dark] .dashboard-switch button[aria-pressed=true]{background:#25
                 satOut,
                 shift: formatScheduleFromInputs(regAmIn, regAmOut, regPmIn, regPmOut),
                 saturdays: (satIn && satOut) ? `${format12Hour(satIn)} - ${format12Hour(satOut)}` : 'As Required / Rest Day',
-                targetHours: Math.round(Number(document.getElementById('prof-target-hours').value)) || 486,
                 geoEnabled: document.getElementById('prof-geo-enabled').checked,
                 geoLat: document.getElementById('prof-geo-lat').value.trim(),
                 geoLng: document.getElementById('prof-geo-lng').value.trim(),
                 geoRadius: Number(document.getElementById('prof-geo-radius').value) || 150
             };
-            saveState();
-            refreshUI();
-            closeProfileModal();
-            showToast('Your intern & LGU office info has been saved!', 'success');
+            if(!saveState())return;
+            refreshUI();closeSettingsModal();showToast('Settings saved!','success');
         }
 
         // =====================================================================
@@ -3504,7 +3477,7 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
                     attendanceLogs = { ...attendanceLogs, ...staged };
                     saveState();
                     refreshUI();
-                    closeProfileModal();
+                    closeProfileModal();closeSettingsModal();
                     logAppEvent('Backup','Restored JSON backup');
                     showToast('Backup restored successfully!', 'success');
                 } catch (err) {
