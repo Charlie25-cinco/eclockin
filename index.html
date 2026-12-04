@@ -276,6 +276,7 @@
 body.p2-modal-open{overflow:hidden}
 #transfer-confirm-modal{z-index:70} #transfer-confirm-modal.hidden{display:none!important}
 .p2-list-row .p2-remove-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;padding:0;color:#b91c1c;background:#fff;border:1px solid #fecaca;border-radius:8px}.p2-list-row .p2-remove-icon:hover{background:#fef2f2}.p2-list-row .p2-remove-icon svg{flex-shrink:0}
+.clear-text-wrap{position:relative;display:block;min-width:0;width:100%}.clear-text-wrap.clear-flex{flex:1;width:auto}.clear-text-wrap>input,.clear-text-wrap>textarea{width:100%;padding-right:42px!important}.clear-text-btn{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:#64748b;cursor:pointer}.clear-text-wrap:has(textarea) .clear-text-btn{top:6px;transform:none}.clear-text-btn[hidden]{display:none!important}.clear-text-btn:focus-visible{outline:2px solid #2563eb;outline-offset:1px}@media(hover:hover){.clear-text-btn:hover{background:#e2e8f0;color:#0f172a}}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1151,10 +1152,45 @@ body.p2-modal-open{overflow:hidden}
         // =====================================================================
         // INITIALIZATION (SAFE FOR BOTH DIRECT HTML & VERCEL/VITE BUNDLERS)
         // =====================================================================
+        function initClearTextFields() {
+            const ids=["quick-today-task","p2-note","prof-school","prof-course","prof-lgu","prof-office","prof-designation","entry-tasks"];
+            for(const id of ids){
+                const field=document.getElementById(id);
+                if(!field || field.parentElement.classList.contains('clear-text-wrap'))continue;
+                const wrap=document.createElement('span');
+                wrap.className='clear-text-wrap'+(field.classList.contains('flex-1')?' clear-flex':'');
+                field.before(wrap);wrap.append(field);
+                const button=document.createElement('button');
+                button.type='button';button.className='clear-text-btn';button.hidden=!field.value;
+                button.setAttribute('aria-label','Clear '+(field.getAttribute('aria-label')||id.replace(/^(prof-|p2-|entry-)/,'').replace(/-/g,' ')));
+                button.title='Clear text';
+                button.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>';
+                wrap.append(button);
+                const sync=()=>{button.hidden=!field.value||field.disabled||field.readOnly;};
+                field.addEventListener('input',sync);
+                field.addEventListener('focus',sync);
+                button.addEventListener('pointerdown',event=>event.preventDefault());
+                button.addEventListener('click',()=>{
+                    if(field.disabled||field.readOnly)return;
+                    field.value='';
+                    field.dispatchEvent(new Event('input',{bubbles:true}));
+                    field.dispatchEvent(new Event('change',{bubbles:true}));
+                    field.focus({preventScroll:true});sync();
+                });
+                // Existing modal loaders assign values programmatically; refresh their clear controls too.
+                field._syncClearText=sync;
+                sync();
+            }
+        }
+        function syncClearTextFields() {
+            document.querySelectorAll('.clear-text-wrap > input,.clear-text-wrap > textarea').forEach(field=>field._syncClearText?.());
+        }
+
         function initApp() {
             try {
                 loadState();
                 initProductivity();
+                initClearTextFields();
                 setInterval(renderProductivity, 60000);
                 const today = getTodayISO();
                 const currentYM = today.slice(0, 7);
@@ -1332,6 +1368,7 @@ body.p2-modal-open{overflow:hidden}
             if(!modal.classList.contains('hidden'))return;
             plannerKeyboardOpen = !!event && event.detail === 0;
             renderProductivity();
+            syncClearTextFields();
             modal.classList.remove('hidden');
             document.body.classList.add('p2-modal-open');
             modal.querySelector('.p2-close').focus({preventScroll:true});
@@ -1944,6 +1981,7 @@ body.p2-modal-open{overflow:hidden}
             updateTodayBadges();
             renderLogTable();
             renderProductivity();
+            syncClearTextFields();
         }
 
         function updateStats() {
@@ -2165,6 +2203,7 @@ body.p2-modal-open{overflow:hidden}
             toggleGeoFields();
 
             document.getElementById('profile-modal').classList.remove('hidden');
+            syncClearTextFields();
             renderAllIcons();
         }
 
@@ -2261,6 +2300,7 @@ body.p2-modal-open{overflow:hidden}
             document.getElementById('entry-pm-in').value = existing ? (existing.pmIn || '') : '';
             document.getElementById('entry-pm-out').value = existing ? (existing.pmOut || '') : '';
             document.getElementById('entry-tasks').value = existing ? (existing.tasks || '') : '';
+            syncClearTextFields();
         }
 
         function closeEntryModal() {
