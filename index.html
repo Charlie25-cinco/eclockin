@@ -670,6 +670,7 @@
                         <p class="text-[11px] text-slate-600 mt-0.5">Save a backup file to send via Messenger/Drive/Email, or load a backup file from your phone or PC.</p>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button type="button" onclick="downloadRecoverySnapshot()" class="min-h-[42px] bg-white border-2 border-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl">Download Recovery Snapshot</button>
                         <button type="button" onclick="confirmExportJSON()" class="min-h-[42px] inline-flex items-center justify-center space-x-1.5 bg-white hover:bg-slate-100 text-slate-900 border-2 border-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
                             <i data-lucide="download" class="w-4 h-4 text-[#0B1F3A]"></i>
                             <span>Download Backup (.JSON)</span>
@@ -1931,6 +1932,7 @@
         }
 
         function confirmResetAllData() {
+            if (!protectBeforeChange('Before reset')) return;
             attendanceLogs = {};
             internProfile = { ...DEFAULT_PROFILE };
             localStorage.removeItem(STORAGE_PROFILE_KEY);
@@ -2083,6 +2085,7 @@
                 return;
             }
 
+            if (overwrite && !protectBeforeChange('Before batch overwrite')) return;
             let cur = new Date(startStr + 'T00:00:00');
             const end = new Date(endStr + 'T00:00:00');
             let addedCount = 0;
@@ -2127,6 +2130,7 @@
 
         function confirmDeleteLog() {
             if (pendingDeleteDate && attendanceLogs[pendingDeleteDate]) {
+                if (!protectBeforeChange('Before deleting ' + pendingDeleteDate)) return;
                 delete attendanceLogs[pendingDeleteDate];
                 saveState();
                 refreshUI();
@@ -2671,10 +2675,45 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
             return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
         }
 
+        function createRecoverySnapshot(reason) {
+            const key = 'eclockin-recovery-history';
+            const history = JSON.parse(localStorage.getItem(key) || '[]');
+            if (!Array.isArray(history)) throw new Error('Invalid recovery history');
+            history.unshift({ version: 2, exportedAt: new Date().toISOString(), reason, profile: internProfile, logs: attendanceLogs });
+            localStorage.setItem(key, JSON.stringify(history.slice(0, 5)));
+        }
+
+        function protectBeforeChange(reason) {
+            try { createRecoverySnapshot(reason); return true; }
+            catch (error) {
+                showToast('Recovery snapshot failed. Export a JSON backup and free browser storage before continuing.', 'error');
+                return false;
+            }
+        }
+
         function savePreImportSnapshot() {
-            localStorage.setItem('eclockin-pre-import-backup', JSON.stringify({
-                version: 2, exportedAt: new Date().toISOString(), profile: internProfile, logs: attendanceLogs
-            }));
+            createRecoverySnapshot('Before import');
+        }
+
+        function downloadRecoverySnapshot() {
+            try {
+                const history = JSON.parse(localStorage.getItem('eclockin-recovery-history') || '[]');
+                const legacy = JSON.parse(localStorage.getItem('eclockin-pre-import-backup') || 'null');
+                if (legacy) history.push(legacy);
+                if (!history.length) { showToast('No recovery snapshots available.', 'info'); return; }
+                const options = history.map((item, i) => (i + 1) + '. ' + item.exportedAt + ' — ' + (item.reason || 'Before import')).join('\n');
+                const selection = window.prompt('Choose a recovery snapshot to download:\n' + options, '1');
+                if (selection === null) return;
+                const index = Number(selection) - 1;
+                if (!Number.isInteger(index) || index < 0 || index >= history.length) { showToast('Invalid snapshot selection.', 'error'); return; }
+                const url = URL.createObjectURL(new Blob([JSON.stringify(history[index], null, 2)], {type: 'application/json'}));
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'eClockIn_Recovery_' + history[index].exportedAt.replace(/[:.]/g, '-') + '.json';
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast('Recovery file downloaded. Use Restore / Load Backup to merge it.', 'success');
+            } catch (error) { showToast('Unable to read recovery snapshots.', 'error'); }
         }
 
         function importCSV(event) {
