@@ -261,6 +261,15 @@
 .p2-exception-form{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:10px;align-items:end}.p2-list{display:grid;gap:8px}.p2-list-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #e2e8f0;border-radius:9px;padding:12px;font-size:13px;overflow-wrap:anywhere}.p2-list-row button{border:1px solid #cbd5e1;background:white;color:#334155;border-radius:7px;padding:7px 10px;cursor:pointer;font-size:12px}.p2-empty{padding:20px;border:1px dashed #cbd5e1;border-radius:10px;text-align:center;color:#64748b;font-size:13px}.p2-audit{max-height:320px;overflow:auto}.p2-status-warn{color:#92400e}.p2-status-ok{color:#166534}
 @media(max-width:680px){.p2-header{padding:16px}.p2-body{padding:12px}.p2-overview{grid-template-columns:1fr 1fr;gap:8px}.p2-primary{grid-column:1/-1}.p2-metric{padding:12px}.p2-metric strong{font-size:16px}.p2-panel-heading,.p2-footer{flex-direction:column;align-items:stretch}.p2-day{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.p2-day strong{grid-column:1/-1}.p2-exception-form{grid-template-columns:1fr 1fr}.p2-exception-form .p2-field:nth-child(3),.p2-exception-form .p2-action{grid-column:1/-1}.p2-tabs button{padding:10px 9px;font-size:12px}}
 
+
+/* Isolate planner geometry from global header/section fallback styles. */
+#p2-dialog[open]{position:fixed;inset:0;margin:auto;width:min(920px,calc(100% - 32px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:0;overflow:auto}
+#p2-dialog .p2-card{padding:0;margin:0;border:0;overflow:visible}
+#p2-dialog .p2-dialog-header{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;gap:12px}
+#p2-dialog .p2-dialog-header>div{margin:0;min-width:0}
+#p2-dialog .p2-close{position:static;inset:auto;width:44px;height:44px;min-width:44px;padding:0;justify-self:end}
+@media(max-width:680px){#p2-dialog[open]{inset:0 0 0 0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border-radius:0}#p2-dialog .p2-card{border-radius:0}#p2-dialog .p2-dialog-header{padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}#p2-dialog .p2-body{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
+
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
