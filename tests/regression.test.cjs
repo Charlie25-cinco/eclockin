@@ -34,3 +34,5 @@ test('greeting time boundaries and optional supervisor title',()=>{const start=h
 
 
 test('schedule and calendar exceptions use separate modal entry points',()=>{for(const id of ['schedule-dialog','exceptions-dialog','schedule-open','exceptions-open','p2-week','p2-exceptions'])assert.equal([...html.matchAll(new RegExp('id="'+id+'"','g'))].length,1,id);assert.ok(html.includes("openPlanner(event,'schedule')"));assert.ok(html.includes("openPlanner(event,'exceptions')"));assert.ok(!html.includes('id="planner-tabs"'));});
+
+test('DTR controls remain unique and responsive preview preserves export layout',()=>{for(const id of ['dtr-month-picker','dtr-copies-select','dtr-paper-select','dtr-back-select','dtr-remember','dtr-options','dtr-paper-stage','print-area','dtr-zoom'])assert.equal([...html.matchAll(new RegExp('id="'+id+'"','g'))].length,1,id);assert.ok(html.includes('function fitDtrPreview()'));assert.ok(html.includes('transform:none!important;width:100%!important'));assert.ok(html.includes('layout(buildBackSlipHTML(ym,backMode))'));});

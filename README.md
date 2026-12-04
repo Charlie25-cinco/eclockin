@@ -126,6 +126,8 @@ Dark mode includes semantic status colors, modal and form contrast, planner tabs
 
 Work Schedule and Calendar Exceptions now have independent header/menu buttons and modals. The productivity overview remains in Work Schedule. Existing schedule and exception data is shared by the forecasting engine, not duplicated.
 
+The DTR preview uses a compact options panel, fit-width/actual-size viewing, scrollable paper and a persistent export toolbar. The screen zoom does not change exported paper dimensions. Word export follows the selected copy count and back-page content; Word/printer settings may override page size.
+
 ## Automated tests
 
 Run `node --test tests/regression.test.cjs` with Node.js 22. GitHub Actions runs regression checks on pushes and pull requests; the Pages workflow also runs them before deploying. These tests do not replace browser testing of offline behavior, GPS, installation and printing.
