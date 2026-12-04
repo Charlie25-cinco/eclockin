@@ -132,11 +132,11 @@ The DTR preview uses a compact options panel, fit-width/actual-size viewing, scr
 
 ## In-app help
 
-The About and User Manual buttons open independent, offline-capable modals. About credits Charlie Cinco as developer and lists cincocharlie25@gmail.com as the contact for feedback, suggestions and bug reports. The manual covers setup, attendance, scheduling, reporting, DTR exports, settings, backups and troubleshooting. Sound is now a persistent switch in Settings.
+The About, What’s New and User Manual buttons open independent, offline-capable modals. What’s New provides permanent access to the current release notes, even after dismissing the update notification. About credits Charlie Cinco as developer and lists cincocharlie25@gmail.com as the contact for feedback, suggestions and bug reports. The manual covers setup, attendance, scheduling, reporting, DTR exports, settings, backups and troubleshooting. Sound is now a persistent switch in Settings.
 
 ## Notifications
 
-The header displays v1.4.0 Beta beside the connectivity status. The bell opens current reminders and version-specific app update announcements for the active profile and displays an unread count. Tapping a release announcement marks it as read without leaving Notifications; it can also be dismissed using the deletion controls. Scheduled missing-punch reminders appear within 30 minutes of the configured punch time, respecting work schedules and calendar exceptions. Attendance review, backup and OJT completion reminders are also available.
+The header displays v1.4.0 Beta beside the connectivity status. The bell opens current reminders and version-specific app update announcements for the active profile and displays an unread count. Tapping a release announcement marks it as read and opens the What’s New dialog; it can also be dismissed using the deletion controls. Scheduled missing-punch reminders appear within 30 minutes of the configured punch time, respecting work schedules and calendar exceptions. Attendance review, backup and OJT completion reminders are also available.
 
 - Tap a notification to mark it as read and navigate to the appropriate section.
 - Mark all as read clears the unread count without deleting messages.
@@ -147,7 +147,7 @@ The header displays v1.4.0 Beta beside the connectivity status. The bell opens c
 
 ## Release notes — 1.4.0 Beta
 
-This beta is not a final production release. Its release announcement appears in Notifications rather than About. This local-edition update includes responsive dashboard navigation, separate Profile, Settings, Work Schedule and Calendar Exceptions, compact DTR preview controls, About, the offline User Manual and notification management. Phase 4 cloud integration remains deferred. The app version is separate from the service-worker cache version.
+This beta is not a final production release. Its release announcement appears in Notifications rather than About. Full release notes are also accessible from the dedicated What’s New header/menu button. This local-edition update includes responsive dashboard navigation, separate Profile, Settings, Work Schedule and Calendar Exceptions, compact DTR preview controls, About, the offline User Manual and notification management. Phase 4 cloud integration remains deferred. The app version is separate from the service-worker cache version.
 
 ## Feedback and support
 
