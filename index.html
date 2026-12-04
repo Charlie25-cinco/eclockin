@@ -250,7 +250,17 @@
                 margin: 0 auto !important;
             }
         }
-    </style>
+    
+.p2-card{background:#fff;border:1px solid #dbe3ed;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px #0b1f3a08;color:#0f172a}
+.p2-header{background:#0b1f3a;color:#fff;padding:20px 24px}.p2-header h2{font-size:20px;font-weight:800;margin:4px 0}.p2-header p{font-size:13px;color:#cbd5e1;margin:0}.p2-eyebrow{font-size:10px;letter-spacing:.12em;font-weight:800;color:#93c5fd}
+.p2-body{padding:20px}.p2-overview{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px}.p2-metric{border:1px solid #dbe3ed;background:#f8fafc;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}.p2-primary{background:#eff6ff;border-color:#bfdbfe}.p2-metric span{font-size:12px;font-weight:700;color:#475569}.p2-metric strong{font-size:19px;font-weight:800;overflow-wrap:anywhere}.p2-metric small,.p2-footer small{font-size:12px;color:#475569}.p2-link{color:#1d4ed8;text-align:left;font-size:12px;font-weight:700;text-decoration:underline;background:none;border:0;cursor:pointer;padding:0}
+.p2-tabs{display:flex;gap:6px;margin:20px 0 0;border-bottom:1px solid #dbe3ed;overflow-x:auto}.p2-tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;color:#475569;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}.p2-tabs button[aria-pressed=true]{color:#1d4ed8;border-bottom-color:#2563eb;background:#eff6ff;border-radius:8px 8px 0 0}
+.p2-panel{padding-top:18px}.p2-panel[hidden]{display:none!important}.p2-panel h3{font-size:16px;font-weight:800;margin:0 0 4px}.p2-panel h4{font-size:13px;font-weight:800;margin:18px 0 8px}.p2-panel p{font-size:12px;color:#475569;margin:0 0 12px}.p2-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:12px}
+.p2-field{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:700;color:#475569;min-width:0}.p2-field input,.p2-field select{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:8px;padding:8px;font-size:13px;min-height:40px}.p2-week{display:grid;gap:8px}.p2-day{display:grid;grid-template-columns:100px repeat(4,minmax(0,1fr));gap:10px;align-items:center;padding:10px;border:1px solid #e2e8f0;border-radius:10px}.p2-day strong{font-size:13px}.p2-day small{display:block;color:#64748b;font-size:11px;font-weight:400;margin-top:3px}.p2-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}.p2-action{background:#0b1f3a;color:white;border:0;border-radius:9px;padding:10px 15px;font-size:13px;font-weight:700;cursor:pointer;min-height:40px}.p2-action:hover{background:#1e40af}.p2-card button:focus-visible,.p2-card input:focus-visible,.p2-card select:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.p2-exception-form{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:10px;align-items:end}.p2-list{display:grid;gap:8px}.p2-list-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #e2e8f0;border-radius:9px;padding:12px;font-size:13px;overflow-wrap:anywhere}.p2-list-row button{border:1px solid #cbd5e1;background:white;color:#334155;border-radius:7px;padding:7px 10px;cursor:pointer;font-size:12px}.p2-empty{padding:20px;border:1px dashed #cbd5e1;border-radius:10px;text-align:center;color:#64748b;font-size:13px}.p2-audit{max-height:320px;overflow:auto}.p2-status-warn{color:#92400e}.p2-status-ok{color:#166534}
+@media(max-width:680px){.p2-header{padding:16px}.p2-body{padding:12px}.p2-overview{grid-template-columns:1fr 1fr;gap:8px}.p2-primary{grid-column:1/-1}.p2-metric{padding:12px}.p2-metric strong{font-size:16px}.p2-panel-heading,.p2-footer{flex-direction:column;align-items:stretch}.p2-day{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.p2-day strong{grid-column:1/-1}.p2-exception-form{grid-template-columns:1fr 1fr}.p2-exception-form .p2-field:nth-child(3),.p2-exception-form .p2-action{grid-column:1/-1}.p2-tabs button{padding:10px 9px;font-size:12px}}
+
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -312,14 +322,31 @@
          MAIN DASHBOARD CONTENT
          ========================================================================= -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 no-print">
-<section class="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
-<h2 class="text-lg font-bold">OJT calendar &amp; productivity</h2>
-<p id="p2-forecast" class="font-bold" aria-live="polite"></p><p id="p2-reminders" class="text-sm" aria-live="polite"></p>
-<details><summary class="font-bold cursor-pointer">Weekly work schedule</summary><p class="text-xs">Overrides apply from the selected effective date onward. Blank pairs mean no session. Existing records before that date retain regular shift calculations.</p>
-<label>Effective date <input id="p2-effective" type="date"></label><div id="p2-week"></div><button type="button" class="border rounded p-2" onclick="saveWeeklyPlan()">Save weekly schedule</button></details>
-<details><summary class="font-bold cursor-pointer">Holidays, absences and leave</summary><div class="flex flex-wrap gap-2"><input id="p2-date" type="date" aria-label="Exception date"><select id="p2-kind" aria-label="Exception type"><option>Holiday</option><option>Absence</option><option>Approved leave</option><option>Suspension</option></select><input id="p2-note" maxlength="120" placeholder="Optional note" aria-label="Exception note"><button type="button" class="border rounded p-2" onclick="saveCalendarException()">Save date</button></div><div id="p2-exceptions"></div></details>
-<details><summary class="font-bold cursor-pointer">Attendance audit history</summary><p class="text-xs">Local change history, not tamper-proof.</p><div id="p2-audit"></div></details>
-<button type="button" class="border rounded p-2" onclick="exportFullBackupJSON()">Download full backup</button>
+<section class="p2-card" aria-labelledby="p2-title">
+  <header class="p2-header"><div><span class="p2-eyebrow">INTERNSHIP PLANNER</span><h2 id="p2-title">OJT Calendar &amp; Productivity</h2><p>Plan your workdays and track your completion.</p></div></header>
+  <div class="p2-body">
+    <div class="p2-overview">
+      <div class="p2-metric p2-primary"><span>Estimated completion</span><strong id="p2-forecast" aria-live="polite">Calculating…</strong><small id="p2-workdays"></small></div>
+      <div class="p2-metric"><span>Attendance review</span><strong id="p2-reminders" aria-live="polite">—</strong><small id="p2-punch-detail">Incomplete records</small></div>
+      <div class="p2-metric"><span>Backup status</span><strong id="p2-backup-status">—</strong><button type="button" class="p2-link" onclick="exportFullBackupJSON()">Download JSON backup</button></div>
+    </div>
+    <nav class="p2-tabs" aria-label="Productivity management">
+      <button type="button" data-p2-tab="schedule" aria-pressed="true" aria-controls="p2-panel-schedule" onclick="switchProductivityTab('schedule')">Work schedule</button>
+      <button type="button" data-p2-tab="exceptions" aria-pressed="false" aria-controls="p2-panel-exceptions" onclick="switchProductivityTab('exceptions')">Calendar exceptions</button>
+      <button type="button" data-p2-tab="audit" aria-pressed="false" aria-controls="p2-panel-audit" onclick="switchProductivityTab('audit')">Audit history</button>
+    </nav>
+    <div id="p2-panel-schedule" class="p2-panel">
+      <div class="p2-panel-heading"><div><h3>Weekly work schedule</h3><p>Set your usual morning and afternoon hours. Leave both times blank for a session you do not work.</p></div><label class="p2-field">Effective from<input id="p2-effective" type="date"></label></div>
+      <div id="p2-week" class="p2-week"></div>
+      <div class="p2-footer"><small>Changes may recalculate attendance from the effective date onward.</small><button type="button" class="p2-action" onclick="saveWeeklyPlan()">Save weekly schedule</button></div>
+    </div>
+    <div id="p2-panel-exceptions" class="p2-panel" hidden>
+      <h3>Calendar exceptions</h3><p>Exclude holidays, absences, approved leave and suspensions from your forecast and batch fill.</p>
+      <div class="p2-exception-form"><label class="p2-field">Date<input id="p2-date" type="date"></label><label class="p2-field">Reason<select id="p2-kind"><option>Holiday</option><option>Absence</option><option>Approved leave</option><option>Suspension</option></select></label><label class="p2-field">Note (optional)<input id="p2-note" maxlength="120" placeholder="e.g. Office closed"></label><button type="button" class="p2-action" onclick="saveCalendarException()">Save date</button></div>
+      <h4>Saved exceptions</h4><div id="p2-exceptions" class="p2-list"></div>
+    </div>
+    <div id="p2-panel-audit" class="p2-panel" hidden><h3>Attendance activity</h3><p>Recent changes to your attendance records. Stored locally; not a tamper-proof record.</p><div id="p2-audit" class="p2-list p2-audit"></div></div>
+  </div>
 </section>
 
         <!-- TOP ROW: STEP 1 (BUNDY CLOCK) & STEP 2 (OJT PROGRESS) -->
@@ -1279,6 +1306,14 @@
             if(saveProductivity()) auditBaseline=JSON.parse(JSON.stringify(attendanceLogs));
         }
 
+        function switchProductivityTab(tab) {
+            for(const button of document.querySelectorAll('[data-p2-tab]')){
+                const active=button.dataset.p2Tab===tab;
+                button.setAttribute('aria-pressed',String(active));
+                document.getElementById('p2-panel-'+button.dataset.p2Tab).hidden=!active;
+            }
+        }
+
         function initProductivity() {
             try {const raw=localStorage.getItem(P2_KEY);if(raw) productivity=validateProductivity(JSON.parse(raw));}catch(e){showToast('Calendar settings could not be loaded.','error');}
             auditBaseline=JSON.parse(JSON.stringify(attendanceLogs));
@@ -1286,10 +1321,12 @@
             document.getElementById('p2-date').value=getTodayISO();
             const week=document.getElementById('p2-week');
             ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].forEach((name,i)=>{
-                const row=document.createElement('div');row.className='flex flex-wrap gap-2 items-center py-1';
-                const label=document.createElement('strong');label.textContent=name;row.append(label);
+                const row=document.createElement('div');row.className='p2-day';
+                const label=document.createElement('strong');label.textContent=name;const hint=document.createElement('small');label.append(hint);row.append(label);
                 const plan=scheduleForDate(nextWeekday(getTodayISO(),i),true);
-                punchKeys.forEach(k=>{const input=document.createElement('input');input.type='time';input.id='p2-'+i+'-'+k;input.setAttribute('aria-label',name+' '+k);input.value=plan?.[k]||'';row.append(input);});week.append(row);
+                const updateHint=()=>{const values=Object.fromEntries(punchKeys.map(k=>[k,document.getElementById('p2-'+i+'-'+k).value]));const mins=planMinutes(values);hint.textContent=punchKeys.every(k=>!values[k])?'Rest day':mins?Math.floor(mins/60)+'h '+mins%60+'m planned':'Check time pairs';};
+                const labels={amIn:'Morning in',amOut:'Morning out',pmIn:'Afternoon in',pmOut:'Afternoon out'};
+                punchKeys.forEach(k=>{const field=document.createElement('label');field.className='p2-field';field.textContent=labels[k];const input=document.createElement('input');input.type='time';input.id='p2-'+i+'-'+k;input.setAttribute('aria-label',name+' '+labels[k]);input.value=plan?.[k]||'';input.addEventListener('input',updateHint);field.append(input);row.append(field);});week.append(row);updateHint();
             });
         }
 
@@ -1304,7 +1341,7 @@
                 const next=validateProductivity({...productivity,plans:[...productivity.plans.filter(p=>p.effective!==effective),{effective,days}]});
                 if(!days.some(planMinutes)) throw Error('Set at least one working day');
                 if(!window.confirm('Apply schedule from '+effective+'? Existing attendance on or after this date may be recalculated.'))return;
-                const old=productivity;productivity=next;if(!saveProductivity()){productivity=old;return;}refreshUI();
+                const old=productivity;productivity=next;if(!saveProductivity()){productivity=old;return;}refreshUI();showToast('Weekly schedule saved.','success');
             }catch(e){showToast('Invalid weekly schedule. Complete each time pair in order.','error');}
         }
 
@@ -1323,7 +1360,8 @@
             const total=Object.values(attendanceLogs).reduce((sum,l)=>sum+calculateDailyStats(l).renderedMinutes,0);
             const remaining=Math.max(0,(Number(internProfile.targetHours)||486)*60-total);
             const forecast=forecastCompletion(tomorrow.toISOString().slice(0,10),remaining,d=>scheduleForDate(d,true),productivity.exceptions);
-            el.textContent=remaining===0?'Required hours completed':forecast?'Estimated completion: '+forecast.date+' · '+forecast.days+' scheduled workdays remaining':'No completion estimate within 10 years';
+            el.textContent=remaining===0?'Completed':forecast?new Date(forecast.date+'T00:00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'Not available';
+            document.getElementById('p2-workdays').textContent=remaining===0?'Required hours reached':forecast?forecast.days+' scheduled workdays remaining':'No estimate within 10 years';
             const now=new Date(), minutes=now.getHours()*60+now.getMinutes();
             const incomplete=Object.values(attendanceLogs).filter(l=>{
                 if(l.date>today)return false;
@@ -1332,13 +1370,14 @@
                 return [['amIn','amOut'],['pmIn','pmOut']].some(([a,b])=>plan[a]&&plan[b]&&(!l[a]||!l[b])&&(l.date<today||minutes>=timeToMinutes(plan[b])));
             }).length;
             const age=Date.now()-Date.parse(productivity.lastBackup);
-            document.getElementById('p2-reminders').textContent=incomplete+' incomplete attendance record(s). '+(!Number.isFinite(age)||age>=7*86400000?'Backup reminder: download a full JSON backup.':'Backup downloaded within the last 7 days.');
-            const list=document.getElementById('p2-exceptions');list.replaceChildren();
+            const review=document.getElementById('p2-reminders');review.textContent=incomplete?incomplete+' to review':'All caught up';review.className=incomplete?'p2-status-warn':'p2-status-ok';
+            const backup=document.getElementById('p2-backup-status');const due=!Number.isFinite(age)||age>=7*86400000;backup.textContent=due?'Backup due':'Recently requested';backup.className=due?'p2-status-warn':'p2-status-ok';
+            const list=document.getElementById('p2-exceptions');list.replaceChildren();if(!Object.keys(productivity.exceptions).length){const empty=document.createElement('div');empty.className='p2-empty';empty.textContent='No calendar exceptions saved.';list.append(empty);}
             for(const [date,item] of Object.entries(productivity.exceptions).sort()){
-                const row=document.createElement('div');row.className='flex gap-2 items-center py-1';const label=document.createElement('span');label.textContent=date+' — '+item.kind+' '+item.note;const button=document.createElement('button');button.type='button';button.textContent='Remove';button.className='border rounded px-2';button.onclick=()=>{const old=productivity.exceptions;productivity.exceptions={...old};delete productivity.exceptions[date];if(!saveProductivity())productivity.exceptions=old;refreshUI();};row.append(label,button);list.append(row);
+                const row=document.createElement('div');row.className='p2-list-row';const label=document.createElement('span');label.textContent=date+' — '+item.kind+' '+item.note;const button=document.createElement('button');button.type='button';button.textContent='Remove';button.className='border rounded px-2';button.onclick=()=>{const old=productivity.exceptions;productivity.exceptions={...old};delete productivity.exceptions[date];if(!saveProductivity())productivity.exceptions=old;refreshUI();};row.append(label,button);list.append(row);
             }
-            const audit=document.getElementById('p2-audit');audit.replaceChildren();
-            for(const item of productivity.audit){const row=document.createElement('p');row.textContent=item.at+' — '+item.action+' '+item.date;audit.append(row);}
+            const audit=document.getElementById('p2-audit');audit.replaceChildren();if(!productivity.audit.length){const empty=document.createElement('div');empty.className='p2-empty';empty.textContent='No attendance changes recorded yet.';audit.append(empty);}
+            for(const item of productivity.audit){const row=document.createElement('div');row.className='p2-list-row';row.textContent=item.action+' · '+item.date+' — '+new Date(item.at).toLocaleString('en-PH');audit.append(row);}
         }
 
         function loadState() {
