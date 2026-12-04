@@ -404,6 +404,16 @@ html[data-theme=dark] .skeleton-status{color:#cbd5e1}
 
 .app-subtitle{font-size:12px;line-height:1.4;color:#cbd5e1;margin:2px 0 0;white-space:normal;overflow-wrap:normal}#app-header .app-header-inner>div:first-child{min-width:0;flex:1}#app-header .app-header-inner>div:first-child>div:last-child{min-width:0}#app-header .app-header-inner>div:first-child>div:last-child>div:first-child{flex-wrap:wrap;gap:4px 6px}#app-header #offline-badge{margin-left:0;white-space:normal}@media(max-width:1023px){.app-subtitle{font-size:12px}#app-header .app-header-inner{gap:8px}#app-header .app-header-inner>div:first-child{gap:8px}}
 .live-greeting{font-size:clamp(18px,3vw,23px);line-height:1.3;font-weight:800;margin:8px 0 0;color:#0b1f3a}html[data-theme=dark] .live-greeting{color:#f1f5f9}
+/* Mutually exclusive planner pages; independent of CDN utilities. */
+#p2-dialog .p2-body[data-planner-view="schedule"] #p2-panel-exceptions,
+#p2-dialog .p2-body[data-planner-view="exceptions"] #p2-panel-schedule,
+#p2-dialog .p2-panel[hidden],#p2-dialog .p2-panel.hidden{display:none!important}
+#p2-dialog #planner-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:5px;border:1px solid #cbd5e1;border-radius:12px;background:#e2e8f0;margin:16px 0 0;overflow:visible}
+#p2-dialog #planner-tabs button{min-height:44px;white-space:normal;border:0;border-radius:8px;text-align:center;padding:8px;font-weight:800;color:#475569;background:transparent}
+#p2-dialog #planner-tabs button[aria-pressed="true"]{background:#0b1f3a;color:#fff}
+html[data-theme=dark] #p2-dialog #planner-tabs{background:#0f172a;border-color:#475569}
+html[data-theme=dark] #p2-dialog #planner-tabs button{color:#cbd5e1}
+html[data-theme=dark] #p2-dialog #planner-tabs button[aria-pressed="true"]{background:#1d4ed8;color:#fff}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -740,13 +750,13 @@ html[data-theme=dark] .skeleton-status{color:#cbd5e1}
     </main>
 <div id="p2-dialog" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="p2-title"><div class="p2-card modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
   <div class="p2-header p2-dialog-header"><div><span class="p2-eyebrow">INTERNSHIP PLANNER</span><h2 id="p2-title">OJT Calendar &amp; Productivity</h2><p>Plan your workdays and track your completion.</p></div><button type="button" class="p2-close" onclick="closePlanner()" aria-label="Close planner" title="Close planner"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
-  <div class="p2-body">
+  <div class="p2-body" data-planner-view="schedule">
     <div class="p2-overview">
       <div class="p2-metric p2-primary"><span>Estimated completion</span><strong id="p2-forecast" aria-live="polite">Calculating…</strong><small id="p2-workdays"></small></div>
       <div class="p2-metric"><span>Attendance review</span><strong id="p2-reminders" aria-live="polite">—</strong><small id="p2-punch-detail">Incomplete records</small></div>
       <div class="p2-metric"><span>Backup status</span><strong id="p2-backup-status">—</strong><button type="button" class="p2-download" onclick="confirmExportJSON()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download JSON backup</span></button></div>
     </div>
-    <nav class="p2-tabs" aria-label="Productivity management">
+    <nav id="planner-tabs" class="p2-tabs" aria-label="Productivity management">
       <button type="button" data-p2-tab="schedule" aria-pressed="true" aria-controls="p2-panel-schedule" onclick="switchProductivityTab('schedule')">Work schedule</button>
       <button type="button" data-p2-tab="exceptions" aria-pressed="false" aria-controls="p2-panel-exceptions" onclick="switchProductivityTab('exceptions')">Calendar exceptions</button>
     </nav>
@@ -755,7 +765,7 @@ html[data-theme=dark] .skeleton-status{color:#cbd5e1}
       <div id="p2-week" class="p2-week"></div>
       <div class="p2-footer"><small>Changes may recalculate attendance from the effective date onward.</small><button type="button" class="p2-action" onclick="saveWeeklyPlan()">Save weekly schedule</button></div>
     </div>
-    <div id="p2-panel-exceptions" class="p2-panel" hidden>
+    <div id="p2-panel-exceptions" class="p2-panel hidden" hidden>
       <h3>Calendar exceptions</h3><p>Exclude holidays, absences, approved leave and suspensions from your forecast and batch fill.</p>
       <div class="p2-exception-form"><label class="p2-field">Date<input id="p2-date" type="date"></label><label class="p2-field">Reason<select id="p2-kind"><option>Holiday</option><option>Absence</option><option>Approved leave</option><option>Suspension</option></select></label><label class="p2-field">Note (optional)<input id="p2-note" maxlength="120" placeholder="e.g. Office closed"></label><button type="button" class="p2-action" onclick="saveCalendarException()">Save date</button></div>
       <h4>Saved exceptions</h4><div id="p2-exceptions" class="p2-list"></div>
@@ -1753,6 +1763,7 @@ html[data-theme=dark] .skeleton-status{color:#cbd5e1}
             if(!modal.classList.contains('hidden'))return;
             plannerKeyboardOpen = !!event && event.detail === 0;
             renderProductivity();
+            switchProductivityTab('schedule');
             syncClearTextFields();
             modal.classList.remove('hidden');
             document.body.classList.add('p2-modal-open');
@@ -1770,11 +1781,18 @@ html[data-theme=dark] .skeleton-status{color:#cbd5e1}
         }
 
         function switchProductivityTab(tab) {
-            for(const button of document.querySelectorAll('[data-p2-tab]')){
+            if(!['schedule','exceptions'].includes(tab))return;
+            const modal=document.getElementById('p2-dialog');
+            const body=modal.querySelector('.p2-body');
+            body.dataset.plannerView=tab;
+            for(const button of modal.querySelectorAll('[data-p2-tab]')){
                 const active=button.dataset.p2Tab===tab;
                 button.setAttribute('aria-pressed',String(active));
-                document.getElementById('p2-panel-'+button.dataset.p2Tab).hidden=!active;
+                const panel=document.getElementById('p2-panel-'+button.dataset.p2Tab);
+                panel.hidden=!active;
+                panel.classList.toggle('hidden',!active);
             }
+            body.scrollTop=0;
         }
 
         function initProductivity() {
