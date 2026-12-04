@@ -2,6 +2,10 @@
 
 A browser-based OJT timekeeping and attendance logbook. eClockIn helps student interns record daily time punches, track rendered hours, write task notes, and prepare a monthly Daily Time Record (DTR) using the Philippine Civil Service Form No. 48 layout.
 
+## Vercel-ready release package
+
+The latest `eclockin-vercel.zip` package introduces the offline/PWA improvements described below. These changes require deploying all seven package files together; this documentation does not imply that the package has already been deployed.
+
 ## Features
 
 The application runs directly in a modern browser without a backend or build step.
@@ -76,7 +80,7 @@ python -m http.server 8000
 
 Open `http://localhost:8000` in your browser. Use HTTPS or localhost for browser features that require a secure context, including geolocation and service workers.
 
-## Project structure
+## Project structure (current repository)
 
 ```text
 eclockin/
@@ -85,6 +89,39 @@ eclockin/
 ├── README.md          # Project documentation
 └── .github/           # GitHub configuration
 ```
+
+## New release package structure
+
+```text
+index.html
+sw.js
+manifest.webmanifest
+icon-192.png
+icon-512.png
+icon-maskable-512.png
+vercel.json
+```
+
+The new package uses `sw.js` instead of the legacy `service-worker.js` registration.
+
+## Offline mode and PWA (new release package)
+
+- Fonts and JavaScript libraries are embedded in `index.html` to reduce network dependencies.
+- The external `sw.js` service worker caches the application shell and uses network-first navigation with a cached fallback when offline.
+- Open the hosted app online first and allow the service worker to install and cache the files. Then test reopening the app without connectivity.
+- Install the app using your browser's install or Add to Home Screen option, where supported.
+- Backup reminders and missing clock-out warnings are available in the app. Optional system notifications require browser permission and only operate while eClockIn is open; they are not scheduled background push notifications.
+- Offline GPS availability depends on the device and browser. Offline availability is not guaranteed if browser storage is cleared or initial caching fails.
+
+## Deploy to Vercel
+
+1. Extract all seven files from the release ZIP into the repository root, preserving the README.
+2. Commit and push the files to GitHub.
+3. Import the repository into Vercel as a static project (Other framework preset, no build command required).
+4. Deploy the repository root and open the HTTPS deployment URL.
+5. Verify service worker registration, installation, offline reload, attendance storage and DTR exports.
+
+The package includes `vercel.json` to prevent caching of the service worker script and set the manifest content type. Increment the service worker cache version when intentionally invalidating old caches.
 
 ## Data storage and privacy
 
@@ -112,7 +149,7 @@ GPS geofencing is optional. When enabled, the browser requests location access d
 - Browser Geolocation API
 - Browser File API and Blob downloads for import/export
 
-An internet connection is normally needed to load the external Tailwind CSS, Google Fonts, and Lucide resources. The service worker caches the app shell and successfully fetched resources when supported. Offline availability depends on prior successful loading and browser cache behavior. The app's saved records are stored locally, but this does not guarantee that every part of the interface works offline. The current cache-first service worker may continue serving an older version after a deployment.
+In the legacy version, an internet connection is normally needed to load external Tailwind CSS, Google Fonts, and Lucide resources. The new release package embeds its libraries and fonts instead. The service worker caches the app shell and successfully fetched resources when supported. Offline availability depends on prior successful loading and browser cache behavior. The app's saved records are stored locally, but this does not guarantee that every part of the interface works offline. The current cache-first service worker may continue serving an older version after a deployment.
 
 ## Important notes
 
