@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ojt-dtr-pwa-v27';
+const CACHE_NAME = 'ojt-dtr-pwa-v28';
 const APP_SHELL = new URL('./', self.registration.scope).href;
 const INDEX = new URL('index.html', self.registration.scope).href;
 
@@ -33,6 +33,13 @@ self.addEventListener('fetch', event => {
             }
         })());
         return;
+    }
+    // Refresh native installation metadata and icons online with offline fallback.
+    if(url.origin===self.location.origin && url.href.startsWith(self.registration.scope) && (/\.webmanifest$/.test(url.pathname)||/\/(?:icon\.svg|icons\/theme-[^/]+\.svg)$/.test(url.pathname))){
+        event.respondWith((async()=>{
+            const cache=await caches.open(CACHE_NAME);
+            try{const response=await fetch(request,{cache:'no-cache'});if(response.ok){try{await cache.put(request,response.clone());}catch(error){console.warn(error);}return response;}return (await cache.match(request))||response;}catch{return (await cache.match(request))||new Response('Offline',{status:503});}
+        })());return;
     }
     event.respondWith((async () => {
         const cache = await caches.open(CACHE_NAME);
