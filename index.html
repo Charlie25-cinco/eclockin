@@ -631,7 +631,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
 @media(max-width:480px){.clock12-editor{font-size:12px!important}.clock12-toggle{width:24px}.clock12-editor{padding-right:27px!important}}
 .saved-task-list{display:grid;gap:7px}.saved-task-row{border:1px solid #cbd5e1;border-radius:10px;padding:9px;display:grid;gap:6px;min-width:0}.saved-task-row p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.5;margin:0}.saved-task-actions{display:flex;justify-content:flex-end;gap:8px}.saved-task-action{font-size:12px;font-weight:700;padding:7px 10px;border:1px solid #cbd5e1;border-radius:7px}.saved-task-actions button:last-child{color:#b91c1c}html[data-theme=dark] .saved-task-row,html[data-theme=dark] .saved-task-action{border-color:#64748b}html[data-theme=dark] .saved-task-actions button:last-child{color:#fca5a5}
 .punch-card-btn:disabled{opacity:.55;cursor:not-allowed;pointer-events:none}
-.attendance-status{display:flex;align-items:center;gap:10px;border:1px solid var(--season-edge,#cbd5e1);border-radius:12px;padding:11px 12px;background:var(--season-tint,#f8fafc);color:#334155}.attendance-status svg{flex-shrink:0}.attendance-status strong{display:block;font-size:13px;font-weight:800}.attendance-status p{margin:3px 0 0;font-size:12px;line-height:1.45}html[data-theme=dark] .attendance-status{background:#1e293b;color:#e2e8f0;border-color:#64748b}
+.attendance-status.hidden{display:none}.profile-week-day{border:1px solid #cbd5e1;border-radius:10px;padding:10px}.profile-week-toggle{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:6px}.profile-week-toggle small{display:block;font-size:11px;font-weight:400}.profile-week-toggle input{width:36px;height:20px;accent-color:var(--season-accent,#2563eb)}html[data-theme=dark] .profile-week-day{border-color:#475569}.attendance-status{display:flex;align-items:center;gap:10px;border:1px solid var(--season-edge,#cbd5e1);border-radius:12px;padding:11px 12px;background:var(--season-tint,#f8fafc);color:#334155}.attendance-status svg{flex-shrink:0}.attendance-status strong{display:block;font-size:13px;font-weight:800}.attendance-status p{margin:3px 0 0;font-size:12px;line-height:1.45}html[data-theme=dark] .attendance-status{background:#1e293b;color:#e2e8f0;border-color:#64748b}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -967,7 +967,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
       <div class="p2-metric"><span>Backup status</span><strong id="p2-backup-status">—</strong><button type="button" class="p2-download" onclick="confirmExportJSON()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download JSON backup</span></button></div>
     </div>
     <div id="p2-panel-schedule" class="p2-panel">
-      <div class="p2-panel-heading"><div><h3>Weekly work schedule</h3><p>Set your usual morning and afternoon hours. Leave both times blank for a session you do not work.</p></div><label class="p2-field">Effective from<input id="p2-effective" type="date"></label></div>
+      <div class="p2-panel-heading"><div><h3>Weekly work schedule</h3><p>Override the Profile schedule from an effective date. Leave both times blank for a rest day or unused session.</p></div><label class="p2-field">Effective from<input id="p2-effective" type="date" onchange="renderDatedSchedule()"></label></div>
       <div id="p2-week" class="p2-week"></div>
       <div class="p2-footer"><small>Changes may recalculate attendance from the effective date onward.</small><button type="button" class="p2-action" onclick="saveWeeklyPlan()">Save weekly schedule</button></div>
     </div>
@@ -1108,54 +1108,10 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
                         Official Work Schedule
                     </summary>
                     <div class="mt-3.5 space-y-3">
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Regular Days (Monday – Friday)</label>
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                <div>
-                                    <span class="block text-[10px] text-slate-500">AM In</span>
-                                    <input type="time" lang="en-US" id="prof-reg-am-in" value="08:00" class="w-full min-h-[40px] border-2 border-slate-300 rounded-lg px-2 py-1 text-xs font-mono-tabular">
-                                </div>
-                                <div>
-                                    <span class="block text-[10px] text-slate-500">AM Out</span>
-                                    <input type="time" lang="en-US" id="prof-reg-am-out" value="12:00" class="w-full min-h-[40px] border-2 border-slate-300 rounded-lg px-2 py-1 text-xs font-mono-tabular">
-                                </div>
-                                <div>
-                                    <span class="block text-[10px] text-slate-500">PM In</span>
-                                    <input type="time" lang="en-US" id="prof-reg-pm-in" value="13:00" class="w-full min-h-[40px] border-2 border-slate-300 rounded-lg px-2 py-1 text-xs font-mono-tabular">
-                                </div>
-                                <div>
-                                    <span class="block text-[10px] text-slate-500">PM Out</span>
-                                    <input type="time" lang="en-US" id="prof-reg-pm-out" value="17:00" class="w-full min-h-[40px] border-2 border-slate-300 rounded-lg px-2 py-1 text-xs font-mono-tabular">
-                                </div>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Saturday (Leave both blank for rest day)</label>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <span class="block text-[10px] text-slate-500">Sat Start</span>
-                                    <input type="time" lang="en-US" id="prof-sat-in" class="w-full min-h-[40px] border-2 border-slate-300 rounded-lg px-2 py-1 text-xs font-mono-tabular">
-                                </div>
-                                <div>
-                                    <span class="block text-[10px] text-slate-500">Sat End</span>
-                                    <input type="time" lang="en-US" id="prof-sat-out" class="w-full min-h-[40px] border-2 border-slate-300 rounded-lg px-2 py-1 text-xs font-mono-tabular">
-                                </div>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Sunday (Leave both blank for rest day)</label>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <span class="block text-[10px] text-slate-500">Sun Start</span>
-                                    <input type="time" lang="en-US" id="prof-sun-in" class="w-full min-h-[40px] border-2 border-slate-300 rounded-lg px-2 py-1 text-xs font-mono-tabular">
-                                </div>
-                                <div>
-                                    <span class="block text-[10px] text-slate-500">Sun End</span>
-                                    <input type="time" lang="en-US" id="prof-sun-out" class="w-full min-h-[40px] border-2 border-slate-300 rounded-lg px-2 py-1 text-xs font-mono-tabular">
-                                </div>
-                            </div>
-                        </div>
-                        <p class="audit-caption">Blank weekend shifts are rest days. Dated weekly schedules override these default hours; calendar exceptions block new punches. Existing records are retained.</p>
+                        <p class="audit-caption">Choose working days and rest days independently. Set morning and afternoon sessions for each working day. Save Profile to apply changes. Effective-date overrides can be managed in Work Schedule.</p>
+                        <div id="profile-week" class="p2-week"></div>
+                        <p id="profile-week-summary" class="audit-caption" role="status"></p>
+                        <button type="button" class="p2-action" onclick="closeProfileModal();openPlanner(null,'schedule')">Manage dated schedule changes</button>
                     </div>
                 </details>
                 </div><div class="pt-3 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5"><button type="button" onclick="closeProfileModal()" class="min-h-[44px] px-5 py-2.5 rounded-xl border-2 border-slate-300 text-slate-700 text-xs font-bold">Cancel</button><button type="submit" class="p2-action">Save Profile</button></div></form></div></div>
@@ -1512,6 +1468,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             satOut: '',
             sunIn: '',
             sunOut: '',
+            weeklySchedule: null,
             shift: '8:00 AM - 12:00 NN | 1:00 PM - 5:00 PM',
             saturdays: 'As Required / Rest Day',
             targetHours: 486,
@@ -2201,19 +2158,59 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             return Math.min(480,total);
         }
 
+        function normalizeWeeklySchedule(days){
+            if(!Array.isArray(days)||days.length!==7)throw Error('Invalid weekly schedule');
+            return days.map(day=>{
+                if(day===null)return null;
+                if(!day||punchKeys.some(k=>typeof day[k]!=='string')||validateAttendanceTimes(day)||Boolean(day.amIn)!==Boolean(day.amOut)||Boolean(day.pmIn)!==Boolean(day.pmOut))throw Error('Invalid shift');
+                return planMinutes(day)?Object.fromEntries(punchKeys.map(k=>[k,day[k]])):null;
+            });
+        }
+        function defaultWeeklySchedule(){
+            if(internProfile.weeklySchedule!==null&&internProfile.weeklySchedule!==undefined){
+                try{return normalizeWeeklySchedule(internProfile.weeklySchedule);}catch(e){}
+            }
+            return Array.from({length:7},(_,day)=>{
+                if(day!==0&&day!==6)return regularPlan();
+                const a=day===0?internProfile.sunIn:internProfile.satIn,b=day===0?internProfile.sunOut:internProfile.satOut;
+                if(!a||!b||timeToMinutes(a)>=timeToMinutes(b))return null;
+                return timeToMinutes(a)>=720?{amIn:'',amOut:'',pmIn:a,pmOut:b}:{amIn:a,amOut:b,pmIn:'',pmOut:''};
+            });
+        }
         function scheduleForDate(date, planning = false) {
             const plans = typeof productivity === 'undefined' ? [] : productivity.plans;
             const selected = plans.filter(p=>p.effective<=date).sort((a,b)=>b.effective.localeCompare(a.effective))[0];
             const day = new Date(date+'T00:00:00Z').getUTCDay();
             if(selected) return selected.days[day];
-            if(day===0||day===6){
-                const a=day===0?internProfile.sunIn:internProfile.satIn,b=day===0?internProfile.sunOut:internProfile.satOut;
-                if(!a||!b||timeToMinutes(a)>=timeToMinutes(b))return planning?null:regularPlan();
-                return timeToMinutes(a)>=720?{amIn:'',amOut:'',pmIn:a,pmOut:b}:{amIn:a,amOut:b,pmIn:'',pmOut:''};
-            }
-            return regularPlan();
+            const plan=defaultWeeklySchedule()[day];
+            // Preserve legacy weekend credit until a flexible schedule has been saved.
+            return plan||(!planning&&internProfile.weeklySchedule==null&&(day===0||day===6)?regularPlan():null);
         }
-
+        function renderProfileWeek(){
+            const week=document.getElementById('profile-week');week.replaceChildren();
+            const days=defaultWeeklySchedule();
+            const refresh=()=>{const count=week.querySelectorAll('input[data-workday]:checked').length;document.getElementById('profile-week-summary').textContent=count+' working day(s) • '+(7-count)+' rest day(s)';};
+            for(const i of [1,2,3,4,5,6,0]){
+                const name=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i];
+                const row=document.createElement('div');row.className='profile-week-day';
+                const header=document.createElement('label');header.className='profile-week-toggle';
+                const caption=document.createElement('span');caption.textContent=name;const state=document.createElement('small');caption.append(state);
+                const toggle=document.createElement('input');toggle.type='checkbox';toggle.id='prof-day-'+i;toggle.dataset.workday='';toggle.checked=!!days[i];toggle.setAttribute('aria-label',name+' working day');header.append(caption,toggle);row.append(header);
+                const fields=document.createElement('div');fields.className='grid grid-cols-2 sm:grid-cols-4 gap-2';
+                const labels={amIn:'AM In',amOut:'AM Out',pmIn:'PM In',pmOut:'PM Out'};
+                for(const k of punchKeys){const label=document.createElement('label');label.className='p2-field';label.textContent=labels[k];const input=document.createElement('input');input.type='time';input.lang='en-US';input.id='prof-day-'+i+'-'+k;input.setAttribute('aria-label',name+' '+labels[k]);input.value=(days[i]||regularPlan())[k]||'';label.append(input);fields.append(label);enhanceClockField(input);}
+                row.append(fields);week.append(row);
+                const update=()=>{fields.hidden=!toggle.checked;fields.classList.toggle('hidden',!toggle.checked);for(const input of fields.querySelectorAll('input,button'))input.disabled=!toggle.checked;state.textContent=toggle.checked?'Working day':'Rest day';refresh();};
+                toggle.addEventListener('change',update);update();
+            }
+        }
+        function readProfileWeek(){
+            const days=Array.from({length:7},(_,i)=>document.getElementById('prof-day-'+i).checked?Object.fromEntries(punchKeys.map(k=>[k,document.getElementById('prof-day-'+i+'-'+k).value])):null);
+            const normalized=normalizeWeeklySchedule(days);
+            if(days.some((day,i)=>day&&!normalized[i]))throw Error('Enter hours for each working day');
+            if(!normalized.some(planMinutes))throw Error('Configure at least one working day');
+            return normalized;
+        }
         function attendanceBlockReason(date,field){
             const exception=productivity.exceptions[date];
             if(exception)return exception.kind+' — attendance recording unavailable.';
@@ -2325,6 +2322,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             if(!['schedule','exceptions'].includes(page)||activePlannerPage)return;
             const modal=document.getElementById(page+'-dialog');
             plannerKeyboardOpen=!!event&&event.detail===0;
+            if(page==='schedule')renderDatedSchedule();
             renderProductivity();
             syncClearTextFields();
             activePlannerPage=page;
@@ -2368,11 +2366,14 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             document.addEventListener('keydown',event=>{const modal=document.getElementById('audit-modal');if(modal.classList.contains('hidden'))return;if(event.key==='Escape'){event.preventDefault();closeAuditHistory();}if(event.key==='Tab'){const controls=[...modal.querySelectorAll('button,select')];const first=controls[0],last=controls[controls.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
             document.getElementById('p2-effective').value=getTodayISO();
             document.getElementById('p2-date').value=getTodayISO();
-            const week=document.getElementById('p2-week');
+            renderDatedSchedule();
+        }
+        function renderDatedSchedule(){
+            const week=document.getElementById('p2-week');week.replaceChildren();
             ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].forEach((name,i)=>{
                 const row=document.createElement('div');row.className='p2-day';
                 const label=document.createElement('strong');label.textContent=name;const hint=document.createElement('small');label.append(hint);row.append(label);
-                const plan=scheduleForDate(nextWeekday(getTodayISO(),i),true);
+                const plan=scheduleForDate(nextWeekday(document.getElementById('p2-effective').value||getTodayISO(),i),true);
                 const updateHint=()=>{const values=Object.fromEntries(punchKeys.map(k=>[k,document.getElementById('p2-'+i+'-'+k).value]));const mins=planMinutes(values);hint.textContent=punchKeys.every(k=>!values[k])?'Rest day':mins?Math.floor(mins/60)+'h '+mins%60+'m planned':'Check time pairs';};
                 const labels={amIn:'Morning in',amOut:'Morning out',pmIn:'Afternoon in',pmOut:'Afternoon out'};
                 punchKeys.forEach(k=>{const field=document.createElement('label');field.className='p2-field';field.textContent=labels[k];const input=document.createElement('input');input.type='time';input.lang='en-US';input.id='p2-'+i+'-'+k;input.setAttribute('aria-label',name+' '+labels[k]);input.value=plan?.[k]||'';input.addEventListener('input',updateHint);field.append(input);row.append(field);enhanceClockField(input);});week.append(row);updateHint();
@@ -3315,14 +3316,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
         // =====================================================================
         function openProfileModal() {
             renderProfileManager();
-            document.getElementById('prof-reg-am-in').value = internProfile.regAmIn || '08:00';
-            document.getElementById('prof-reg-am-out').value = internProfile.regAmOut || '12:00';
-            document.getElementById('prof-reg-pm-in').value = internProfile.regPmIn || '13:00';
-            document.getElementById('prof-reg-pm-out').value = internProfile.regPmOut || '17:00';
-            document.getElementById('prof-sat-in').value = internProfile.satIn || '';
-            document.getElementById('prof-sat-out').value = internProfile.satOut || '';
-            document.getElementById('prof-sun-in').value=internProfile.sunIn||'';
-            document.getElementById('prof-sun-out').value=internProfile.sunOut||'';
+            renderProfileWeek();
             const type=trainingTypeKey(internProfile.trainingType);
             document.getElementById('prof-training-type').value=type;
             document.getElementById('prof-grade').value=type==='immersion'?internProfile.trainingLevel||'':'';
@@ -3380,17 +3374,8 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             const trainingType=trainingTypeKey(document.getElementById('prof-training-type').value);
             const trainingLevel=document.getElementById(trainingType==='immersion'?'prof-grade':'prof-level').value.trim();
             const previousProfile=internProfile;
-            const regAmIn = document.getElementById('prof-reg-am-in').value || '08:00';
-            const regAmOut = document.getElementById('prof-reg-am-out').value || '12:00';
-            const regPmIn = document.getElementById('prof-reg-pm-in').value || '13:00';
-            const regPmOut = document.getElementById('prof-reg-pm-out').value || '17:00';
-            const satIn = document.getElementById('prof-sat-in').value || '';
-            const satOut = document.getElementById('prof-sat-out').value || '';
-
-            const sunIn=document.getElementById('prof-sun-in').value||'',sunOut=document.getElementById('prof-sun-out').value||'';
-            const validPair=(a,b)=>!a&&!b||!!a&&!!b&&timeToMinutes(a)<timeToMinutes(b);
-            if(!validPair(regAmIn,regAmOut)||!validPair(regPmIn,regPmOut)||regAmOut>regPmIn||!validPair(satIn,satOut)||!validPair(sunIn,sunOut)){showToast('Complete valid work schedule time pairs.','error');return;}
-
+            let weeklySchedule;
+            try{weeklySchedule=readProfileWeek();}catch(e){showToast(e.message||'Complete valid work schedule time pairs.','error');return;}
             let supTitleClean = toTitleCase(document.getElementById('prof-sup-title').value);
             if (supTitleClean && !supTitleClean.endsWith('.') && /^(engr|atty|dr|mr|mrs|ms|hon|arch|prof)$/i.test(supTitleClean)) {
                 supTitleClean += '.';
@@ -3398,15 +3383,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
 
             internProfile = {
                 ...internProfile,
-                regAmIn,
-                regAmOut,
-                regPmIn,
-                regPmOut,
-                satIn,
-                satOut,
-                shift: formatScheduleFromInputs(regAmIn, regAmOut, regPmIn, regPmOut),
-                saturdays: (satIn && satOut) ? `${format12Hour(satIn)} - ${format12Hour(satOut)}` : 'As Required / Rest Day',
-                sunIn,sunOut,
+                weeklySchedule,
                 trainingType,
                 trainingLevel,
                 lastName: toTitleCase(document.getElementById('prof-last-name').value),
@@ -4359,7 +4336,8 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
                     for (const key of Object.keys(DEFAULT_PROFILE)) {
                         if (!Object.hasOwn(data.profile, key)) continue;
                         const value = data.profile[key];
-                        if (key === 'geoLat' || key === 'geoLng') {
+                        if(key==='weeklySchedule'){profile[key]=value===null?null:normalizeWeeklySchedule(value);}
+                        else if (key === 'geoLat' || key === 'geoLng') {
                             if (typeof value !== 'string' && typeof value !== 'number') throw new Error('Invalid coordinates');
                             profile[key] = String(value);
                         } else if (typeof value === typeof DEFAULT_PROFILE[key]) {
