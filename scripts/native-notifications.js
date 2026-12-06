@@ -2,6 +2,24 @@
 let nativeNoticePermission='prompt',nativeNoticeQueue=Promise.resolve(),nativeNoticeSignature='',nativeNoticeStarted=false,nativeNoticeError=false;
 const nativeNoticePlugin=()=>window.Capacitor?.isNativePlatform?.()?window.Capacitor.Plugins.LocalNotifications:null;
 const reminderInterval=value=>[0,5,10,15,30].includes(Number(value))?Number(value):10;
+const nativeNoticePermissionKey='eclockin-notification-permission-asked-v1';
+let nativeNoticePermissionFlight=null;
+function requestNativeNoticePermissionOnce(plugin){
+    if(nativeNoticePermissionFlight)return nativeNoticePermissionFlight;
+    nativeNoticePermissionFlight=(async()=>{
+        let result=await plugin.checkPermissions();
+        if(localStorage.getItem(nativeNoticePermissionKey)==='1')return result;
+        // Record the attempt before opening Android's dialog to prevent reentrant requests.
+        localStorage.setItem(nativeNoticePermissionKey,'1');
+        if(result.display==='prompt'||result.display==='prompt-with-rationale')result=await plugin.requestPermissions();
+        return result;
+    })().finally(()=>{nativeNoticePermissionFlight=null;});
+    return nativeNoticePermissionFlight;
+}
+function nativeSeasonSmallIcon(){
+    const theme=typeof resolveStartupSeason==='function'&&typeof seasonMode!=='undefined'?resolveStartupSeason(seasonMode):'default';
+    return 'ic_stat_season_'+(['default','christmas','halloween','dry','rainy'].includes(theme)?theme:'default');
+}
 const nativeNoticeSettingsKey='eclockin-native-reminders-v2';
 function readNativeNoticeSettings(){
     try{const p=JSON.parse(localStorage.getItem(nativeNoticeSettingsKey)||'{}');return {enabled:p.enabled!==false,mode:['notification','alarm','both'].includes(p.mode)?p.mode:'notification',sound:['default','alarm','silent'].includes(p.sound)?p.sound:'default',vibration:p.vibration!==false,before:reminderInterval(p.before??10),after:reminderInterval(p.after??10),exact:p.exact!==false};}
@@ -24,6 +42,8 @@ function renderNativeNoticeSettings(){
     const p=nativeNoticeSettings,enabled=document.getElementById('native-alert-enabled');
     if(!enabled)return;
     enabled.checked=p.enabled&&nativeNoticePermission==='granted';
+    const state=document.getElementById('native-alert-switch-label');if(state)state.textContent=enabled.checked?'On':'Off';
+    const permissionHelp=document.getElementById('native-alert-permission-help');if(permissionHelp)permissionHelp.hidden=nativeNoticePermission==='granted';
     for(const [id,value] of [['native-alert-mode',p.mode],['native-alert-sound',p.sound],['native-alert-vibration',p.vibration],['native-alert-before',String(p.before)],['native-alert-after',String(p.after)],['native-alert-exact',p.exact]]){
         const el=document.getElementById(id);if(!el)continue;
         if(el.type==='checkbox')el.checked=value;else el.value=value;
@@ -37,6 +57,7 @@ async function changeNativeNoticeSettings(){
     nativeNoticeSignature='';
     if(enabled&&nativeNoticePermission!=='granted')await enableNativeNotifications();
     else {await syncNativeReminders();checkNotifications();}
+    if(typeof persistNativeSnapshot==='function')persistNativeSnapshot();
     renderNativeNoticeSettings();
 }
 function nativeNoticeId(key){
@@ -74,7 +95,7 @@ function nativeReminderPlan(now=new Date()){
                 if(at.getTime()<=now.getTime()+1000||noticeState.sent.includes(stageId))continue;
                 const channelId=nativeNoticeChannel(stage);
                 const body=stage==='before'?'Your scheduled '+label+' is in '+p.before+' minutes.':stage==='after'?'Your '+label+' is still unrecorded. Open eClockIn to review.':'It is time for your scheduled '+label+'.';
-                out.push({id:nativeNoticeId(ACTIVE_PROFILE_ID+'-'+stageId+'-'+channelId),title:'eClockIn — '+label+' '+(stage==='after'?'follow-up':'reminder'),body,schedule:{at,allowWhileIdle:true},channelId,smallIcon:'ic_stat_eclockin',extra:{managed:true,profile:ACTIVE_PROFILE_ID,noticeId,stageId,destination:'punch'}});
+                out.push({id:nativeNoticeId(ACTIVE_PROFILE_ID+'-'+stageId+'-'+channelId+'-'+nativeSeasonSmallIcon()),title:'eClockIn — '+label+' '+(stage==='after'?'follow-up':'reminder'),body,schedule:{at,allowWhileIdle:true},channelId,smallIcon:nativeSeasonSmallIcon(),extra:{managed:true,profile:ACTIVE_PROFILE_ID,noticeId,stageId,destination:'punch'}});
             }
         }
     }
@@ -110,14 +131,14 @@ async function sendNativeNotice(n){
     sendingNotices.add(n.id);
     try{
         await ensureNativeNoticeChannels(plugin);if(!nativeNoticeSettings.enabled)return;
-        await plugin.schedule({notifications:[{id:nativeNoticeId(ACTIVE_PROFILE_ID+'-'+n.id),title:'eClockIn — '+n.title,body:'Open eClockIn to review your reminder.',channelId:nativeNoticeChannel('other'),smallIcon:'ic_stat_eclockin',extra:{profile:ACTIVE_PROFILE_ID,noticeId:n.id,destination:n.destination}}]});
+        await plugin.schedule({notifications:[{id:nativeNoticeId(ACTIVE_PROFILE_ID+'-'+n.id),title:'eClockIn — '+n.title,body:'Open eClockIn to review your reminder.',channelId:nativeNoticeChannel('other'),smallIcon:nativeSeasonSmallIcon(),extra:{profile:ACTIVE_PROFILE_ID,noticeId:n.id,destination:n.destination}}]});
         noticeState.sent=[...noticeState.sent,n.id].slice(-500);saveNoticeState();
     }catch(e){console.warn('Native notification failed',e);}finally{sendingNotices.delete(n.id);}
 }
 async function enableNativeNotifications(){
     const plugin=nativeNoticePlugin();if(!plugin)return;
     try{
-        nativeNoticePermission=(await plugin.requestPermissions()).display;
+        nativeNoticePermission=(await plugin.checkPermissions()).display;
         nativeNoticeSettings.enabled=nativeNoticePermission==='granted';localStorage.setItem(nativeNoticeSettingsKey,JSON.stringify(nativeNoticeSettings));
         nativeNoticeSignature='';syncNativeReminders();checkNotifications();
         if(nativeNoticePermission!=='granted')showToast('Allow notifications in Android Settings.','info');
@@ -137,7 +158,8 @@ async function initNativeNotifications(){
             if(extra.profile!==ACTIVE_PROFILE_ID){openNotifications();return;}
             selectNotification({id:extra.noticeId,destination:extra.destination},undefined);
         });
-        nativeNoticePermission=(await plugin.checkPermissions()).display;
+        nativeNoticePermission=(await requestNativeNoticePermissionOnce(plugin)).display;
+        if(typeof persistNativeSnapshot==='function')persistNativeSnapshot();
         checkNotifications();
     }catch(e){console.warn('Native notification initialization failed',e);}
 }
