@@ -40,7 +40,7 @@ notification_drawable.mkdir(exist_ok=True)
 </vector>""")
 manifest=root/"AndroidManifest.xml"
 tree=ET.parse(manifest)
-for permission in ["android.permission.POST_NOTIFICATIONS"]:
+for permission in ["android.permission.POST_NOTIFICATIONS", "android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION"]:
     if not any(el.get(a("name"))==permission for el in tree.getroot().findall("uses-permission")):
         tree.getroot().insert(0,ET.Element("uses-permission",{a("name"):permission}))
 app=tree.getroot().find("application")
