@@ -63,6 +63,27 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: bash gradlew assembleDebug
+      - name: Optionally sign APK with persistent keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::notice::Using debug signature; updates across runners may require reinstall."
+            exit 0
+          fi
+          test -n "$KEYSTORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
+          umask 077
+          KS="$RUNNER_TEMP/eclockin-signing.jks"
+          trap 'rm -f "$KS"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KS"
+          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          "$TOOLS/apksigner" sign --ks "$KS" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --out "$RUNNER_TEMP/eclockin-signed.apk" "$APK"
+          "$TOOLS/apksigner" verify "$RUNNER_TEMP/eclockin-signed.apk"
+          mv "$RUNNER_TEMP/eclockin-signed.apk" "$APK"
       - name: Name versioned APK
         id: apk
         run: |
