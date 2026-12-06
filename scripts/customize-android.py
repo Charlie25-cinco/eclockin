@@ -119,6 +119,7 @@ for theme in themes:
     style=ET.SubElement(st.getroot(),"style",{"name":"AppTheme.Season"+theme.capitalize(),"parent":"AppTheme.NoActionBarLaunch"})
     ET.SubElement(style,"item",{"name":"windowSplashScreenBackground"}).text="@color/season_"+theme+"_bg"
     ET.SubElement(style,"item",{"name":"windowSplashScreenAnimatedIcon"}).text="@drawable/splash_"+theme
+    ET.SubElement(style,"item",{"name":"windowSplashScreenIconBackgroundColor"}).text="@color/season_"+theme+"_bg"
 st.write(styles,encoding="utf-8",xml_declaration=True)
 java=root/"java/com/eclockin/app"
 java.mkdir(parents=True,exist_ok=True)
