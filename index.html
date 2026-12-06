@@ -39,8 +39,8 @@
             const colors={default:'#0B1F3A',christmas:'#14532d',halloween:'#431c57',dry:'#854d0e',rainy:'#164e63'};
             const icon=season==='default'?'./icon.svg':'./icons/theme-'+season+'.svg';
             document.getElementById('app-favicon').href=icon;
-            document.getElementById('app-touch-icon').href=icon;
-            document.getElementById('app-manifest').href=season==='default'?'./manifest.webmanifest':'./manifest-'+season+'.webmanifest';
+            
+            // Installation metadata stays at the stable manifest URL.
             document.querySelector('meta[name="theme-color"]').content=colors[season];
             root.classList.add('app-loading');
             window.addEventListener('load',function(){if(!window.eclockinInitStarted)root.classList.remove('app-loading');},{once:true});
@@ -1587,8 +1587,8 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             const theme=seasonalThemes[next]||seasonalThemes.default;
             // Only saved preferences control browser/installation branding.
             document.getElementById('app-favicon').href=theme.icon;
-            document.getElementById('app-touch-icon').href=theme.icon;
-            document.getElementById('app-manifest').href=next==='default'?'./manifest.webmanifest':'./manifest-'+next+'.webmanifest';
+            
+            // Seasonal branding does not change the installed manifest URL.
             document.querySelector('meta[name="theme-color"]').content=theme.header;
             if(document.getElementById('settings-modal').classList.contains('hidden'))resetThemeDraft();
             else renderThemeDraft();
