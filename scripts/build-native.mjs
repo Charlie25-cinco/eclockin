@@ -28,5 +28,18 @@ html=html.replace("function refreshSeasonTheme(){",`let nativeIconApplied='',nat
             }).catch(error=>console.warn('Native launcher icon update failed',error));
         }
         function refreshSeasonTheme(){`);
+const nativeNotices=await readFile('scripts/native-notifications.js','utf8');
+function injectNative(before,after){
+    if(!html.includes(before))throw Error('Missing native integration anchor: '+before);
+    html=html.replace(before,()=>after);
+}
+injectNative('let sendingNotices=new Set();',nativeNotices+'\nlet sendingNotices=new Set();');
+injectNative('async function sendDeviceNotice(n){','async function sendDeviceNotice(n){ if(nativeNoticePlugin())return sendNativeNotice(n);');
+injectNative('async function enableDeviceNotifications(){','async function enableDeviceNotifications(){ if(nativeNoticePlugin())return enableNativeNotifications();');
+injectNative('function initNotifications(){','function initNotifications(){ initNativeNotifications();');
+injectNative('for(const n of currentNotices)sendDeviceNotice(n);','for(const n of currentNotices)sendDeviceNotice(n); syncNativeReminders();');
+injectNative("textContent=typeof Notification==='undefined'?", "textContent=nativeNoticePlugin()?nativeNoticeStatus():typeof Notification==='undefined'?");
+injectNative('function saveState() {','function saveState() { if(nativeNoticeStarted)queueMicrotask(syncNativeReminders);');
+injectNative('function saveProductivity() {','function saveProductivity() { if(nativeNoticeStarted)queueMicrotask(syncNativeReminders);');
 await writeFile('dist/index.html',html);
 console.log('Native web assets ready in dist/');
