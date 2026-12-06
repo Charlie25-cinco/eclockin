@@ -1,0 +1,83 @@
+/* Loaded inside the native build's shared application script. */
+let nativeNoticePermission='prompt',nativeNoticeQueue=Promise.resolve(),nativeNoticeSignature='',nativeNoticeStarted=false;
+const nativeNoticePlugin=()=>window.Capacitor?.isNativePlatform?.()?window.Capacitor.Plugins.LocalNotifications:null;
+function nativeNoticeId(key){
+    let hash=2166136261;
+    for(const c of key){hash^=c.charCodeAt(0);hash=Math.imul(hash,16777619);}
+    return 100000000+(hash>>>0)%1900000000;
+}
+function nativeNoticeStatus(){
+    return nativeNoticePermission==='granted'?'Native device alerts enabled. Attendance reminders are scheduled up to 14 days ahead.':nativeNoticePermission==='denied'?'Device alerts blocked. Allow notifications in Android Settings.':'Enable native device alerts to receive scheduled reminders.';
+}
+function nativeReminderPlan(now=new Date()){
+    const out=[],today=getTodayISO();
+    const total=Object.values(attendanceLogs).reduce((sum,l)=>sum+calculateDailyStats(l).renderedMinutes,0);
+    const target=(Number(internProfile.targetHours)||486)*60;
+    if(total>=target)return out;
+    const forecast=forecastCompletion(today,target-total,date=>scheduleForDate(date,true),productivity.exceptions);
+    for(let offset=0;offset<14;offset++){
+        const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset);
+        const date=[day.getFullYear(),String(day.getMonth()+1).padStart(2,'0'),String(day.getDate()).padStart(2,'0')].join('-');
+        if(forecast&&date>forecast.date)break;
+        const plan=scheduleForDate(date,true);
+        if(!plan||productivity.exceptions[date])continue;
+        for(const [key,label] of [['amIn','Morning In'],['amOut','Lunch Out'],['pmIn','Afternoon In'],['pmOut','Afternoon Out']]){
+            const due=timeToMinutes(plan[key]);
+            const noticeId=date+'-'+key;
+            if(due===null||attendanceLogs[date]?.[key]||noticeState.dismissed.includes(noticeId)||noticeState.sent.includes(noticeId))continue;
+            const at=new Date(day);at.setHours(Math.floor(due/60),due%60,0,0);
+            if(at.getTime()<=now.getTime()+1000)continue;
+            out.push({id:nativeNoticeId(ACTIVE_PROFILE_ID+'-'+noticeId),title:'eClockIn — '+label+' reminder',body:'Open eClockIn to review your reminder.',schedule:{at,allowWhileIdle:true},channelId:'attendance',smallIcon:'ic_stat_eclockin',extra:{managed:true,profile:ACTIVE_PROFILE_ID,noticeId,destination:'punch'}});
+        }
+    }
+    return out;
+}
+function syncNativeReminders(){
+    const plugin=nativeNoticePlugin();if(!plugin)return;
+    nativeNoticeQueue=nativeNoticeQueue.catch(()=>{}).then(async()=>{
+        const permission=await plugin.checkPermissions();nativeNoticePermission=permission.display;
+        const status=document.getElementById('notification-status');if(status)status.textContent=nativeNoticeStatus();
+        if(permission.display!=='granted'){nativeNoticeSignature='';return;}
+        const desired=nativeReminderPlan(),signature=JSON.stringify(desired);
+        if(signature===nativeNoticeSignature)return;
+        const existing=(await plugin.getPending()).notifications.filter(n=>n.extra?.managed===true);
+        const byId=new Map(desired.map(n=>[n.id,n]));
+        const obsolete=existing.filter(n=>!byId.has(n.id)||JSON.stringify(n.schedule?.at)!==JSON.stringify(byId.get(n.id).schedule.at));
+        if(obsolete.length)await plugin.cancel({notifications:obsolete.map(n=>({id:n.id}))});
+        const retained=new Set(existing.filter(n=>!obsolete.some(o=>o.id===n.id)).map(n=>n.id));
+        const added=desired.filter(n=>!retained.has(n.id));
+        if(added.length)await plugin.schedule({notifications:added});
+        nativeNoticeSignature=signature;
+    }).catch(e=>{nativeNoticeSignature='';console.warn('Native reminder synchronization failed',e);});
+}
+async function sendNativeNotice(n){
+    const plugin=nativeNoticePlugin();if(!plugin||nativeNoticePermission!=='granted'||noticeState.sent.includes(n.id)||sendingNotices.has(n.id))return;
+    if(n.destination==='punch')return; // Scheduled native reminders handle punches without duplicate foreground alerts.
+    sendingNotices.add(n.id);
+    try{
+        await plugin.schedule({notifications:[{id:nativeNoticeId(ACTIVE_PROFILE_ID+'-'+n.id),title:'eClockIn — '+n.title,body:'Open eClockIn to review your reminder.',channelId:'attendance',smallIcon:'ic_stat_eclockin',extra:{profile:ACTIVE_PROFILE_ID,noticeId:n.id,destination:n.destination}}]});
+        noticeState.sent=[...noticeState.sent,n.id].slice(-500);saveNoticeState();
+    }catch(e){console.warn('Native notification failed',e);}finally{sendingNotices.delete(n.id);}
+}
+async function enableNativeNotifications(){
+    const plugin=nativeNoticePlugin();if(!plugin)return;
+    try{
+        nativeNoticePermission=(await plugin.requestPermissions()).display;
+        nativeNoticeSignature='';syncNativeReminders();checkNotifications();
+        if(nativeNoticePermission!=='granted')showToast('Allow notifications in Android Settings.','info');
+    }catch(e){showToast('Unable to enable native notifications.','error');}
+}
+async function initNativeNotifications(){
+    const plugin=nativeNoticePlugin();if(!plugin||nativeNoticeStarted)return;
+    nativeNoticeStarted=true;
+    try{
+        await plugin.createChannel({id:'attendance',name:'eClockIn reminders',importance:4,visibility:0});
+        await plugin.addListener('localNotificationActionPerformed',event=>{
+            const extra=event.notification.extra||{};
+            if(extra.profile!==ACTIVE_PROFILE_ID){openNotifications();return;}
+            selectNotification({id:extra.noticeId,destination:extra.destination},undefined);
+        });
+        nativeNoticePermission=(await plugin.checkPermissions()).display;
+        checkNotifications();
+    }catch(e){console.warn('Native notification initialization failed',e);}
+}
