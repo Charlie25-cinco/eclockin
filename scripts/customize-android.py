@@ -31,8 +31,18 @@ for theme, (source, color) in themes.items():
 colors=ET.Element("resources")
 for theme,(_,color) in themes.items(): ET.SubElement(colors,"color",{"name":f"season_{theme}_bg"}).text=color
 ET.ElementTree(colors).write(res/"values/season_colors.xml",encoding="utf-8",xml_declaration=True)
+# Android notification small icons must be monochrome alpha silhouettes.
+notification_drawable=res/"drawable"
+notification_drawable.mkdir(exist_ok=True)
+(notification_drawable/"ic_stat_eclockin.xml").write_text(f"""<vector xmlns:android="{ns}" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M12,2 A10,10 0,1 0,12 22 A10,10 0,1 0,12 2 M12,4 A8,8 0,1 1,12 20 A8,8 0,1 1,12 4"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M11,6 L13,6 L13,11 L17,14 L15.8,15.6 L11,12 Z"/>
+</vector>""")
 manifest=root/"AndroidManifest.xml"
 tree=ET.parse(manifest)
+for permission in ["android.permission.POST_NOTIFICATIONS"]:
+    if not any(el.get(a("name"))==permission for el in tree.getroot().findall("uses-permission")):
+        tree.getroot().insert(0,ET.Element("uses-permission",{a("name"):permission}))
 app=tree.getroot().find("application")
 app.set(a("icon"),"@mipmap/season_default")
 app.set(a("roundIcon"),"@mipmap/season_default")
