@@ -6,6 +6,9 @@ on:
     paths:
       - 'index.html'
       - 'icons/**'
+      - 'icon.svg'
+      - 'manifest*.webmanifest'
+      - 'service-worker.js'
       - 'package.json'
       - 'capacitor.config.json'
       - 'scripts/**'
@@ -38,6 +41,10 @@ jobs:
       - run: npm test
       - run: npm run android:init
       - run: npx cap sync android
+      - name: Install SVG rendering tools
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+      - name: Generate seasonal native branding
+        run: python3 scripts/customize-android.py
       - name: Build debug APK
         working-directory: android
         run: bash gradlew assembleDebug
