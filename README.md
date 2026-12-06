@@ -1,14 +1,14 @@
 # eClockIn
 
-**Version 1.5.0 Beta — Local edition**
+**Version 1.6.0 Beta — Local edition**
 
-A browser-based OJT timekeeping and attendance logbook. Designed for interns across academic programs and placement organizations, eClockIn helps student interns record daily time punches, track rendered hours, write task notes, and prepare a monthly Daily Time Record (DTR) using the Philippine Civil Service Form No. 48 layout.
+A web/PWA and native Android attendance and timekeeping logbook for Work Immersion, OJT and internships. Designed for interns across academic programs and placement organizations, eClockIn helps student interns record daily time punches, track rendered hours, write task notes, and prepare a monthly Daily Time Record (DTR) using the Philippine Civil Service Form No. 48 layout.
 
 The course and host organization fields are free text; the app does not require an IT course or government placement. The CSC Form No. 48-style DTR is an available report format, not a guarantee that every school or host accepts it. Confirm required hours, schedule and reporting format with your institution.
 
 ## Features
 
-The application runs directly in a modern browser without a backend or build step.
+The web edition runs directly in a modern browser without a backend. The Android edition packages the shared interface using Capacitor and bundled Ionic runtime assets.
 
 ### Daily timekeeping
 - Record four daily punches: Morning In, Lunch Out, Afternoon In, and Afternoon Out.
@@ -62,11 +62,36 @@ The application runs directly in a modern browser without a backend or build ste
 1. Open the published website, or serve/open index.html in a modern browser.
 2. Open **Profile**.
 3. Enter your actual profile and supervisor details; new profiles start with blank identity fields.
-4. Set your required OJT hours and placement details in Profile, then configure your work schedule in Settings.
+4. Set your required OJT hours, placement details and flexible seven-day work schedule in Profile.
 5. If your office requires location checking, enable GPS geofencing, set the office coordinates, and choose the allowed radius.
 6. Record your daily time punches or add/edit entries manually.
 7. Add your daily tasks and accomplishments.
 8. Open **Print / Export DTR** to preview and prepare the monthly record.
+
+## Install the Android beta
+
+1. Open [Build Android APK workflows](https://github.com/Charlie25-cinco/eclockin/actions/workflows/android.yml) and select the latest successful v1.6.0-beta build.
+2. Sign in to GitHub and download the eClockIn-v1.6.0-beta artifact.
+3. Extract the ZIP and open `eClockIn-v1.6.0-beta.apk` on Android.
+4. Export a JSON backup before replacing an existing installation. Restore the backup into the desired native workspace.
+
+These are debug-signed beta APKs, not production-signed releases. Signing keys may differ between CI runs, preventing in-place updates. Do not uninstall an older version until the backup is verified. Browser/PWA and native Android storage are separate; data does not synchronize automatically. Native launcher and splash appearance depend on the Android version and launcher. Native notification scheduling, GPS and file export behavior still require device testing.
+
+### Android development
+
+Use Node.js 22, Java 21, Android SDK 36, Python 3 and rsvg-convert (librsvg2-bin on Ubuntu).
+
+```sh
+npm install
+npm test
+npm run android:init
+npx cap sync android
+python3 scripts/customize-android.py
+cd android
+bash gradlew assembleDebug
+```
+
+For an existing generated Android project, use `npm run android:sync` instead of `npm run android:init` and rerun the customization script. CI sets Android version metadata and copies the debug APK to its versioned filename.
 
 ## Run locally
 
@@ -101,7 +126,7 @@ The same-origin service worker precaches the app shell, manifest and icon, uses 
 
 ## Deploy to Vercel
 
-Import this repository, select the Other framework preset, use the repository root and no build command. Deploy over HTTPS. The included configuration sets service worker and manifest response headers. GitHub Pages remains supported. Changing hosting origin does not migrate browser data: export a JSON backup before moving.
+Import this repository, select the Other framework preset and retain the included vercel.json configuration. Deploy over HTTPS. The included configuration sets service worker and manifest response headers. GitHub Pages remains supported. Changing hosting origin does not migrate browser data: export a JSON backup before moving.
 
 ## Validation and recovery
 
@@ -125,7 +150,7 @@ On screens up to 1023 CSS pixels wide, use the three dashboard step buttons to s
 
 ## Appearance and startup
 
-Seasonal themes are separate from Light/Dark/System. In Settings, choose Default (initial setting), Automatic, Christmas, Halloween, Dry season or Rainy season. Preview the chosen theme immediately, then click Save Settings to keep it; automatic switching then follows Asia/Manila dates: Halloween Oct 25–Nov 2 overrides Christmas Sep 1–Jan 6; Jan 7–May 31 is dry and Jun 1–Aug 31 rainy. These are decorative presets, not actual regional weather predictions. The theme changes the header, selected controls, dashboard accents, app logo, favicon and device-notification icon. The standard browser cursor remains unchanged. Optional click/tap particle bursts appear at the interaction position, including in Default mode, with theme-specific colors and shapes. Dragging and scrolling do not intentionally trigger bursts; reduced motion suppresses them. Printed DTRs are unaffected. The browser-level preference persists locally across profiles. Mixed seasonal motifs decorate the page and modal bodies; header backgrounds remain solid. Small ornaments sit at the upper-left corner of the app logo and modal title areas. A themed bottom trim decorates the header and modal headers, including multicolored Christmas lights. Confirmation dialogs for time punches, log deletion, reset and import/export or other shared confirmation actions also use solid seasonal headers, upper-left ornaments, decorative trim and patterned action areas. Destructive buttons retain warning colors. Print output remains unchanged. The selected seasonal manifest and Apple touch icon advertise the matching installation icon while preserving the same app ID, scope and start URL. Existing installed icons may not change immediately or at all: browser and operating-system policies control refreshes. Back up data before any reinstall. Seasonal assets and manifests are precached for offline use.
+Seasonal themes are separate from Light/Dark/System. In Settings, choose Default (initial setting), Automatic, Christmas, Halloween, Dry season or Rainy season. Preview the chosen theme immediately, then click Save Settings to keep it; automatic switching then follows Asia/Manila dates: Halloween Oct 25–Nov 2 overrides Christmas Sep 1–Jan 6; Jan 7–May 31 is dry and Jun 1–Aug 31 rainy. These are decorative presets, not actual regional weather predictions. The theme changes the header, selected controls, dashboard accents, app logo, favicon and device-notification icon. The standard browser cursor remains unchanged. Optional click/tap particle bursts appear at the interaction position, including in Default mode, with theme-specific colors and shapes. Dragging and scrolling do not intentionally trigger bursts; reduced motion suppresses them. Printed DTRs are unaffected. The browser-level preference persists locally across profiles. Mixed seasonal motifs decorate the page and modal bodies; header backgrounds remain solid. Small ornaments sit at the upper-left corner of the app logo and modal title areas. A themed bottom trim decorates the header and modal headers, including multicolored Christmas lights. Confirmation dialogs for time punches, log deletion, reset and import/export or other shared confirmation actions also use solid seasonal headers, upper-left ornaments, decorative trim and patterned action areas. Destructive buttons retain warning colors. Print output remains unchanged. The PWA retains a stable installation manifest and Apple touch icon. The native Android edition uses launcher aliases for saved seasonal themes and dedicated launch activities for seasonal splash screens. Existing installed icons may not change immediately or at all: browser and operating-system policies control refreshes. Back up data before any reinstall. Seasonal assets and manifests are precached for offline use.
 
 
 Dark mode includes semantic status colors, modal and form contrast, schedule and exception modals, reports, and dynamically rendered attendance rows. DTR sheets remain white for preview and printing. On mobile/tablet, the step selector sticks below the header and adjusts to header height changes. The startup skeleton reads the saved appearance and seasonal selection before the first paint, including the Philippine calendar in Automatic mode. Its logo, solid header, decorative trim, background pattern and shimmer placeholders follow the active seasonal palette in light and dark mode. Unsaved Settings selections are ignored. The skeleton is removed after initialization without an artificial delay; reduced-motion preferences disable shimmer.
@@ -140,7 +165,7 @@ The About, What’s New and User Manual buttons open independent, offline-capabl
 
 ## Notifications
 
-The header displays v1.5.0 Beta beside the connectivity status. The bell opens current reminders and version-specific app update announcements for the active profile and displays an unread count. Tapping a release announcement marks it as read and opens the What’s New dialog; it can also be dismissed using the deletion controls. Scheduled missing-punch reminders appear within 30 minutes of the configured punch time, respecting work schedules and calendar exceptions. Attendance review, backup and OJT completion reminders are also available.
+The header displays v1.6.0 Beta beside the connectivity status. The bell opens current reminders and version-specific app update announcements for the active profile and displays an unread count. Tapping a release announcement marks it as read and opens the What’s New dialog; it can also be dismissed using the deletion controls. Scheduled missing-punch reminders appear within 30 minutes of the configured punch time, respecting work schedules and calendar exceptions. Attendance review, backup and OJT completion reminders are also available.
 
 - Tap a notification to mark it as read and navigate to the appropriate section.
 - Mark all as read clears the unread count without deleting messages.
@@ -149,9 +174,9 @@ The header displays v1.5.0 Beta beside the connectivity status. The bell opens c
 
  Optional device alerts require browser permission and an active service worker. Reminders are evaluated while the page is running; background tabs can be throttled or suspended. Closing the app stops local scheduling. Reliable closed-app delivery requires Web Push infrastructure, which is not included. Clicking an existing system notification opens the notification center. No attendance content is included in the system notification body. Notification read, delivery and dismissal markers are local to each workspace.
 
-## Release notes — 1.5.0 Beta
+## Release notes — 1.6.0 Beta
 
-This beta introduces seasonal themes, automatic Philippine-calendar selection, themed icons, decorative backgrounds and ornaments, and optional click/tap particle effects. It is not a final production release. Its release announcement appears in Notifications rather than About. Full release notes are also accessible from the dedicated What’s New header/menu button. This local-edition update includes responsive dashboard navigation, separate Profile, Settings, Work Schedule and Calendar Exceptions, compact DTR preview controls, About, the offline User Manual and notification management. Phase 4 cloud integration remains deferred. The app version is separate from the service-worker cache version.
+This beta introduces native Android packaging, seasonal launcher icons, seasonal launch screens and versioned APK artifacts. It retains the seasonal themes and appearance preferences introduced in v1.5.0 Beta. Native behavior requires device testing. It is not a final production release. Its release announcement appears in Notifications rather than About. Full release notes are also accessible from the dedicated What’s New header/menu button. This local-edition update includes responsive dashboard navigation, separate Profile, Settings, Work Schedule and Calendar Exceptions, compact DTR preview controls, About, the offline User Manual and notification management. Phase 4 cloud integration remains deferred. The app version is separate from the service-worker cache version.
 
 ## Feedback and support
 
