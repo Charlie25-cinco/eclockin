@@ -41,8 +41,16 @@ for filt in list(main.findall("intent-filter")):
     if any(x.get(a("name"))=="android.intent.category.LAUNCHER" for x in filt.findall("category")): main.remove(filt)
 for el in list(app.findall("activity-alias")):
     if el.get(a("name"),"").startswith(".Launcher"): app.remove(el)
+# Each alias must target an activity with its own launch theme: aliases cannot override android:theme.
 for theme in themes:
-    alias=ET.SubElement(app,"activity-alias",{a("name"):".Launcher"+theme.capitalize(),a("targetActivity"):main.get(a("name")),a("enabled"):"true" if theme=="default" else "false",a("exported"):"true",a("icon"):"@mipmap/season_"+theme,a("roundIcon"):"@mipmap/season_"+theme,a("label"):"@string/app_name"})
+    if theme == "default": continue
+    activity=ET.Element("activity",dict(main.attrib))
+    activity.set(a("name"),".Season"+theme.capitalize()+"Activity")
+    activity.set(a("theme"),"@style/AppTheme.Season"+theme.capitalize())
+    activity.set(a("exported"),"false")
+    app.insert(list(app).index(main)+1,activity)
+for theme in themes:
+    alias=ET.SubElement(app,"activity-alias",{a("name"):".Launcher"+theme.capitalize(),a("targetActivity"):main.get(a("name")) if theme=="default" else ".Season"+theme.capitalize()+"Activity",a("enabled"):"true" if theme=="default" else "false",a("exported"):"true",a("icon"):"@mipmap/season_"+theme,a("roundIcon"):"@mipmap/season_"+theme,a("label"):"@string/app_name"})
     filt=ET.SubElement(alias,"intent-filter")
     ET.SubElement(filt,"action",{a("name"):"android.intent.action.MAIN"})
     ET.SubElement(filt,"category",{a("name"):"android.intent.category.LAUNCHER"})
@@ -55,6 +63,12 @@ for key,val in {"windowSplashScreenBackground":"@color/season_default_bg","windo
     item=next((el for el in launch.findall("item") if el.get("name")==key),None)
     if item is None: item=ET.SubElement(launch,"item",{"name":key})
     item.text=val
+# Separate manifest-selected themes are resolved before the app process starts.
+for theme in themes:
+    if theme=="default": continue
+    style=ET.SubElement(st.getroot(),"style",{"name":"AppTheme.Season"+theme.capitalize(),"parent":"AppTheme.NoActionBarLaunch"})
+    ET.SubElement(style,"item",{"name":"windowSplashScreenBackground"}).text="@color/season_"+theme+"_bg"
+    ET.SubElement(style,"item",{"name":"windowSplashScreenAnimatedIcon"}).text="@mipmap/season_"+theme
 st.write(styles,encoding="utf-8",xml_declaration=True)
 java=root/"java/com/eclockin/app"
 java.mkdir(parents=True,exist_ok=True)
@@ -68,6 +82,10 @@ public class MainActivity extends BridgeActivity {
     }
 }
 """)
+for theme in themes:
+    if theme=="default": continue
+    name="Season"+theme.capitalize()+"Activity"
+    (java/(name+".java")).write_text("package com.eclockin.app;\npublic class "+name+" extends MainActivity {}\n")
 (java/"SeasonalIconPlugin.java").write_text("""package com.eclockin.app;
 import android.content.ComponentName;
 import android.content.Context;
