@@ -1,0 +1,112 @@
+"""Customize the Capacitor-generated Android project after cap sync."""
+from pathlib import Path
+import xml.etree.ElementTree as ET
+import subprocess
+import re
+
+root = Path("android/app/src/main")
+res = root / "res"
+package = "com.eclockin.app"
+ns = "http://schemas.android.com/apk/res/android"
+ET.register_namespace("android", ns)
+a = lambda key: "{"+ns+"}"+key
+themes = {"default": ("icon.svg", "#0B1F3A"), "christmas": ("icons/theme-christmas.svg", "#14532d"), "halloween": ("icons/theme-halloween.svg", "#431c57"), "dry": ("icons/theme-dry.svg", "#854d0e"), "rainy": ("icons/theme-rainy.svg", "#164e63")}
+# Generate opaque legacy launcher icons and safe-zone adaptive foregrounds from the real brand assets.
+for theme, (source, color) in themes.items():
+    svg = Path(source).read_text()
+    inner = re.sub(r"^.*?<svg[^>]*>|</svg>.*$", "", svg, flags=re.S)
+    foreground = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108"><g transform="translate(22 22)">' + inner + '</g></svg>'
+    legacy = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="'+color+'"/>'+inner+'</svg>'
+    for density, size in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
+        folder = res / ("mipmap-"+density)
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, data, pixels in [(f"season_{theme}",legacy,size),(f"season_{theme}_fg",foreground,int(size*2.25))]:
+            subprocess.run(["rsvg-convert","-w",str(pixels),"-h",str(pixels),"-o",str(folder/(name+".png"))],input=data.encode(),check=True)
+    folder=res/"mipmap-anydpi-v26"
+    folder.mkdir(exist_ok=True)
+    (folder/f"season_{theme}.xml").write_text(f'<adaptive-icon xmlns:android="{ns}"><background android:drawable="@color/season_{theme}_bg"/><foreground android:drawable="@mipmap/season_{theme}_fg"/></adaptive-icon>')
+    drawable=res/"drawable-nodpi"
+    drawable.mkdir(exist_ok=True)
+    subprocess.run(["rsvg-convert","-w","288","-h","288","-o",str(drawable/f"splash_{theme}.png")],input=foreground.encode(),check=True)
+colors=ET.Element("resources")
+for theme,(_,color) in themes.items(): ET.SubElement(colors,"color",{"name":f"season_{theme}_bg"}).text=color
+ET.ElementTree(colors).write(res/"values/season_colors.xml",encoding="utf-8",xml_declaration=True)
+manifest=root/"AndroidManifest.xml"
+tree=ET.parse(manifest)
+app=tree.getroot().find("application")
+app.set(a("icon"),"@mipmap/season_default")
+app.set(a("roundIcon"),"@mipmap/season_default")
+main=next(el for el in app.findall("activity") if el.get(a("name"),"").endswith("MainActivity"))
+for filt in list(main.findall("intent-filter")):
+    if any(x.get(a("name"))=="android.intent.category.LAUNCHER" for x in filt.findall("category")): main.remove(filt)
+for el in list(app.findall("activity-alias")):
+    if el.get(a("name"),"").startswith(".Launcher"): app.remove(el)
+for theme in themes:
+    alias=ET.SubElement(app,"activity-alias",{a("name"):".Launcher"+theme.capitalize(),a("targetActivity"):main.get(a("name")),a("enabled"):"true" if theme=="default" else "false",a("exported"):"true",a("icon"):"@mipmap/season_"+theme,a("roundIcon"):"@mipmap/season_"+theme,a("label"):"@string/app_name"})
+    filt=ET.SubElement(alias,"intent-filter")
+    ET.SubElement(filt,"action",{a("name"):"android.intent.action.MAIN"})
+    ET.SubElement(filt,"category",{a("name"):"android.intent.category.LAUNCHER"})
+tree.write(manifest,encoding="utf-8",xml_declaration=True)
+# Android 12+ displays the installed launcher artwork on its OS-managed starting screen.
+styles=res/"values/styles.xml"
+st=ET.parse(styles)
+launch=next(el for el in st.getroot().findall("style") if el.get("name")=="AppTheme.NoActionBarLaunch")
+for key,val in {"windowSplashScreenBackground":"@color/season_default_bg","windowSplashScreenAnimatedIcon":"@mipmap/season_default"}.items():
+    item=next((el for el in launch.findall("item") if el.get("name")==key),None)
+    if item is None: item=ET.SubElement(launch,"item",{"name":key})
+    item.text=val
+st.write(styles,encoding="utf-8",xml_declaration=True)
+java=root/"java/com/eclockin/app"
+java.mkdir(parents=True,exist_ok=True)
+(java/"MainActivity.java").write_text("""package com.eclockin.app;
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+public class MainActivity extends BridgeActivity {
+    @Override public void onCreate(Bundle state) {
+        registerPlugin(SeasonalIconPlugin.class);
+        super.onCreate(state);
+    }
+}
+""")
+(java/"SeasonalIconPlugin.java").write_text("""package com.eclockin.app;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.pm.PackageManager;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.util.Locale;
+
+@CapacitorPlugin(name="SeasonalIcon")
+public class SeasonalIconPlugin extends Plugin {
+    private static final String[] THEMES={"default","christmas","halloween","dry","rainy"};
+    private ComponentName component(String season) {
+        String name=season.substring(0,1).toUpperCase(Locale.ROOT)+season.substring(1);
+        return new ComponentName(getContext(),getContext().getPackageName()+".Launcher"+name);
+    }
+    @PluginMethod public void setTheme(PluginCall call) {
+        String season=call.getString("theme","default");
+        boolean valid=false;
+        for(String t:THEMES) if(t.equals(season)) valid=true;
+        if(!valid){call.reject("Invalid seasonal icon");return;}
+        Context ctx=getContext();
+        PackageManager pm=ctx.getPackageManager();
+        try {
+            ComponentName wanted=component(season);
+            int state=pm.getComponentEnabledSetting(wanted);
+            if(state!=PackageManager.COMPONENT_ENABLED_STATE_ENABLED && !(state==PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && season.equals("default")))
+                pm.setComponentEnabledSetting(wanted,PackageManager.COMPONENT_ENABLED_STATE_ENABLED,PackageManager.DONT_KILL_APP);
+            for(String t:THEMES) if(!t.equals(season)){
+                ComponentName other=component(t);
+                int otherState=pm.getComponentEnabledSetting(other);
+                if(otherState==PackageManager.COMPONENT_ENABLED_STATE_ENABLED || (otherState==PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && t.equals("default")))
+                    pm.setComponentEnabledSetting(other,PackageManager.COMPONENT_ENABLED_STATE_DISABLED,PackageManager.DONT_KILL_APP);
+            }
+            JSObject result=new JSObject();result.put("theme",season);call.resolve(result);
+        } catch(Exception e){call.reject("Launcher icon could not be updated",e);}
+    }
+}
+""")
+print("Seasonal Android launcher resources and native plugin generated")
