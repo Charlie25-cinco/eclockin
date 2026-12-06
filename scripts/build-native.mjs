@@ -1,0 +1,18 @@
+import { cp, mkdir, readFile, writeFile, readdir, rm } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+await rm('dist',{recursive:true,force:true});
+await mkdir('dist',{recursive:true});
+for(const file of await readdir('.')) if(file.endsWith('.webmanifest')||['icon.svg','service-worker.js'].includes(file)) await cp(file,'dist/'+file);
+await cp('icons','dist/icons',{recursive:true});
+let html=await readFile('index.html','utf8');
+await mkdir('dist/vendor',{recursive:true});
+await writeFile('dist/vendor/input.css','@tailwind base;\n@tailwind components;\n@tailwind utilities;\n');
+execFileSync(process.execPath,['node_modules/tailwindcss/lib/cli.js','-i','dist/vendor/input.css','-o','dist/vendor/tailwind.css','--content','index.html','--minify'],{stdio:'inherit'});
+html=html.replace(/<script src="https:\/\/cdn\.tailwindcss\.com"[^>]*><\/script>/,'<link rel="stylesheet" href="./vendor/tailwind.css">');
+await cp('node_modules/lucide/dist/umd/lucide.min.js','dist/vendor/lucide.js');
+html=html.replace('https://unpkg.com/lucide@latest','./vendor/lucide.js');
+html=html.replace('function setupPWA() {','function setupPWA() { if(window.Capacitor?.isNativePlatform?.()) return;');
+html=html.replace('</head>','<script src="./vendor/ionic/ionic.js" nomodule></script><script type="module" src="./vendor/ionic/ionic.esm.js"></script></head>');
+await cp('node_modules/@ionic/core/dist/ionic','dist/vendor/ionic',{recursive:true});
+await writeFile('dist/index.html',html);
+console.log('Native web assets ready in dist/');
