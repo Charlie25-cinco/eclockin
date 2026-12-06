@@ -38,6 +38,28 @@ notification_drawable.mkdir(exist_ok=True)
     <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M12,2 A10,10 0,1 0,12 22 A10,10 0,1 0,12 2 M12,4 A8,8 0,1 1,12 20 A8,8 0,1 1,12 4"/>
     <path android:fillColor="#FFFFFFFF" android:pathData="M11,6 L13,6 L13,11 L17,14 L15.8,15.6 L11,12 Z"/>
 </vector>""")
+# Original, finite-duration notification sounds. No external audio assets.
+import math
+import struct
+import wave
+raw=res/"raw"
+raw.mkdir(exist_ok=True)
+for name,duration,alarm in [("attendance_standard",0.8,False),("attendance_alarm",6.0,True),("attendance_silent",0.25,False)]:
+    rate=22050
+    samples=bytearray()
+    for i in range(int(rate*duration)):
+        t=i/rate
+        cycle=t%0.6
+        active=cycle<0.38 if alarm else True
+        envelope=min(1.0,cycle/0.025,max(0.0,(0.38-cycle)/0.04)) if alarm else min(1.0,t/0.03,max(0.0,(duration-t)/0.08))
+        frequency=740 if not alarm or int(t/0.6)%2==0 else 880
+        sample=0 if name=="attendance_silent" or not active else int(8000*envelope*math.sin(2*math.pi*frequency*t))
+        samples.extend(struct.pack("<h",sample))
+    with wave.open(str(raw/(name+".wav")),"wb") as tone:
+        tone.setnchannels(1)
+        tone.setsampwidth(2)
+        tone.setframerate(rate)
+        tone.writeframes(samples)
 manifest=root/"AndroidManifest.xml"
 tree=ET.parse(manifest)
 for permission in ["android.permission.POST_NOTIFICATIONS", "android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION"]:
