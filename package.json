@@ -1,6 +1,6 @@
 {
   "name": "eclockin",
-  "version": "1.5.0-beta",
+  "version": "1.6.0-beta",
   "private": true,
   "scripts": {
     "test": "node --test tests/regression.test.cjs",
