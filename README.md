@@ -172,11 +172,29 @@ The header displays v1.6.0 Beta beside the connectivity status. The bell opens c
 - Select enables multiple selection; use Select all or select individual messages, then Delete selected.
 - Delete all dismisses currently displayed messages. Both deletion actions require custom confirmation. Dismissed IDs are stored locally; new reminder IDs can appear later. Attendance and audit records are unaffected.
 
- Optional device alerts require browser permission and an active service worker. Reminders are evaluated while the page is running; background tabs can be throttled or suspended. Closing the app stops local scheduling. Reliable closed-app delivery requires Web Push infrastructure, which is not included. Clicking an existing system notification opens the notification center. No attendance content is included in the system notification body. Notification read, delivery and dismissal markers are local to each workspace.
+### PWA device alerts
+
+Optional device alerts require browser permission and an active service worker. Reminders are evaluated while the page is running; background tabs can be throttled or suspended. Closing the app stops local scheduling. Reliable closed-app delivery requires Web Push infrastructure, which is not included. Clicking an existing system notification opens the notification center. No attendance content is included in the system notification body. Notification read, delivery and dismissal markers are local to each workspace.
+
+### Native Android device alerts
+
+Open the notification center using the bell icon. Turn **Device alerts** on and grant Android notification permission. Turn it off to cancel pending system reminders and clear delivered system notifications without deleting in-app notification history or attendance records.
+
+Native attendance alerts are scheduled locally for the active workspace, up to 14 days ahead, using its saved work schedule. They do not require internet or a backend. Rest days, calendar exceptions and recorded punches are excluded. Schedule changes and recorded punches reconcile pending reminders.
+
+| Reminder stage | Default | Example: Morning In at 8:00 AM |
+| --- | --- | --- |
+| Advance notification | 10 minutes before | 7:50 AM |
+| Exact-time notification | Enabled | 8:00 AM |
+| Follow-up alarm tone | 10 minutes after, if unrecorded | 8:10 AM |
+
+Advance and follow-up intervals can independently be set to Off, 5, 10, 15 or 30 minutes. The exact-time reminder has its own toggle. This applies to Morning In, Lunch Out, Afternoon In and Afternoon Out. Recording a punch cancels its remaining scheduled alerts when synchronization runs. Receiving or hearing a notification does not count as recording attendance.
+
+Reminder mode, sound and vibration preferences are saved locally. The standard sound is an original 0.8-second tone; the alarm tone is an original six-second sound. Silent mode suppresses audible playback, and vibration can be disabled independently. Alarm-tone reminders are Android notifications, not continuously ringing clock alarms or guaranteed exact alarms. Android notification channels, volume, Do Not Disturb, permissions, battery restrictions and force-stop may affect timing and playback. Reopen the app periodically to refresh the scheduling horizon. Backup and completion reminders are evaluated while the app is running. Native behavior still requires physical-device verification.
 
 ## Release notes — 1.6.0 Beta
 
-This beta introduces native Android packaging, seasonal launcher icons, seasonal launch screens and versioned APK artifacts. It retains the seasonal themes and appearance preferences introduced in v1.5.0 Beta. Native behavior requires device testing. It is not a final production release. Its release announcement appears in Notifications rather than About. Full release notes are also accessible from the dedicated What’s New header/menu button. This local-edition update includes responsive dashboard navigation, separate Profile, Settings, Work Schedule and Calendar Exceptions, compact DTR preview controls, About, the offline User Manual and notification management. Phase 4 cloud integration remains deferred. The app version is separate from the service-worker cache version.
+This beta introduces native Android packaging, seasonal launcher icons, seasonal launch screens and versioned APK artifacts. It also adds native local notifications with an in-app on/off switch, configurable three-stage attendance reminders, sound and vibration preferences, native GPS, document saving, printing/PDF, connectivity and storage recovery. It retains the seasonal themes and appearance preferences introduced in v1.5.0 Beta. Native behavior requires device testing. It is not a final production release. Its release announcement appears in Notifications rather than About. Full release notes are also accessible from the dedicated What’s New header/menu button. This local-edition update includes responsive dashboard navigation, separate Profile, Settings, Work Schedule and Calendar Exceptions, compact DTR preview controls, About, the offline User Manual and notification management. Phase 4 cloud integration remains deferred. The app version is separate from the service-worker cache version.
 
 ## Feedback and support
 
@@ -184,7 +202,7 @@ Developer: Charlie Cinco. Send suggestions, feedback and bug reports by email to
 
 ## Automated tests
 
-Run `node --test tests/regression.test.cjs` with Node.js 22. GitHub Actions runs regression checks on pushes and pull requests; the Pages workflow also runs them before deploying. These tests do not replace browser testing of offline behavior, GPS, installation and printing.
+Run `npm test` (or `node --test tests/*.test.cjs`) with Node.js 22. The suite includes native GPS permission and document-save tests in `tests/native-parity.test.cjs`, and reminder timing, cancellation, independent intervals and silent-mode tests in `tests/native-reminders.test.cjs`. GitHub Actions runs regression checks on pushes and pull requests; the Pages workflow also runs them before deploying. These tests do not replace browser testing of offline behavior, GPS, installation and printing.
 
 ## Data storage and privacy
 
@@ -246,7 +264,7 @@ The native build uses Android local notifications, foreground precise location, 
 
 ### Device acceptance tests
 
-Export a separate JSON backup before installing. Enable notifications, test a future punch with the app closed, then test cancellation after recording a punch. Verify GPS pinning, permission denial, inaccurate fixes and inside/outside workplace checks. Save and reopen JSON/CSV/HTML/DOC exports, cancel a save, import a test backup, print to PDF, toggle airplane mode and restart. Check all workspaces, saved themes and attendance records. Use test data for import and destructive operations.
+Export a separate JSON backup before installing. Enable device alerts and grant permission. Set a future punch and verify the advance, exact-time and follow-up alerts with the app closed, leaving the punch unrecorded for the follow-up test. Repeat with a recorded punch to verify cancellation. Test Off/5/10/15/30-minute intervals, exact-time toggle, six-second alarm tone, silent mode, vibration, saved preferences after restart and disabling device alerts with pending reminders. Check rest days and calendar exceptions. Verify GPS pinning, permission denial, inaccurate fixes and inside/outside workplace checks. Save and reopen JSON/CSV/HTML/DOC exports, cancel a save, import a test backup, print to PDF, toggle airplane mode and restart. Check all workspaces, saved themes and attendance records. Use test data for import and destructive operations.
 
 ### APK signing
 
