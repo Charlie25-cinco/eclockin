@@ -239,3 +239,15 @@ Modals reopen at the top of their own scrollable content on all screen sizes. Th
 ### Training types
 
 Profiles support three training types: SHS Work Immersion, College OJT / Internship / Practicum, and Other Practical Training. Select the training type in Profile, enter grade level (Grade 11 or 12) or optional year/training level, program or specialization, partner organization, supervisor and the approved required hours. Labels, progress, completion notifications and accomplishment reports adapt to the saved type. Existing College OJT and Internship profiles and legacy backups use the combined college category (the existing `ojt` key). The former `internship` key is normalized when loading a profile or restoring a backup, and the combined key is stored on the next save. Targets, levels, attendance, schedules and notes remain unchanged. New fields are included in JSON backups. Required hours are configurable, not prescribed by the app. CSC Form No. 48-style output remains a preparation aid; consult the school for required Work Immersion documentation.
+
+## Native Android parity — v1.6.0 Beta
+
+The native build uses Android local notifications, foreground precise location, the system document save picker, Android printing (including Save as PDF), native connectivity and app lifecycle events, and a Preferences recovery snapshot. Web behavior remains browser-based. Imports use the WebView file chooser. GPS is optional and does not prove attendance independently. Scheduled reminders cover the next 14 days, may be delayed by Android power management, and are not guaranteed after force-stop. No backend is required.
+
+### Device acceptance tests
+
+Export a separate JSON backup before installing. Enable notifications, test a future punch with the app closed, then test cancellation after recording a punch. Verify GPS pinning, permission denial, inaccurate fixes and inside/outside workplace checks. Save and reopen JSON/CSV/HTML/DOC exports, cancel a save, import a test backup, print to PDF, toggle airplane mode and restart. Check all workspaces, saved themes and attendance records. Use test data for import and destructive operations.
+
+### APK signing
+
+The workflow optionally re-signs the beta APK with a persistent private keystore when the repository owner configures Actions secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. Never commit the keystore or passwords. Without those secrets the APK remains debug-signed; runner-generated keys can differ. Changing signing keys can require uninstalling the old app, so export backups first. This is a beta build, not a Play Store release.
