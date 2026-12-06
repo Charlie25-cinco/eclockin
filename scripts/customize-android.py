@@ -27,7 +27,25 @@ for theme, (source, color) in themes.items():
     (folder/f"season_{theme}.xml").write_text(f'<adaptive-icon xmlns:android="{ns}"><background android:drawable="@color/season_{theme}_bg"/><foreground android:drawable="@mipmap/season_{theme}_fg"/></adaptive-icon>')
     drawable=res/"drawable-nodpi"
     drawable.mkdir(exist_ok=True)
-    subprocess.run(["rsvg-convert","-w","288","-h","288","-o",str(drawable/f"splash_{theme}.png")],input=foreground.encode(),check=True)
+    # Splash artwork excludes the launcher tile and retains seasonal decoration.
+    splash_inner=re.sub(r'^\s*<rect\b[^>]*width="64"[^>]*height="64"[^>]*/>',"",inner,count=1)
+    if splash_inner==inner: raise ValueError("Expected launcher tile in "+source)
+    splash_svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><g transform="translate(16 16)">'+splash_inner+'</g></svg>'
+    subprocess.run(["rsvg-convert","-w","288","-h","288","-o",str(drawable/f"splash_{theme}.png")],input=splash_svg.encode(),check=True)
+    # Small notification icons use a transparent monochrome clock and seasonal motif.
+    motif={
+        "default":"",
+        "christmas":'<path d="M18 1 14 7h2l-3 4h10l-3-4h2z" fill="white"/>',
+        "halloween":'<path d="M18 2v3" stroke="white" stroke-width="1.5"/><ellipse cx="18" cy="8" rx="5" ry="4" fill="white"/>',
+        "dry":'<circle cx="18" cy="6" r="3" fill="white"/><path d="M18 0v2m0 8v2M12 6h2m8 0h2m-10-4 2 2m4 4 2 2m-8 0 2-2m4-4 2-2" stroke="white" stroke-width="1.2"/>',
+        "rainy":'<path d="M13 7a3 3 0 0 1 3-3 4 4 0 0 1 7 3 2 2 0 0 1-1 4h-8a2 2 0 0 1-1-4z" fill="white"/><path d="m16 13-1 2m5-2-1 2" stroke="white" stroke-width="1.5"/>'
+    }[theme]
+    clock='<circle cx="9" cy="15" r="7" fill="none" stroke="white" stroke-width="2"/><path d="M9 10v5l3 2" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/>'
+    icon_svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'+clock+motif+'</svg>'
+    for density,pixels in {"mdpi":24,"hdpi":36,"xhdpi":48,"xxhdpi":72,"xxxhdpi":96}.items():
+        icon_dir=res/("drawable-"+density)
+        icon_dir.mkdir(exist_ok=True)
+        subprocess.run(["rsvg-convert","-w",str(pixels),"-h",str(pixels),"-o",str(icon_dir/f"ic_stat_season_{theme}.png")],input=icon_svg.encode(),check=True)
 colors=ET.Element("resources")
 for theme,(_,color) in themes.items(): ET.SubElement(colors,"color",{"name":f"season_{theme}_bg"}).text=color
 ET.ElementTree(colors).write(res/"values/season_colors.xml",encoding="utf-8",xml_declaration=True)
@@ -87,11 +105,11 @@ for theme in themes:
     ET.SubElement(filt,"action",{a("name"):"android.intent.action.MAIN"})
     ET.SubElement(filt,"category",{a("name"):"android.intent.category.LAUNCHER"})
 tree.write(manifest,encoding="utf-8",xml_declaration=True)
-# Android 12+ displays the installed launcher artwork on its OS-managed starting screen.
+# Android 12+ uses dedicated transparent seasonal splash artwork.
 styles=res/"values/styles.xml"
 st=ET.parse(styles)
 launch=next(el for el in st.getroot().findall("style") if el.get("name")=="AppTheme.NoActionBarLaunch")
-for key,val in {"windowSplashScreenBackground":"@color/season_default_bg","windowSplashScreenAnimatedIcon":"@mipmap/season_default"}.items():
+for key,val in {"windowSplashScreenBackground":"@color/season_default_bg","windowSplashScreenAnimatedIcon":"@drawable/splash_default","windowSplashScreenIconBackgroundColor":"@color/season_default_bg"}.items():
     item=next((el for el in launch.findall("item") if el.get("name")==key),None)
     if item is None: item=ET.SubElement(launch,"item",{"name":key})
     item.text=val
@@ -100,7 +118,7 @@ for theme in themes:
     if theme=="default": continue
     style=ET.SubElement(st.getroot(),"style",{"name":"AppTheme.Season"+theme.capitalize(),"parent":"AppTheme.NoActionBarLaunch"})
     ET.SubElement(style,"item",{"name":"windowSplashScreenBackground"}).text="@color/season_"+theme+"_bg"
-    ET.SubElement(style,"item",{"name":"windowSplashScreenAnimatedIcon"}).text="@mipmap/season_"+theme
+    ET.SubElement(style,"item",{"name":"windowSplashScreenAnimatedIcon"}).text="@drawable/splash_"+theme
 st.write(styles,encoding="utf-8",xml_declaration=True)
 java=root/"java/com/eclockin/app"
 java.mkdir(parents=True,exist_ok=True)
