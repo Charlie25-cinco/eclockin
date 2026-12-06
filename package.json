@@ -1,0 +1,25 @@
+{
+  "name": "eclockin",
+  "version": "1.5.0-beta",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/regression.test.cjs",
+    "build": "node scripts/build-native.mjs",
+    "android:init": "npm run build && cap add android",
+    "android:sync": "npm run build && cap sync android",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/android": "^8.0.0",
+    "@ionic/core": "^8.0.0",
+    "lucide": "^0.468.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0",
+    "tailwindcss": "^3.4.17"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
