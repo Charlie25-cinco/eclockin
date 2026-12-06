@@ -1,19 +1,20 @@
 /* Loaded inside the native build's shared application script. */
 let nativeNoticePermission='prompt',nativeNoticeQueue=Promise.resolve(),nativeNoticeSignature='',nativeNoticeStarted=false,nativeNoticeError=false;
 const nativeNoticePlugin=()=>window.Capacitor?.isNativePlatform?.()?window.Capacitor.Plugins.LocalNotifications:null;
+const reminderInterval=value=>[0,5,10,15,30].includes(Number(value))?Number(value):10;
 const nativeNoticeSettingsKey='eclockin-native-reminders-v2';
 function readNativeNoticeSettings(){
-    try{const p=JSON.parse(localStorage.getItem(nativeNoticeSettingsKey)||'{}');return {enabled:p.enabled!==false,mode:['notification','alarm','both'].includes(p.mode)?p.mode:'notification',sound:['default','alarm','silent'].includes(p.sound)?p.sound:'default',vibration:p.vibration!==false};}
-    catch(e){return {enabled:true,mode:'notification',sound:'default',vibration:true};}
+    try{const p=JSON.parse(localStorage.getItem(nativeNoticeSettingsKey)||'{}');return {enabled:p.enabled!==false,mode:['notification','alarm','both'].includes(p.mode)?p.mode:'notification',sound:['default','alarm','silent'].includes(p.sound)?p.sound:'default',vibration:p.vibration!==false,before:reminderInterval(p.before??10),after:reminderInterval(p.after??10),exact:p.exact!==false};}
+    catch(e){return {enabled:true,mode:'notification',sound:'default',vibration:true,before:10,after:10,exact:true};}
 }
 let nativeNoticeSettings=readNativeNoticeSettings();
-function nativeNoticeChannel(punch){
+function nativeNoticeChannel(stage){
     const p=nativeNoticeSettings;
-    const sound=p.sound==='silent'?'silent':p.sound==='alarm'||(punch&&p.mode!=='notification')?'alarm':'default';
+    const sound=p.sound==='silent'?'silent':stage==='after'||(stage!=='before'&&(p.sound==='alarm'||(stage==='exact'&&p.mode!=='notification')))?'alarm':'default';
     return 'attendance-v2-'+sound+'-'+(p.vibration?'vibrate':'quiet');
 }
 async function ensureNativeNoticeChannels(plugin){
-    const ids=new Set([nativeNoticeChannel(false),nativeNoticeChannel(true)]);
+    const ids=new Set(['other','before','exact','after'].map(nativeNoticeChannel));
     for(const id of ids){
         const sound=id.includes('-alarm-')?'attendance_alarm.wav':id.includes('-silent-')?'attendance_silent.wav':'attendance_standard.wav';
         await plugin.createChannel({id,name:'eClockIn '+(id.includes('-alarm-')?'alarm tone':id.includes('-silent-')?'silent reminders':'reminders')+(id.endsWith('-vibrate')?' (vibration)':' (no vibration)'),importance:4,visibility:0,sound,vibration:id.endsWith('-vibrate')});
@@ -23,7 +24,7 @@ function renderNativeNoticeSettings(){
     const p=nativeNoticeSettings,enabled=document.getElementById('native-alert-enabled');
     if(!enabled)return;
     enabled.checked=p.enabled&&nativeNoticePermission==='granted';
-    for(const [id,value] of [['native-alert-mode',p.mode],['native-alert-sound',p.sound],['native-alert-vibration',p.vibration]]){
+    for(const [id,value] of [['native-alert-mode',p.mode],['native-alert-sound',p.sound],['native-alert-vibration',p.vibration],['native-alert-before',String(p.before)],['native-alert-after',String(p.after)],['native-alert-exact',p.exact]]){
         const el=document.getElementById(id);if(!el)continue;
         if(el.type==='checkbox')el.checked=value;else el.value=value;
         el.disabled=!enabled.checked;
@@ -31,7 +32,7 @@ function renderNativeNoticeSettings(){
 }
 async function changeNativeNoticeSettings(){
     const enabled=document.getElementById('native-alert-enabled').checked;
-    nativeNoticeSettings={enabled,mode:document.getElementById('native-alert-mode').value,sound:document.getElementById('native-alert-sound').value,vibration:document.getElementById('native-alert-vibration').checked};
+    nativeNoticeSettings={enabled,mode:document.getElementById('native-alert-mode').value,sound:document.getElementById('native-alert-sound').value,vibration:document.getElementById('native-alert-vibration').checked,before:reminderInterval(document.getElementById('native-alert-before').value),after:reminderInterval(document.getElementById('native-alert-after').value),exact:document.getElementById('native-alert-exact').checked};
     localStorage.setItem(nativeNoticeSettingsKey,JSON.stringify(nativeNoticeSettings));
     nativeNoticeSignature='';
     if(enabled&&nativeNoticePermission!=='granted')await enableNativeNotifications();
@@ -48,6 +49,7 @@ function nativeNoticeStatus(){
 }
 function nativeReminderPlan(now=new Date()){
     const out=[],today=getTodayISO();
+    if(!nativeNoticeSettings.enabled)return out;
     const total=Object.values(attendanceLogs).reduce((sum,l)=>sum+calculateDailyStats(l).renderedMinutes,0);
     const target=(Number(internProfile.targetHours)||486)*60;
     if(total>=target)return out;
@@ -61,10 +63,19 @@ function nativeReminderPlan(now=new Date()){
         for(const [key,label] of [['amIn','Morning In'],['amOut','Lunch Out'],['pmIn','Afternoon In'],['pmOut','Afternoon Out']]){
             const due=timeToMinutes(plan[key]);
             const noticeId=date+'-'+key;
-            if(due===null||attendanceLogs[date]?.[key]||noticeState.dismissed.includes(noticeId)||noticeState.sent.includes(noticeId))continue;
-            const at=new Date(day);at.setHours(Math.floor(due/60),due%60,0,0);
-            if(at.getTime()<=now.getTime()+1000)continue;
-            out.push({id:nativeNoticeId(ACTIVE_PROFILE_ID+'-'+noticeId+'-'+nativeNoticeChannel(true)),title:'eClockIn — '+label+' reminder',body:'Open eClockIn to review your reminder.',schedule:{at,allowWhileIdle:true},channelId:nativeNoticeChannel(true),smallIcon:'ic_stat_eclockin',extra:{managed:true,profile:ACTIVE_PROFILE_ID,noticeId,destination:'punch'}});
+            if(due===null||attendanceLogs[date]?.[key]||noticeState.dismissed.includes(noticeId))continue;
+            const dueAt=new Date(day);dueAt.setHours(Math.floor(due/60),due%60,0,0);
+            const p=nativeNoticeSettings,stages=[];
+            if(p.before)stages.push(['before',-p.before]);
+            if(p.exact)stages.push(['exact',0]);
+            if(p.after)stages.push(['after',p.after]);
+            for(const [stage,delta] of stages){
+                const stageId=noticeId+'-'+stage,at=new Date(dueAt.getTime()+delta*60000);
+                if(at.getTime()<=now.getTime()+1000||noticeState.sent.includes(stageId))continue;
+                const channelId=nativeNoticeChannel(stage);
+                const body=stage==='before'?'Your scheduled '+label+' is in '+p.before+' minutes.':stage==='after'?'Your '+label+' is still unrecorded. Open eClockIn to review.':'It is time for your scheduled '+label+'.';
+                out.push({id:nativeNoticeId(ACTIVE_PROFILE_ID+'-'+stageId+'-'+channelId),title:'eClockIn — '+label+' '+(stage==='after'?'follow-up':'reminder'),body,schedule:{at,allowWhileIdle:true},channelId,smallIcon:'ic_stat_eclockin',extra:{managed:true,profile:ACTIVE_PROFILE_ID,noticeId,stageId,destination:'punch'}});
+            }
         }
     }
     return out;
@@ -99,7 +110,7 @@ async function sendNativeNotice(n){
     sendingNotices.add(n.id);
     try{
         await ensureNativeNoticeChannels(plugin);if(!nativeNoticeSettings.enabled)return;
-        await plugin.schedule({notifications:[{id:nativeNoticeId(ACTIVE_PROFILE_ID+'-'+n.id),title:'eClockIn — '+n.title,body:'Open eClockIn to review your reminder.',channelId:'attendance',smallIcon:'ic_stat_eclockin',extra:{profile:ACTIVE_PROFILE_ID,noticeId:n.id,destination:n.destination}}]});
+        await plugin.schedule({notifications:[{id:nativeNoticeId(ACTIVE_PROFILE_ID+'-'+n.id),title:'eClockIn — '+n.title,body:'Open eClockIn to review your reminder.',channelId:nativeNoticeChannel('other'),smallIcon:'ic_stat_eclockin',extra:{profile:ACTIVE_PROFILE_ID,noticeId:n.id,destination:n.destination}}]});
         noticeState.sent=[...noticeState.sent,n.id].slice(-500);saveNoticeState();
     }catch(e){console.warn('Native notification failed',e);}finally{sendingNotices.delete(n.id);}
 }
@@ -119,7 +130,7 @@ async function initNativeNotifications(){
         await ensureNativeNoticeChannels(plugin);
         await plugin.addListener('localNotificationReceived',event=>{
             const extra=event.extra||{};
-            if(extra.profile===ACTIVE_PROFILE_ID&&typeof extra.noticeId==='string'){noticeState.sent=[...new Set([...noticeState.sent,extra.noticeId])].slice(-500);saveNoticeState();}
+            if(extra.profile===ACTIVE_PROFILE_ID&&typeof extra.noticeId==='string'){noticeState.sent=[...new Set([...noticeState.sent,extra.stageId||extra.noticeId])].slice(-500);saveNoticeState();}
         });
         await plugin.addListener('localNotificationActionPerformed',event=>{
             const extra=event.notification.extra||{};
