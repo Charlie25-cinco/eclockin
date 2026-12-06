@@ -14,5 +14,19 @@ html=html.replace('https://unpkg.com/lucide@latest','./vendor/lucide.js');
 html=html.replace('function setupPWA() {','function setupPWA() { if(window.Capacitor?.isNativePlatform?.()) return;');
 html=html.replace('</head>','<script src="./vendor/ionic/ionic.js" nomodule></script><script type="module" src="./vendor/ionic/ionic.esm.js"></script></head>');
 await cp('node_modules/@ionic/core/dist/ionic','dist/vendor/ionic',{recursive:true});
+// Only the committed theme controls the native launcher icon, never the preview.
+html=html.replace("const next=resolveStartupSeason(seasonMode);","const next=resolveStartupSeason(seasonMode); syncNativeSeasonIcon(next);");
+html=html.replace("function refreshSeasonTheme(){",`let nativeIconApplied='',nativeIconQueue=Promise.resolve();
+        function syncNativeSeasonIcon(theme){
+            if(!window.Capacitor?.isNativePlatform?.())return;
+            nativeIconQueue=nativeIconQueue.then(async()=>{
+                if(nativeIconApplied===theme)return;
+                const plugin=window.Capacitor.Plugins.SeasonalIcon;
+                if(!plugin)return;
+                await plugin.setTheme({theme});
+                nativeIconApplied=theme;
+            }).catch(error=>console.warn('Native launcher icon update failed',error));
+        }
+        function refreshSeasonTheme(){`);
 await writeFile('dist/index.html',html);
 console.log('Native web assets ready in dist/');
