@@ -178,7 +178,7 @@ Optional device alerts require browser permission and an active service worker. 
 
 ### Native Android device alerts
 
-Open the notification center using the bell icon. Turn **Device alerts** on and grant Android notification permission. Turn it off to cancel pending system reminders and clear delivered system notifications without deleting in-app notification history or attendance records.
+Open **Settings → Notifications & alarms**, then turn **Device alerts** on and grant Android notification permission. All reminder timing, sound and vibration preferences are configured in this collapsible section and apply immediately. The bell opens the notification center for reading, selecting and deleting messages, without configuration controls. Turn it off to cancel pending system reminders and clear delivered system notifications without deleting in-app notification history or attendance records.
 
 Native attendance alerts are scheduled locally for the active workspace, up to 14 days ahead, using its saved work schedule. They do not require internet or a backend. Rest days, calendar exceptions and recorded punches are excluded. Schedule changes and recorded punches reconcile pending reminders.
 
