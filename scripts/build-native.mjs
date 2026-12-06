@@ -41,5 +41,19 @@ injectNative('for(const n of currentNotices)sendDeviceNotice(n);','for(const n o
 injectNative("textContent=typeof Notification==='undefined'?", "textContent=nativeNoticePlugin()?nativeNoticeStatus():typeof Notification==='undefined'?");
 injectNative('function saveState() {','function saveState() { if(nativeNoticeStarted)queueMicrotask(syncNativeReminders);');
 injectNative('function saveProductivity() {','function saveProductivity() { if(nativeNoticeStarted)queueMicrotask(syncNativeReminders);');
+const parity=await readFile('scripts/native-parity.js','utf8');
+injectNative('let sendingNotices=new Set();',parity+'\nlet sendingNotices=new Set();');
+html=html.replaceAll("!('geolocation' in navigator)","!nativeLocationAvailable()");
+html=html.replaceAll('navigator.geolocation.getCurrentPosition(', 'nativeGetPosition(');
+injectNative('if (dist <= maxRadius) {','if (pos.coords.accuracy > maxRadius) { reject("GPS accuracy is insufficient. Try again with precise location."); return; } if (dist <= maxRadius) {');
+injectNative('const docHTML = getStandaloneDTRDocumentHTML();\n            const printWin','const docHTML = getStandaloneDTRDocumentHTML();\n            if(window.Capacitor?.isNativePlatform?.())return nativePrint(docHTML,document.getElementById("dtr-paper-select").value);\n            const printWin');
+injectNative('if (navigator.onLine) {','if (nativeConnected ?? navigator.onLine) {');
+// Replace each generated anchor download with the native document picker, preserving original file bytes and names.
+html=html.replace(/(const url\s*=\s*URL\.createObjectURL\(([^\n]+?)\);)([\s\S]*?)(\b(?:a|link)\.download\s*=\s*([^;]+);)([\s\S]*?)(\b(?:a|link)\.click\(\);)/g,(all,decl,blob,mid,assignment,name,tail,click)=>{
+    return decl+mid+assignment+tail+'if(window.Capacitor?.isNativePlatform?.()){URL.revokeObjectURL(url);return nativeExport('+blob+','+name+');}'+click;
+});
+injectNative('function initApp() {','async function initApp() { await restoreNativeSnapshot();');
+injectNative('initNotifications();','initNotifications();initNativeParity();');
+injectNative('recordAuditChanges();','recordAuditChanges();persistNativeSnapshot();');
 await writeFile('dist/index.html',html);
 console.log('Native web assets ready in dist/');
