@@ -108,14 +108,18 @@ test('scheduled auto-fill preserves existing punches and fills missing times',()
  const half=context.scheduledFillCandidate({}, {amIn:'08:00',amOut:'12:00',pmIn:'',pmOut:''});assert.equal(half.pmIn,undefined);
 });
 
-test('Step 3 exposes direct auto-fill and review actions',()=>{
- const section=html.slice(html.indexOf('<section id="dashboard-step-3"'),html.indexOf('<!-- Mobile Card View (Phones < 768px) -->'));
- assert.ok(section.includes('id="logbook-auto-fill"'));
- assert.ok(section.includes('onclick="openAutoFillLog()"'));
- assert.ok(section.includes('onclick="openEntryModal()"'));
- assert.ok(section.includes('onclick="openBatchFillModal()"'));
- const start=html.indexOf('        function openAutoFillLog('),end=html.indexOf('\n        }',start);
- const calls=[];const c=vm.createContext({openEntryModal:()=>calls.push('open'),fillStandardShift:()=>calls.push('fill')});
- vm.runInContext(html.slice(start,end+10),c);c.openAutoFillLog();
- assert.deepEqual(calls,['open','fill']);
+test('Step 3 lists saved records without duplicating Step 2 actions',()=>{
+ const section=html.slice(html.indexOf('<section id="dashboard-step-3"'),html.indexOf('</section>',html.indexOf('<section id="dashboard-step-3"')));
+ for(const action of ['openEntryModal()','openAutoFillLog()','openBatchFillModal()'])assert.ok(!section.includes('onclick="'+action+'"'));
+ assert.ok(section.includes('id="logbook-mobile-cards"'));assert.ok(section.includes('id="logbook-tbody"'));
+ assert.ok(section.includes('id="logbook-show-all"'));
+ const start=html.indexOf('        function collectLogbookRecords('),end=html.indexOf('\n        }',html.indexOf('        function renderLogTable()',start));
+ const els={'logbook-tbody':{},'logbook-mobile-cards':{},'month-filter':{value:''},'logbook-record-count':{}};
+ const records={'2026-11-30':{amIn:'08:00',tasks:'November'},'2026-12-14':{date:'2026-12-14',amIn:'07:20',tasks:'December'}};
+ const c=vm.createContext({attendanceLogs:records,document:{getElementById:id=>els[id]},validImportDate:v=>/^\d{4}-\d{2}-\d{2}$/.test(v),calculateDailyStats:()=>({renderedMinutes:480}),formatHoursClean:v=>String(v),format12Hour:v=>v,escapeHTML:v=>v||'',renderAllIcons:()=>{},updateStats:()=>{}});
+ vm.runInContext(html.slice(start,end+10),c);c.renderLogTable();
+ for(const id of ['logbook-tbody','logbook-mobile-cards']){assert.ok(els[id].innerHTML.includes("openEntryModal('2026-11-30')"));assert.ok(els[id].innerHTML.includes("openEntryModal('2026-12-14')"));assert.ok(els[id].innerHTML.includes('07:20'));}
+ assert.match(els['logbook-record-count'].textContent,/2 of 2/);
+ els['month-filter'].value='2026-12';c.renderLogTable();assert.ok(!els['logbook-tbody'].innerHTML.includes("openEntryModal('2026-11-30')"));
+ c.showAllLogbookRecords();assert.ok(els['logbook-tbody'].innerHTML.includes("openEntryModal('2026-11-30')"));
 });

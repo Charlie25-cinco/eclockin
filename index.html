@@ -933,13 +933,6 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
                 </div>
             </div>
 
-            <!-- Logbook actions: available on every screen size -->
-            <div id="logbook-quick-actions" class="px-4 sm:px-6 py-3 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2 no-print">
-                <button type="button" onclick="openEntryModal()" class="min-h-[44px] inline-flex items-center justify-center gap-2 bg-[#0B1F3A] hover:bg-[#16335B] text-white text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer"><i data-lucide="calendar-plus" class="w-4 h-4"></i><span>Add / Edit Date</span></button>
-                <button type="button" id="logbook-auto-fill" onclick="openAutoFillLog()" class="min-h-[44px] inline-flex items-center justify-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer"><i data-lucide="sparkles" class="w-4 h-4"></i><span>Auto-fill</span></button>
-                <button type="button" onclick="openBatchFillModal()" class="min-h-[44px] inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer"><i data-lucide="fast-forward" class="w-4 h-4"></i><span>Quick Fill Past Days</span></button>
-            </div>
-
             <div class="px-4 sm:px-6 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                 <p id="logbook-record-count" class="text-xs font-semibold text-slate-600" role="status">Loading saved records…</p>
                 <button type="button" id="logbook-show-all" onclick="showAllLogbookRecords()" class="min-h-[40px] px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold cursor-pointer">Show all months</button>
@@ -3463,11 +3456,6 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             showModalAtTop(document.getElementById('entry-modal'));
             updateNoteEditor(document.getElementById('entry-tasks'));
             renderAllIcons();
-        }
-
-        function openAutoFillLog(){
-            openEntryModal();
-            fillStandardShift();
         }
 
         function loadDateIntoEntryForm(dateStr) {
