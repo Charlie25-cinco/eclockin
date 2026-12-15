@@ -123,3 +123,5 @@ test('Step 3 lists saved records without duplicating Step 2 actions',()=>{
  els['month-filter'].value='2026-12';c.renderLogTable();assert.ok(!els['logbook-tbody'].innerHTML.includes("openEntryModal('2026-11-30')"));
  c.showAllLogbookRecords();assert.ok(els['logbook-tbody'].innerHTML.includes("openEntryModal('2026-11-30')"));
 });
+
+test('desktop logbook has explicit visible table and current month default',()=>{assert.ok(html.includes('id="logbook-desktop-table"'));assert.ok(html.includes('#app-dashboard>#dashboard-step-3{display:block!important'));assert.ok(html.includes('#logbook-desktop-table{display:block!important'));assert.ok(html.includes('if (monthFilterEl) monthFilterEl.value = currentYM;'));assert.ok(html.includes("value=lastChangedDate.slice(0,7)"));assert.ok(html.includes('id="desktop-logbook-jump"'));});

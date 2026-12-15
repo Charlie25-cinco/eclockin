@@ -522,7 +522,10 @@ button.notice-action{display:block;width:100%;text-align:left;min-height:44px;cu
 @media(hover:hover){.notice-action:hover{border-color:#2563eb;background:#eff6ff}}
 html[data-theme=dark] .notice-description{color:#cbd5e1}html[data-theme=dark] .notice-destination{color:#facc15}
 @media(hover:hover){html[data-theme=dark] .notice-action:hover{background:#334155;border-color:#93c5fd}}
-@media(min-width:1024px){.dashboard-step{scroll-margin-top:calc(var(--app-header-height,88px) + 12px)}}
+@media(min-width:1024px){.dashboard-step{scroll-margin-top:calc(var(--app-header-height,88px) + 12px)}#app-dashboard>#dashboard-step-3{display:block!important;visibility:visible;min-width:0;width:100%}#desktop-logbook-jump{display:inline-flex!important}}
+@media screen and (min-width:768px){#logbook-desktop-table{display:block!important;overflow-x:auto}#logbook-mobile-cards{display:none!important}}
+@media screen and (max-width:767px){#logbook-desktop-table{display:none!important}#logbook-mobile-cards{display:block!important}}
+#logbook-desktop-table table{min-width:840px}
 .notice-manage{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.notice-manage[hidden]{display:none!important}.notice-manage button{flex:1;min-height:44px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;font-weight:700;color:#334155;background:#fff;cursor:pointer}.notice-manage button.notice-danger{color:#b91c1c;background:#fef2f2;border-color:#fecaca}.notice-manage button:disabled{opacity:.5;cursor:default}.notice-selecting{padding-left:48px!important}.notice-check{position:absolute;left:14px;top:16px;width:20px;height:20px;display:grid;place-items:center;border:1px solid #64748b;border-radius:5px;font-weight:800}.notice-selecting[aria-pressed=true]{border-color:#2563eb}.notice-selecting[aria-pressed=true] .notice-check{background:#2563eb;color:white;border-color:#2563eb}html[data-theme=dark] .notice-manage button{background:#1e293b;color:#e2e8f0;border-color:#64748b}html[data-theme=dark] .notice-manage button.notice-danger{background:#47232e;color:#fda4af;border-color:#915164}
 .app-title-line{flex-wrap:wrap;gap:4px 7px}.app-version-label{font-size:10px;font-weight:600;line-height:1.3;color:#cbd5e1;white-space:nowrap;flex-shrink:0}#offline-badge{white-space:nowrap;flex-shrink:0}@media(max-width:380px){.app-title-line{gap:3px 5px}.app-version-label{font-size:9px}}
 @media screen{
@@ -898,6 +901,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
                         <i data-lucide="fast-forward" class="w-4 h-4 text-slate-600"></i>
                         <span>Quick Fill Past Days</span>
                     </button>
+                    <button id="desktop-logbook-jump" type="button" onclick="switchDashboardStep(3)" class="hidden sm:col-span-2 min-h-[40px] items-center justify-center gap-2 border border-slate-300 rounded-xl text-xs font-bold cursor-pointer"><i data-lucide="book-open" class="w-4 h-4"></i>View Logbook</button>
                 </div>
             </section>
         </div>
@@ -943,7 +947,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             </div>
 
             <!-- Tablet & Desktop Table View (>= 768px) -->
-            <div class="hidden md:block overflow-x-auto">
+            <div id="logbook-desktop-table" class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-slate-50 text-slate-600 text-xs border-b border-slate-200">
@@ -1809,7 +1813,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             if(![1,2,3].includes(step))return;
             document.getElementById('app-dashboard').dataset.activeStep=String(step);
             document.querySelectorAll('[data-step]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.step)===step)));
-            if(scroll&&matchMedia('(max-width:1023px)').matches)window.scrollTo({top:0,behavior:'auto'});
+            if(scroll){if(matchMedia('(max-width:1023px)').matches)window.scrollTo({top:0,behavior:'auto'});else if(step===3)requestAnimationFrame(()=>document.getElementById('dashboard-step-3').scrollIntoView({block:'start',behavior:'auto'}));}
             if(step===1)updateNoteEditor(document.getElementById('quick-today-task'));
             if(step===3)renderLogTable();
         }
@@ -2052,7 +2056,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
                 const monthFilterEl = document.getElementById('month-filter');
                 const dtrPickerEl = document.getElementById('dtr-month-picker');
                 const batchEndEl = document.getElementById('batch-end');
-                if (monthFilterEl) monthFilterEl.value = '';
+                if (monthFilterEl) monthFilterEl.value = currentYM;
                 if (dtrPickerEl) dtrPickerEl.value = currentYM;
                 if (batchEndEl) batchEndEl.value = today;
 
@@ -3531,8 +3535,8 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             if (validationError) { showToast(validationError, 'error'); return; }
             attendanceLogs[dateVal] = candidate;
             if(!saveState()){if(existing.date)attendanceLogs[dateVal]=existing;else delete attendanceLogs[dateVal];return;}
-            document.getElementById('month-filter').value = '';
-            switchDashboardStep(3,false);
+            document.getElementById('month-filter').value = dateVal.slice(0,7);
+            switchDashboardStep(3);
             refreshUI();
             showToast(`Saved log for ${dateVal}`, 'success');
 
@@ -3570,7 +3574,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             }
             if(overwrite&&!protectBeforeChange('Before batch overwrite'))return;
             const previous={...attendanceLogs};
-            let addedCount=0,updatedCount=0,skippedCount=0,conflictCount=0;
+            let addedCount=0,updatedCount=0,skippedCount=0,conflictCount=0,lastChangedDate='';
             for(let cur=new Date(startStr+'T00:00:00Z'),end=new Date(endStr+'T00:00:00Z');cur<=end;cur.setUTCDate(cur.getUTCDate()+1)){
                 const iso=cur.toISOString().slice(0,10),plan=scheduleForDate(iso,true);
                 if(!planMinutes(plan)||productivity.exceptions[iso]){skippedCount++;continue;}
@@ -3578,11 +3582,11 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
                 const candidate=scheduledFillCandidate(base,plan,overwrite);
                 if(!candidate){if(punchKeys.some(k=>plan[k]&&(!base[k]||(overwrite&&base[k]!==plan[k]))))conflictCount++;else skippedCount++;continue;}
                 attendanceLogs[iso]={...candidate,date:iso,gpsVerified:false};
-                if(existing)updatedCount++;else addedCount++;
+                lastChangedDate=iso;if(existing)updatedCount++;else addedCount++;
             }
-            if(!addedCount&&!updatedCount){closeBatchModal();document.getElementById('month-filter').value='';switchDashboardStep(3);showToast('No new logs changed. Showing saved records. '+skippedCount+' skipped, '+conflictCount+' conflicts.','info');return;}
+            if(!addedCount&&!updatedCount){closeBatchModal();document.getElementById('month-filter').value=endStr.slice(0,7);switchDashboardStep(3);showToast('No new logs changed. Showing saved records. '+skippedCount+' skipped, '+conflictCount+' conflicts.','info');return;}
             if(!saveState()){for(const key of Object.keys(attendanceLogs))delete attendanceLogs[key];Object.assign(attendanceLogs,previous);return;}
-            document.getElementById('month-filter').value='';
+            document.getElementById('month-filter').value=lastChangedDate.slice(0,7);
             closeBatchModal();switchDashboardStep(3);refreshUI();
             showToast('Added '+addedCount+', updated '+updatedCount+', skipped '+skippedCount+', conflicts '+conflictCount+'. Review actual attendance.','success');
         }
