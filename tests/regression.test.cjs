@@ -107,3 +107,15 @@ test('scheduled auto-fill preserves existing punches and fills missing times',()
  assert.equal(context.scheduledFillCandidate(existing,plan,true).amIn,'08:00');
  const half=context.scheduledFillCandidate({}, {amIn:'08:00',amOut:'12:00',pmIn:'',pmOut:''});assert.equal(half.pmIn,undefined);
 });
+
+test('Step 3 exposes direct auto-fill and review actions',()=>{
+ const section=html.slice(html.indexOf('<section id="dashboard-step-3"'),html.indexOf('<!-- Mobile Card View (Phones < 768px) -->'));
+ assert.ok(section.includes('id="logbook-auto-fill"'));
+ assert.ok(section.includes('onclick="openAutoFillLog()"'));
+ assert.ok(section.includes('onclick="openEntryModal()"'));
+ assert.ok(section.includes('onclick="openBatchFillModal()"'));
+ const start=html.indexOf('        function openAutoFillLog('),end=html.indexOf('\n        }',start);
+ const calls=[];const c=vm.createContext({openEntryModal:()=>calls.push('open'),fillStandardShift:()=>calls.push('fill')});
+ vm.runInContext(html.slice(start,end+10),c);c.openAutoFillLog();
+ assert.deepEqual(calls,['open','fill']);
+});
