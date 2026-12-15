@@ -91,3 +91,19 @@ test('calendar exception clears note only after successful save',()=>{const star
 test('calendar exceptions show most recently saved first regardless of date',()=>{const start=html.indexOf('        function newestExceptionEntries('),end=html.indexOf('        function renderProductivity()',start);const fields={'p2-date':{value:'2026-01-01'},'p2-kind':{value:'Holiday'},'p2-note':{value:'New'}};const c=vm.createContext({document:{getElementById:id=>fields[id]},validImportDate:()=>true,productivity:{exceptions:{'2026-12-25':{kind:'Holiday',note:'Old'},'2026-06-01':{kind:'Absence',note:'Second'}}},saveProductivity:()=>true,logAppEvent:()=>{},syncClearTextFields:()=>{},refreshUI:()=>{},showToast:()=>{}});vm.runInContext(html.slice(start,end),c);c.saveCalendarException();assert.deepEqual(Array.from(c.newestExceptionEntries(c.productivity.exceptions),x=>x[0]),['2026-01-01','2026-06-01','2026-12-25']);fields['p2-date'].value='2026-12-25';c.saveCalendarException();assert.deepEqual(Array.from(c.newestExceptionEntries(JSON.parse(JSON.stringify(c.productivity.exceptions))),x=>x[0]),['2026-12-25','2026-01-01','2026-06-01']);assert.equal(Object.keys(c.productivity.exceptions).length,3);});
 
 test('native launch manifests retain identity and updated title',()=>{for(const suffix of ['', '-christmas','-halloween','-dry','-rainy']){const m=JSON.parse(fs.readFileSync('manifest'+suffix+'.webmanifest','utf8'));assert.equal(m.name,'eClockIn — Work Immersion, OJT & Internship Timekeeping');for(const k of ['id','start_url','scope'])assert.equal(m[k],'./');assert.ok(m.background_color);}assert.ok(fs.readFileSync('service-worker.js','utf8').includes("fetch(request,{cache:'no-cache'})"));});
+
+test('scheduled auto-fill preserves existing punches and fills missing times',()=>{
+ const start=html.indexOf('        function scheduledFillCandidate('),end=html.indexOf('        function fillStandardShift(',start);
+ context.punchKeys=['amIn','amOut','pmIn','pmOut'];
+ vm.runInContext(html.slice(start,end),context);
+ const plan={amIn:'08:00',amOut:'12:00',pmIn:'13:00',pmOut:'17:00'};
+ const existing={amIn:'08:15',tasks:'Actual work'};
+ const result=context.scheduledFillCandidate(existing,plan);
+ assert.equal(result.amIn,'08:15');assert.equal(result.amOut,'12:00');assert.equal(result.pmIn,'13:00');assert.equal(result.pmOut,'17:00');assert.equal(result.tasks,'Actual work');
+ assert.equal(existing.amOut,undefined);
+ assert.equal(context.scheduledFillCandidate(result,plan),null);
+ assert.equal(context.scheduledFillCandidate({},null),null);
+ assert.equal(context.scheduledFillCandidate({amIn:'12:30'},plan),null);
+ assert.equal(context.scheduledFillCandidate(existing,plan,true).amIn,'08:00');
+ const half=context.scheduledFillCandidate({}, {amIn:'08:00',amOut:'12:00',pmIn:'',pmOut:''});assert.equal(half.pmIn,undefined);
+});

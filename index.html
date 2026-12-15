@@ -1215,7 +1215,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
                     </div>
                     <button type="button" onclick="fillStandardShift()" class="min-h-[46px] inline-flex items-center justify-center space-x-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold px-4 py-2.5 rounded-xl transition cursor-pointer shrink-0">
                         <i data-lucide="sparkles" class="w-4 h-4"></i>
-                        <span>Auto-fill 8AM–5PM</span>
+                        <span>Auto-fill scheduled times</span>
                     </button>
                 </div>
 
@@ -1272,8 +1272,8 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
         <div class="modal-animate-in bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
             <div class="px-6 py-4 bg-[#0B1F3A] text-white flex items-center justify-between">
                 <div>
-                    <h3 class="text-base font-extrabold">Quick Fill Past Weekdays</h3>
-                    <p class="text-xs text-slate-300">Populate regular 8:00 AM – 5:00 PM Mon–Fri shifts</p>
+                    <h3 class="text-base font-extrabold">Quick Fill Scheduled Days</h3>
+                    <p class="text-xs text-slate-300">Fill missing punches using your saved work schedule</p>
                 </div>
                 <button onclick="closeBatchModal()" class="p-2 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white cursor-pointer">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -1283,7 +1283,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="batch-start" class="block text-xs font-bold text-slate-700 mb-1">Start Date</label>
-                        <input type="date" id="batch-start" value="2026-11-19" required class="w-full min-h-[44px] border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-mono-tabular font-bold">
+                        <input type="date" id="batch-start" required class="w-full min-h-[44px] border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-mono-tabular font-bold">
                     </div>
                     <div>
                         <label for="batch-end" class="block text-xs font-bold text-slate-700 mb-1">End Date</label>
@@ -1292,11 +1292,11 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
                 </div>
                 <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700 cursor-pointer">
                     <input type="checkbox" id="batch-overwrite" class="w-4 h-4 rounded border-slate-300">
-                    <span>Overwrite existing days in this range</span>
+                    <span>Overwrite scheduled time punches (preserve notes)</span>
                 </label>
                 <div class="pt-3 border-t border-slate-200 flex justify-end gap-2.5">
                     <button type="button" onclick="closeBatchModal()" class="min-h-[42px] px-4 py-2 rounded-xl border-2 border-slate-300 text-xs font-bold text-slate-700 cursor-pointer">Cancel</button>
-                    <button type="submit" class="min-h-[42px] px-5 py-2 rounded-xl bg-[#0B1F3A] text-white text-xs font-extrabold cursor-pointer">Fill Weekdays</button>
+                    <button type="submit" class="min-h-[42px] px-5 py-2 rounded-xl bg-[#0B1F3A] text-white text-xs font-extrabold cursor-pointer">Fill Scheduled Days</button>
                 </div>
             </form>
         </div>
@@ -3458,11 +3458,34 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             document.getElementById('entry-modal').classList.add('hidden');
         }
 
+        // Fill only missing scheduled punches unless overwrite is explicitly requested.
+        function scheduledFillCandidate(existing,plan,overwrite=false){
+            if(!planMinutes(plan))return null;
+            const candidate={...existing};
+            let changed=0;
+            for(const key of punchKeys){
+                if(!plan[key]||(!overwrite&&candidate[key]))continue;
+                if(candidate[key]!==plan[key]){candidate[key]=plan[key];changed++;}
+            }
+            if(!changed)return null;
+            if(validateAttendanceTimes(candidate))return null;
+            return candidate;
+        }
         function fillStandardShift(){
-            const date=document.getElementById('entry-date').value,blocked=attendanceBlockReason(date);
+            const date=document.getElementById('entry-date').value;
+            if(!validImportDate(date)){showToast('Select a valid date first.','info');return;}
+            const blocked=attendanceBlockReason(date);
             if(blocked){showToast(blocked,'info');return;}
-            const plan=scheduleForDate(date,true);
-            for(const [key,id] of Object.entries({amIn:'entry-am-in',amOut:'entry-am-out',pmIn:'entry-pm-in',pmOut:'entry-pm-out'}))document.getElementById(id).value=plan[key]||'';
+            const fields={amIn:'entry-am-in',amOut:'entry-am-out',pmIn:'entry-pm-in',pmOut:'entry-pm-out'};
+            const existing=Object.fromEntries(Object.entries(fields).map(([key,id])=>[key,document.getElementById(id).value]));
+            const plan=scheduleForDate(date,true),candidate=scheduledFillCandidate(existing,plan);
+            if(!candidate){showToast('No missing scheduled punches can be filled. Check existing times.','info');return;}
+            closeClockPicker();
+            for(const [key,id] of Object.entries(fields)){
+                const input=document.getElementById(id);
+                if(input.value!==(candidate[key]||'')){input.value=candidate[key]||'';input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));}
+            }
+            showToast('Scheduled times filled. Review before saving.','success');
         }
 
         function saveLogEntry(e, advanceNextDay = false) {
@@ -3512,7 +3535,9 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
         // MODAL 3 & 4: QUICK FILL & DELETE
         // =====================================================================
         function openBatchFillModal() {
-            document.getElementById('batch-end').value = getTodayISO();
+            const today=getTodayISO();
+            const start=document.getElementById('batch-start'),end=document.getElementById('batch-end');
+            start.max=today;end.max=today;if(!start.value||start.value>today)start.value=today.slice(0,7)+'-01';end.value=today;
             showModalAtTop(document.getElementById('batch-modal'));
         }
 
@@ -3522,46 +3547,28 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
 
         function runBatchFill(e) {
             e.preventDefault();
-            const startStr = document.getElementById('batch-start').value;
-            const endStr = document.getElementById('batch-end').value;
-            const overwrite = document.getElementById('batch-overwrite').checked;
-
-            if (!startStr || !endStr || startStr > endStr) {
-                showToast('Please select a valid Start Date and End Date.', 'error');
-                return;
+            const startStr=document.getElementById('batch-start').value,endStr=document.getElementById('batch-end').value;
+            const overwrite=document.getElementById('batch-overwrite').checked;
+            if(!validImportDate(startStr)||!validImportDate(endStr)||startStr>endStr||endStr>getTodayISO()){
+                showToast('Select a valid date range ending today or earlier.','error');return;
             }
-
-            if (overwrite && !protectBeforeChange('Before batch overwrite')) return;
-            let cur = new Date(startStr + 'T00:00:00');
-            const end = new Date(endStr + 'T00:00:00');
-            let addedCount = 0;
-
-            while (cur <= end) {
-                const dayOfWeek = cur.getDay();
-                if (true) {
-                    const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
-                    const plan = scheduleForDate(iso,true);
-                    if (planMinutes(plan) && !productivity.exceptions[iso] && (overwrite || !attendanceLogs[iso])) {
-                        attendanceLogs[iso] = {
-                            date: iso,
-                            amIn: plan.amIn,
-                            amOut: plan.amOut,
-                            pmIn: plan.pmIn,
-                            pmOut: plan.pmOut,
-                            tasks: (attendanceLogs[iso] && attendanceLogs[iso].tasks) || 'Performed assigned office duties and clerical support.',
-                            gpsVerified: false
-                        };
-                        addedCount++;
-                    }
-                }
-                cur.setDate(cur.getDate() + 1);
+            if(overwrite&&!protectBeforeChange('Before batch overwrite'))return;
+            const previous={...attendanceLogs};
+            let addedCount=0,updatedCount=0,skippedCount=0,conflictCount=0;
+            for(let cur=new Date(startStr+'T00:00:00Z'),end=new Date(endStr+'T00:00:00Z');cur<=end;cur.setUTCDate(cur.getUTCDate()+1)){
+                const iso=cur.toISOString().slice(0,10),plan=scheduleForDate(iso,true);
+                if(!planMinutes(plan)||productivity.exceptions[iso]){skippedCount++;continue;}
+                const existing=attendanceLogs[iso],base=existing||{date:iso,amIn:'',amOut:'',pmIn:'',pmOut:'',tasks:'',gpsVerified:false};
+                const candidate=scheduledFillCandidate(base,plan,overwrite);
+                if(!candidate){if(punchKeys.some(k=>plan[k]&&(!base[k]||(overwrite&&base[k]!==plan[k]))))conflictCount++;else skippedCount++;continue;}
+                attendanceLogs[iso]={...candidate,date:iso,gpsVerified:false};
+                if(existing)updatedCount++;else addedCount++;
             }
-
-            saveState();
-            document.getElementById('month-filter').value = startStr.slice(0, 7);
-            refreshUI();
-            closeBatchModal();
-            showToast(`Filled ${addedCount} scheduled log(s)!`, 'success');
+            if(!addedCount&&!updatedCount){showToast('No logs changed. '+skippedCount+' skipped, '+conflictCount+' conflicts.','info');return;}
+            if(!saveState()){for(const key of Object.keys(attendanceLogs))delete attendanceLogs[key];Object.assign(attendanceLogs,previous);return;}
+            document.getElementById('month-filter').value=startStr.slice(0,7);
+            refreshUI();closeBatchModal();
+            showToast('Added '+addedCount+', updated '+updatedCount+', skipped '+skippedCount+', conflicts '+conflictCount+'. Review actual attendance.','success');
         }
 
         function requestDeleteLog(dateStr) {
