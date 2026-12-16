@@ -484,10 +484,11 @@ padding:10px 12px;line-height:1.35;justify-content:flex-start;
 #dtr-preview-scroll{flex:1 1 auto;min-height:0;width:100%;overflow:auto;overscroll-behavior:contain;padding:12px;background:#334155}
 #dtr-paper-stage{position:relative;margin:0 auto}
 #print-area{display:flex;flex-direction:column;gap:24px;transform-origin:top left;margin:0!important}
-#dtr-modal .dtr-sheet{width:100%;max-width:none!important;flex-shrink:0;box-sizing:border-box;padding:20px;background:#fff!important;color:#000;margin:0!important}
+#dtr-modal .dtr-sheet{width:100%;min-height:var(--dtr-preview-height,297mm);max-width:none!important;flex-shrink:0;box-sizing:border-box;padding:8mm;background:#fff!important;color:#000;margin:0!important}
 #dtr-modal .dtr-print-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 #dtr-modal .dtr-print-grid-2>div{min-width:0}
 #dtr-modal .dtr-cut-divider{padding-left:10px}
+#dtr-modal .dtr-print-grid-1{max-width:105mm;margin:0 auto}
 #dtr-modal .dtr-slip{overflow-wrap:anywhere}
 .dtr-export-bar{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;background:#0b1f3a;padding:10px 12px max(10px,env(safe-area-inset-bottom,0px));border-top:1px solid #475569}
 .dtr-print-action{background:#047857;border-color:#10b981}
@@ -498,6 +499,8 @@ padding:10px 12px;line-height:1.35;justify-content:flex-start;
 #dtr-modal{position:static!important;display:block!important;height:auto!important;overflow:visible!important;padding:0!important;background:white!important}
 #dtr-preview-scroll,#dtr-paper-stage{position:static!important;display:block!important;width:auto!important;height:auto!important;overflow:visible!important;padding:0!important;margin:0!important;background:white!important}
 #print-area{transform:none!important;width:100%!important;height:auto!important;display:block!important}
+#dtr-modal .dtr-sheet{min-height:0!important;padding:0!important}
+#dtr-modal .dtr-print-grid-2{gap:20px!important}
 }
 
 .sound-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.sound-setting strong{font-size:13px}.sound-setting p{font-size:12px;color:#475569;margin:4px 0 0}.sound-switch{display:inline-flex;align-items:center;gap:8px;min-height:44px;background:transparent;border:0;color:#334155;font-size:12px;font-weight:700;padding:4px;flex-shrink:0}.sound-track{display:block;width:44px;height:26px;border-radius:99px;background:#64748b;position:relative}.sound-track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:white;transition:transform .15s}.sound-switch[aria-checked=true] .sound-track{background:#047857}.sound-switch[aria-checked=true] .sound-track::after{transform:translateX(18px)}.sound-switch:focus-visible{outline:2px solid #2563eb;outline-offset:3px}html[data-theme=dark] .sound-setting{background:#1e293b;border-color:#475569;color:#f1f5f9}html[data-theme=dark] .sound-setting p,html[data-theme=dark] .sound-switch{color:#cbd5e1}@media(prefers-reduced-motion:reduce){.sound-track::after{transition:none}}
@@ -1406,9 +1409,9 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             <div id="dtr-options" class="dtr-options" hidden>
                 <label>Month<input type="month" id="dtr-month-picker" onchange="renderDTRPreview()"></label>
                 <label>Copies<select id="dtr-copies-select" onchange="renderDTRPreview()"><option value="2" selected>2 copies (side-by-side)</option><option value="1">1 copy</option></select></label>
-                <label>Paper size<select id="dtr-paper-select" onchange="renderDTRPreview()"><option value="a4" selected>A4</option><option value="letter">Letter / Short bond</option></select></label>
+                <label>Paper size<select id="dtr-paper-select" onchange="renderDTRPreview()"><option value="a4" selected>A4 — 210 × 297 mm</option><option value="letter">Short bond — 8.5 × 11 in</option><option value="folio">Long bond — 8.5 × 13 in</option><option value="legal">Legal — 8.5 × 14 in</option></select></label>
                 <label>Back page<select id="dtr-back-select" onchange="renderDTRPreview()"><option value="instructions" selected>CSC instructions</option><option value="tasks">Monthly tasks</option><option value="both">Instructions &amp; tasks</option><option value="none">Front only</option></select></label>
-                <label class="dtr-remember-row"><input type="checkbox" id="dtr-remember" onchange="saveDtrPreferences()"> Remember DTR options</label>
+                <p class="text-xs" style="grid-column:1/-1;margin:0">Choose the paper size required by your school or host office. No nationwide CSC paper-size mandate is asserted.</p><label class="dtr-remember-row"><input type="checkbox" id="dtr-remember" onchange="saveDtrPreferences()"> Remember DTR options</label>
                 <button type="button" class="dtr-tool dtr-done" onclick="toggleDtrOptions(false)">Done</button>
             </div>
             <div class="dtr-view-controls"><button type="button" class="dtr-tool" id="btn-scroll-back" onclick="scrollToBackPage()">View back</button><span id="dtr-preview-meta"></span><button type="button" class="dtr-tool" id="dtr-zoom" aria-pressed="false" onclick="toggleDtrZoom()">Actual size</button></div>
@@ -1694,7 +1697,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             try{const enabled=document.getElementById('dtr-remember').checked;if(!enabled){localStorage.removeItem('eclockin-dtr-options');return;}localStorage.setItem('eclockin-dtr-options',JSON.stringify({copies:document.getElementById('dtr-copies-select').value,paper:document.getElementById('dtr-paper-select').value,back:document.getElementById('dtr-back-select').value}));}catch(e){}
         }
         function loadDtrPreferences(){
-            try{const p=JSON.parse(localStorage.getItem('eclockin-dtr-options')||'null');if(!p)return;document.getElementById('dtr-remember').checked=true;for(const [id,key,allowed] of [['dtr-copies-select','copies',['1','2']],['dtr-paper-select','paper',['a4','letter']],['dtr-back-select','back',['instructions','tasks','both','none']]])if(allowed.includes(p[key]))document.getElementById(id).value=p[key];}catch(e){}
+            try{const p=JSON.parse(localStorage.getItem('eclockin-dtr-options')||'null');if(!p)return;document.getElementById('dtr-remember').checked=true;for(const [id,key,allowed] of [['dtr-copies-select','copies',['1','2']],['dtr-paper-select','paper',['a4','letter','folio','legal']],['dtr-back-select','back',['instructions','tasks','both','none']]])if(allowed.includes(p[key]))document.getElementById(id).value=p[key];}catch(e){}
         }
         function reportBounds(date,period){
             const d=new Date(date+'T00:00:00Z');
@@ -3623,11 +3626,21 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             panel.hidden=!open;
             document.getElementById('dtr-options-toggle').setAttribute('aria-expanded',String(open));
         }
+        function dtrPaperSpec(key){
+            const specs={
+                a4:{label:'A4',widthMm:210,heightMm:297,css:'210mm 297mm'},
+                letter:{label:'Short bond',widthMm:215.9,heightMm:279.4,css:'8.5in 11in'},
+                folio:{label:'Long bond',widthMm:215.9,heightMm:330.2,css:'8.5in 13in'},
+                legal:{label:'Legal',widthMm:215.9,heightMm:355.6,css:'8.5in 14in'}
+            };
+            return Object.hasOwn(specs,key)?specs[key]:specs.a4;
+        }
         function fitDtrPreview(){
             const scroll=document.getElementById('dtr-preview-scroll'),stage=document.getElementById('dtr-paper-stage'),paper=document.getElementById('print-area');
             if(document.getElementById('dtr-modal').classList.contains('hidden'))return;
-            const copies=document.getElementById('dtr-copies-select').value;
-            const width=copies==='1'?435:document.getElementById('dtr-paper-select').value==='letter'?816:794;
+            const spec=dtrPaperSpec(document.getElementById('dtr-paper-select').value);
+            const width=spec.widthMm*96/25.4;
+            paper.style.setProperty('--dtr-preview-height',spec.heightMm+'mm');
             const available=Math.max(1,scroll.clientWidth-24);
             const scale=dtrActualSize?1:Math.min(1,available/width);
             paper.style.width=width+'px';paper.style.transform='scale('+scale+')';
@@ -3890,7 +3903,11 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
             saveDtrPreferences();
             const container = document.getElementById('print-area');
 
-            const sheetWidthClass = paper === 'a4' ? 'max-w-[210mm]' : 'max-w-[216mm]';
+            const spec=dtrPaperSpec(paper);
+            const sheetWidthClass = '';
+            let pageStyle=document.getElementById('dtr-dynamic-page-style');
+            if(!pageStyle){pageStyle=document.createElement('style');pageStyle.id='dtr-dynamic-page-style';document.head.appendChild(pageStyle);}
+            pageStyle.textContent='@page { size: '+spec.css+'; margin: 8mm; }';
             const singleSlip = buildSingleDTRSlipHTML(ym);
 
             const frontPageHTML = copies === '2'
@@ -3931,7 +3948,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
 
             container.innerHTML = frontPageHTML + backPageHTML;
             document.getElementById("btn-scroll-back").disabled=backMode==="none";
-            document.getElementById("dtr-preview-meta").textContent=ym+" · "+copies+" "+(copies==="1"?"copy":"copies")+" · "+paper.toUpperCase();
+            document.getElementById("dtr-preview-meta").textContent=ym+" · "+copies+" "+(copies==="1"?"copy":"copies")+" · "+spec.label+" ("+spec.widthMm+" × "+spec.heightMm+" mm)";
             fitDtrPreview();
         }
 
@@ -4027,7 +4044,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
 <meta charset="UTF-8">
 <title>CSC Form No. 48 DTR - ${ym}</title>
 <style>
-    @page { size: ${document.getElementById("dtr-paper-select").value === "letter" ? "letter" : "A4"}; margin: 8mm; }
+    @page { size: ${dtrPaperSpec(document.getElementById("dtr-paper-select").value).css}; margin: 8mm; }
     body { font-family: "Times New Roman", Times, serif; margin: 0; padding: 8mm; background: #fff; color: #000; }
     .dtr-sheet { width: 100%; margin-bottom: 12mm; }
     .dtr-print-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
@@ -4039,7 +4056,7 @@ html[data-theme=dark] .clock12-toggle{color:#cbd5e1}
     .dtr-page-break { page-break-before: always; break-before: page; }
     .no-print { display: none !important; }
     @media print {
-        body { padding: 4mm; }
+        body { padding: 0; }
         .dtr-sheet { margin-bottom: 0; }
     }
 </style>
@@ -4086,7 +4103,7 @@ ${openScript}window.onload = function() { setTimeout(function(){ window.print();
                 <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
                 <head><meta charset='utf-8'><title>CSC Form 48 DTR ${ym}</title>
                 <style>
-                    @page { size: ${paper==="letter"?"letter":"A4"}; margin: 8mm; }
+                    @page { size: ${dtrPaperSpec(paper).css}; margin: 8mm; }
                     body { font-family: "Times New Roman", serif; font-size: 9pt; }
                     .dtr-table { width: 100%; border-collapse: collapse; font-size: 8pt; }
                     .dtr-table th, .dtr-table td { border: 1px solid #000; padding: 1px 2px; text-align: center; }

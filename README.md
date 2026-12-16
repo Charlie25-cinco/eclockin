@@ -37,7 +37,7 @@ The web edition runs directly in a modern browser without a backend. The Android
 ### DTR preview and printing
 - Generate a monthly CSC Form No. 48-style Daily Time Record.
 - Preview one copy or two side-by-side copies.
-- Choose A4 or Letter paper size.
+- Choose A4 (210 × 297 mm, default), short bond/Letter (8.5 × 11 in), long bond (8.5 × 13 in), or Legal (8.5 × 14 in). Select the size required by your institution; these options are not asserted to be nationwide CSC mandates.
 - Choose the back page content: CSC instructions, monthly task accomplishments, both, or no back page.
 - Print the DTR or use the browser's print dialog to save it as PDF.
 - Download a standalone print-ready HTML file.
@@ -140,7 +140,7 @@ In-app reminders flag incomplete existing records after scheduled session end an
 
 ## Phase 3: reporting and appearance (incremental)
 
-Use the header Reports icon to view weekly (Monday–Sunday) or monthly credited-hour charts and accomplishment notes. Reports can be downloaded as printable HTML. Settings includes a persistent light, dark or system appearance setting. DTR options can be remembered on this device; standalone print HTML requests the selected A4 or Letter page size. Browser and printer settings can override paper size. Audit Logs has a separate header icon and category filters.
+Use the header Reports icon to view weekly (Monday–Sunday) or monthly credited-hour charts and accomplishment notes. Reports can be downloaded as printable HTML. Settings includes a persistent light, dark or system appearance setting. DTR options can be remembered on this device; standalone print HTML requests the selected A4, short bond, long bond, or Legal page size. Browser and printer settings can override paper size. Audit Logs has a separate header icon and category filters.
 
 Profile → Intern profiles supports creating and switching local workspaces. The original profile keeps its existing keys; new profiles have separate attendance, profile, calendar, audit and recovery storage. Switching reloads the page, flushes pending task-note edits, and discards unsaved Profile edits after confirmation. Export each profile separately; JSON/CSV imports merge into the currently active workspace. Profiles are local convenience workspaces, not security boundaries or authenticated accounts. Appearance and DTR preferences are shared per browser. Dashboard totals show exact credited hours/minutes, days credited in the selected month and a schedule-aware estimated finish. The old 8-hour duration estimate is separately labeled. Dark mode, profile switching and printing require browser verification.
 
